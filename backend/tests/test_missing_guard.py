@@ -167,3 +167,28 @@ async def test_vorhandene_datenbank_oeffnet_ohne_marke(tmp_path):
     zweite = Database(db_path=pfad)
     await zweite.connect()
     await zweite.disconnect()
+
+
+# ─── Prüfung beim Start (NETZ-37) ─────────────────────────────────────
+
+async def test_start_prueft_nur_nach_abstand(test_db, medien):
+    """Ein Neustart kurz nach einer Prüfung wiederholt sie nicht; ausdrücklich geprüft wird immer."""
+    await _videos(test_db, medien, 100, mit_datei=99)
+    erst = await ghost_videos.beim_start()
+    assert erst is not None and erst.marked == 1
+    await test_db.execute("UPDATE videos SET status = 'ready'")
+    assert await ghost_videos.beim_start() is None              # frisch: übersprungen, nichts markiert
+    assert await _status(test_db) == {"ready": 100}
+    assert (await ghost_videos.mark_ghosts()).marked == 1      # ausdrücklich: prüft
+
+
+async def test_arbeitsdatei_und_rest_zaehlen_nicht(test_db, medien):
+    """Auflisten je Ordner hält dieselbe Regel wie is_media_file: .part und zu kleine Dateien sind keine Mediendatei."""
+    (medien / "a.mp4.part").write_bytes(b"\x00" * 4096)
+    (medien / "b.mp4").write_bytes(b"\x00" * 10)
+    (medien / "c.mp4").write_bytes(b"\x00" * 4096)
+    for i, name in enumerate(("a.mp4.part", "b.mp4", "c.mp4")):
+        await test_db.execute("INSERT INTO videos (id, title, file_path, status) VALUES (?, ?, ?, 'ready')",
+                              (f"w{i}", name, str(medien / name)))
+    result = await ghost_videos.mark_ghosts(force=True)
+    assert sorted(e.title for e in result.entries) == ["a.mp4.part", "b.mp4"]

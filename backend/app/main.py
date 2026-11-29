@@ -174,7 +174,9 @@ async def _ghost_check_bg():
     """
     try:
         from app.services import ghost_videos
-        result = await ghost_videos.mark_ghosts()
+        result = await ghost_videos.beim_start()
+        if result is None:
+            return
         if result.blocked_reason:
             logger.warning(f"[STARTUP] Ghost-Prüfung ausgesetzt: {result.blocked_reason}")
         elif result.marked:

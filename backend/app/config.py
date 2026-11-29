@@ -42,6 +42,9 @@ BACKUP_DIR = EXPORTS_DIR / "backups"
 SICHERUNG_ABSTAND_TAGE = int(os.getenv("TUBEVAULT_SICHERUNG_ABSTAND_TAGE") or 7)
 SICHERUNG_VOR_AUSROLLEN_AB_STUNDEN = int(os.getenv("TUBEVAULT_SICHERUNG_VOR_AUSROLLEN_AB_STUNDEN") or 24)
 SICHERUNG_BEHALTEN = max(1, int(os.getenv("TUBEVAULT_SICHERUNG_BEHALTEN") or 3))
+# Prüfung "Videos ohne Datei" beim Start höchstens alle so viele Stunden (NETZ-37): ein Neustart durch den Wächter
+# nach einem kurzen Aussetzer des NAS ändert am Bestand nichts und löst keine neue Prüfung aus
+GHOST_PRUEFUNG_ABSTAND_STUNDEN = int(os.getenv("TUBEVAULT_GHOST_PRUEFUNG_ABSTAND_STUNDEN") or 24)
 
 # Server
 HOST = os.getenv("TUBEVAULT_HOST", "0.0.0.0")
@@ -54,7 +57,7 @@ DEFAULT_FORMAT = os.getenv("DEFAULT_FORMAT", "mp4")
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", str(1024 * 1024)))  # 1MB
 
 # Versioning
-VERSION = "2.97.0"
+VERSION = "2.97.1"
 APP_NAME = "TubeVault"
 
 # CORS – immer offen, keine Einschränkungen

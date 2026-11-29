@@ -6,15 +6,22 @@ große Bereinigung). Markiert wird nur, wenn der Bestand erreichbar ist und nich
 (missing_guard); sonst bleibt jedes Video, wie es ist (NETZ-28). Gelöscht wird hier nie etwas.
 """
 import asyncio
+import logging
+import os
+from collections import defaultdict
 from pathlib import Path
 from typing import Optional
 
 from pydantic import BaseModel
 
-from app.config import AUDIO_DIR, VIDEOS_DIR
+from app.config import AUDIO_DIR, GHOST_PRUEFUNG_ABSTAND_STUNDEN, VIDEOS_DIR
 from app.database import db
 from app.services import missing_guard
-from app.utils.file_utils import is_media_file
+from app.utils.file_utils import MIN_MEDIA_BYTES, WORK_FILE_SUFFIXES, now_sqlite, past_sqlite
+
+logger = logging.getLogger(__name__)
+#: wann die Prüfung zuletzt ganz lief (settings), damit ein Neustart sie nicht wiederholt
+ZULETZT = "ghost_pruefung_zuletzt"
 
 MEDIA_ROOTS = (VIDEOS_DIR, AUDIO_DIR)
 
@@ -31,6 +38,31 @@ class GhostResult(BaseModel):
     marked: int
     blocked_reason: str = ""
     entries: list[GhostEntry] = []
+
+
+def _vorhandene(paths: list[str]) -> set[str]:
+    """Die Pfade aus paths, unter denen eine brauchbare Mediendatei liegt (dieselbe Regel wie is_media_file).
+
+    Je Ordner wird einmal aufgelistet statt jede Datei einzeln geprüft (NETZ-37): auf dem NAS kostet jede Einzelprüfung
+    über SMB ein Öffnen und Schließen, eine Auflistung liefert viele Einträge je Anfrage, und die Größen kommen danach
+    aus dem eben gefüllten Zwischenspeicher. Ein unlesbarer Ordner liefert nichts (seine Dateien fehlen dann; ob das
+    markiert werden darf, entscheidet missing_guard)."""
+    je_ordner: dict[str, set[str]] = defaultdict(set)
+    for p in paths:
+        if p:
+            ordner, _, name = p.rpartition("/")
+            je_ordner[ordner].add(name)
+    da: set[str] = set()
+    for ordner, namen in je_ordner.items():
+        try:
+            with os.scandir(ordner) as eintraege:
+                for e in eintraege:
+                    if (e.name in namen and not e.name.endswith(WORK_FILE_SUFFIXES) and e.is_file()
+                            and e.stat().st_size >= MIN_MEDIA_BYTES):
+                        da.add(f"{ordner}/{e.name}")
+        except OSError:
+            continue
+    return da
 
 
 def _roots_in_use(paths: list[str]) -> list[Path]:
@@ -53,7 +85,8 @@ async def mark_ghosts(force: bool = False) -> GhostResult:
         verdict = missing_guard.judge(len(rows), len(rows), gone, "Videos ohne Datei")
         return GhostResult(ready=len(rows), found=0, marked=0, blocked_reason=verdict.reason)
 
-    ghosts = await asyncio.to_thread(lambda: [r for r in rows if not is_media_file(r["file_path"])])
+    da = await asyncio.to_thread(_vorhandene, paths)
+    ghosts = [r for r in rows if (r["file_path"] or "") not in da]
     entries = [GhostEntry(id=g["id"], title=g["title"], file_path=g["file_path"]) for g in ghosts]
     verdict = await asyncio.to_thread(missing_guard.judge, len(ghosts), len(rows), roots, "Videos ohne Datei")
     if not verdict.allowed and not force:
@@ -61,4 +94,17 @@ async def mark_ghosts(force: bool = False) -> GhostResult:
                            blocked_reason=verdict.reason, entries=entries)
     for g in ghosts:
         await db.execute("UPDATE videos SET status = 'ghost' WHERE id = ? AND status = 'ready'", (g["id"],))
+    await db.execute("INSERT INTO settings (key, value, description, category) VALUES (?, ?, ?, 'system') "
+                     "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                     (ZULETZT, now_sqlite(), "Zuletzt ganz geprüft: Videos ohne Datei (NETZ-37)"))
     return GhostResult(ready=len(rows), found=len(ghosts), marked=len(ghosts), entries=entries)
+
+
+async def beim_start() -> GhostResult | None:
+    """Die Prüfung beim Start, höchstens alle GHOST_PRUEFUNG_ABSTAND_STUNDEN (NETZ-37); None, wenn sie noch frisch ist.
+    Ausdrücklich (System-Menü, große Bereinigung) prüft mark_ghosts immer."""
+    zuletzt = await db.fetch_val("SELECT value FROM settings WHERE key = ?", (ZULETZT,))
+    if zuletzt and zuletzt > past_sqlite(hours=GHOST_PRUEFUNG_ABSTAND_STUNDEN):
+        logger.info(f"[STARTUP] Ghost-Prüfung übersprungen: zuletzt {zuletzt}, Abstand {GHOST_PRUEFUNG_ABSTAND_STUNDEN} h")
+        return None
+    return await mark_ghosts()
