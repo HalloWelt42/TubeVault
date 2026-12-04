@@ -38,7 +38,7 @@
 
 <div class="m-view">
 <header class="top">
-  <h1 class="m-h1 marke"><img src="/favicon.svg" alt="" /> TubeVault</h1>
+  <h1 class="m-h1 marke"><img src="/symbol-klein.svg" alt="" /> TubeVault</h1>
 </header>
 
 {#if loading}

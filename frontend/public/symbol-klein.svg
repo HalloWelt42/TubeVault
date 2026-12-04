@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>TubeVault</title>
+<defs><radialGradient id="tg" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#1a5a55"/><stop offset="1" stop-color="#020a09"/></radialGradient></defs><rect width="64" height="64" rx="14" fill="url(#tg)"/>
+<defs><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a5f30"/><stop offset="1" stop-color="#4e260f"/></linearGradient><radialGradient id="r" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#0f4a44"/><stop offset="1" stop-color="#020a0a"/></radialGradient><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4fff3"/><stop offset="0.28" stop-color="#93ffe4"/><stop offset="0.55" stop-color="#4dffd2"/><stop offset="0.85" stop-color="#0fb08c"/><stop offset="1" stop-color="#05604d"/></linearGradient></defs>
+<path d="M32 18L22 7M32 18L43 6" stroke="#d7dee1" stroke-width="2.400" stroke-linecap="round"/>
+<rect x="6" y="17" width="52" height="40" rx="7" fill="url(#h)"/>
+<rect x="10" y="21" width="36" height="32" rx="6" fill="#d7dee1"/>
+<rect x="12" y="23" width="32" height="28" rx="5" fill="url(#r)"/>
+<path d="M25.0 29.2L38.5 37.0L25.0 44.8Z" fill="url(#m)" stroke="#4dffd2" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="52" cy="27" r="3" fill="#e9eef0"/><circle cx="52" cy="35" r="2.500" fill="#e9eef0"/>
+</svg>

@@ -4,7 +4,8 @@
 Quellen (TV-1, Entwurf "Röhrenfernseher", Herkunft 00_Private/Entwürfe/App-Symbole/TubeVault 2026-12-04):
   app-symbol.svg               Grund und Motiv randlos (Startbildschirm, installierte App)
   app-symbol-maskierbar.svg    dasselbe, Motiv in der sicheren Zone (purpose maskable)
-  favicon.svg                  das ursprüngliche Mini-Symbol für Browser-Tab und Kopfleiste der App (bleibt, Nutzer TV-1)
+  symbol-klein.svg             kleine Fassung des App-Symbols für die Kopfleiste der App (wird nicht gerastert)
+  favicon.svg                  das ursprüngliche Mini-Symbol für den Browser-Tab (bleibt, Nutzer TV-1)
 Erzeugt in OEFFENTLICH:
   favicon.ico (16, 32, 48), favicon-32.png      aus favicon.svg, Durchsichtiges bleibt
   icon-192.png, icon-512.png                    aus app-symbol.svg (purpose any)

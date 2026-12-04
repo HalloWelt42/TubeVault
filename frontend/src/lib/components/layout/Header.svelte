@@ -26,7 +26,7 @@
       <i class="fa-solid fa-bars"></i>
     </button>
     <button class="logo" onclick={() => navigate('/')}>
-      <img class="logo-mark" src="/favicon.svg" alt="" />
+      <img class="logo-mark" src="/symbol-klein.svg" alt="" />
       <span class="logo-text">TubeVault</span>
     </button>
   </div>
@@ -64,7 +64,7 @@
     display: flex; align-items: center; gap: 10px;
     background: none; border: none; cursor: pointer; color: var(--tv-text);
   }
-  /* Das App-Symbol selbst (eine Quelle: public/favicon.svg) */
+  /* Das App-Symbol in kleiner Fassung (public/symbol-klein.svg, TV-1); der Browser-Tab behält favicon.svg */
   .logo-mark { width: 34px; height: 34px; display: block; border-radius: var(--tv-ecke-klein); }
   .logo-text { font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
   .btn-icon {
