@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="58 53 396 396">
-  <!-- Erzeugt von scripts/symbole.py aus app-symbol.svg: dort ändern. -->
+  <!-- Ursprüngliches Mini-Symbol für Browser-Tab und Kopfleiste, eigene Quelle (TV-1): hier ändern, danach scripts/symbole.py. -->
   <path d="M196,72 L256,136 L316,72" fill="none" stroke="#4dffd2" stroke-width="16" stroke-linecap="square" stroke-linejoin="miter" />
   <rect x="70" y="140" width="372" height="262" fill="#4dffd2" />
   <rect x="100" y="170" width="228" height="202" fill="#0e1b20" />
