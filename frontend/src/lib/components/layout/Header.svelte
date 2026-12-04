@@ -64,7 +64,7 @@
     display: flex; align-items: center; gap: 10px;
     background: none; border: none; cursor: pointer; color: var(--tv-text);
   }
-  /* Das App-Symbol in kleiner Fassung (public/symbol-frei.svg, TV-1); der Browser-Tab behält favicon.svg */
+  /* Das App-Symbol freigestellt (public/symbol-frei.svg, TV-1); der Browser-Tab behält favicon.svg */
   .logo-mark { width: 34px; height: 34px; display: block; }
   .logo-text { font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
   .btn-icon {
