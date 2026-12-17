@@ -27,10 +27,16 @@ def condition(video_id_column: str) -> str:
 """
 
 
+# Ein Livestream ist erst ladbar, wenn er beendet ist: dann kennt die Quelle
+# seine Dauer. Laufende und angekündigte Übertragungen haben keine Dauer und
+# bleiben draußen, der Downloader würde sie sonst endlos mitschneiden.
+FINISHED_LIVE = "(COALESCE(r.video_type, 'video') <> 'live' OR COALESCE(r.duration, 0) > 0)"
+
+
 async def clause() -> str:
-    """SQL-Bedingung (Alias r) für ladbare Feed-Einträge: ohne Livestreams,
-    ohne Shorts, wenn sie ausgeschlossen sind."""
-    return (condition("r.video_id") + " AND COALESCE(r.video_type, 'video') <> 'live'"
+    """SQL-Bedingung (Alias r) für ladbare Feed-Einträge: Livestreams nur
+    beendet, ohne Shorts, wenn sie ausgeschlossen sind."""
+    return (condition("r.video_id") + f" AND {FINISHED_LIVE}"
             + await video_classifier.without_shorts("r"))
 
 

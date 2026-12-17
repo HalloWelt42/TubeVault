@@ -592,16 +592,14 @@ async def get_missing_videos(
 ):
     """Die neuesten noch ladbaren Videos eines Kanals. Was ladbar ist,
     bestimmt services/loadable - dieselbe Auswahl wie Drip und Auto-Download
-    (nicht ignoriert, nicht geparkt oder fehlgeschlagen, kein Livestream)."""
+    (nicht ignoriert, nicht geparkt oder fehlgeschlagen, Livestreams nur beendet)."""
     type_filter = ""
     type_params = []
     if video_type == "video":
         type_filter = "AND COALESCE(r.video_type, 'video') = 'video'"
-    elif video_type == "short":
+    elif video_type in ("short", "live"):
         type_filter = "AND r.video_type = ?"
         type_params = [video_type]
-    elif video_type == "live":
-        return {"video_ids": [], "count": 0, "total_missing": 0}
 
     where = f"r.channel_id = ? AND {await loadable.clause()} {type_filter}"
     rows = await db.fetch_all(

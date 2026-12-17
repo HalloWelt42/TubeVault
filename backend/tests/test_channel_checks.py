@@ -235,13 +235,14 @@ async def test_vormerkung_verfaellt_wenn_auto_download_abgeschaltet(feeds, test_
         "SELECT COUNT(*) FROM rss_entries WHERE auto_pending = 1") == 0
 
 
-async def test_ladbar_schliesst_ignorierte_geparkte_und_livestreams_aus(feeds, test_db):
-    rows = [("ok000000001", "video"), ("ign00000001", "video"),
-            ("park0000001", "video"), ("live0000001", "live")]
-    for video_id, video_type in rows:
+async def test_ladbar_schliesst_ignorierte_geparkte_und_laufende_livestreams_aus(feeds, test_db):
+    rows = [("ok000000001", "video", None), ("ign00000001", "video", None),
+            ("park0000001", "video", None), ("live0000001", "live", None),
+            ("live0000002", "live", 5400)]
+    for video_id, video_type, duration in rows:
         await test_db.execute(
-            "INSERT INTO rss_entries (video_id, channel_id, video_type) VALUES (?, ?, ?)",
-            (video_id, CH[0], video_type))
+            "INSERT INTO rss_entries (video_id, channel_id, video_type, duration) VALUES (?, ?, ?, ?)",
+            (video_id, CH[0], video_type, duration))
     await test_db.execute(
         "INSERT INTO ignored_videos (video_id, channel_id, reason) VALUES ('ign00000001', ?, 'manual')",
         (CH[0],))
@@ -249,9 +250,12 @@ async def test_ladbar_schliesst_ignorierte_geparkte_und_livestreams_aus(feeds, t
         """INSERT INTO jobs (type, title, status, metadata)
            VALUES ('download', 'x', 'parked', '{"video_id": "park0000001"}')""")
 
-    assert await loadable.count(CH[0]) == 1
+    assert await loadable.count(CH[0]) == 2
     assert await loadable.is_loadable("ok000000001")
     assert not await loadable.is_loadable("park0000001")
+    # Beendete Übertragung (Dauer bekannt) ist ladbar, laufende oder angekündigte nicht
+    assert await loadable.is_loadable("live0000002")
+    assert not await loadable.is_loadable("live0000001")
 
 
 # ─── Hinzufügen ───────────────────────────────────────────
