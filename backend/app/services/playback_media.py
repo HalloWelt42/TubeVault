@@ -374,9 +374,11 @@ async def _run(job_id: int) -> str:
         way = "Umpacken" if info.video_codec == "h264" else "Umwandeln"
         name = await _title(video_id)
 
-        async def report(share: float, ort: ffmpeg_runner.Ort = "hier", index=index, way=way, name=name):
+        async def report(share: float, ort: Optional[ffmpeg_runner.Ort] = None, index=index, way=way, name=name):
+            # den Ort erst nennen, wenn er feststeht (vor dem Start ist noch offen, ob ein Mac rechnet)
+            wo = f", {ffmpeg_runner.ort_wort(ort)}" if ort else ""
             await job_service.progress(job_id, (index + share) / total,
-                                       f"{way} {index + 1}/{total}: {name[:60]} ({share:.0%}, {ffmpeg_runner.ort_wort(ort)})")
+                                       f"{way} {index + 1}/{total}: {name[:60]} ({share:.0%}{wo})")
 
         await report(0.0)
         await _convert(job_id, source, info, f"{way}: {name[:80]}", report)
