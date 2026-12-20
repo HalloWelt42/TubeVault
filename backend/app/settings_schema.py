@@ -148,14 +148,28 @@ SETTINGS: list[SettingDef] = [
                            "Leitstelle: die KI-Anfragen gehen an die Leitstelle, die Speicher, Vorrang und "
                            "Warteschlange für alle Programme regelt. Nur die KI nimmt diesen Weg; Videoquelle, "
                            "Bewertungen, Liedtexte und alle anderen Anbindungen bleiben direkt."),
+    # ffmpeg auf dem Mac (MR-19): Neukodieren rechnet der Mac über die Leitstelle, wenn dort ein ffmpeg-Dienst
+    # bereit ist; sonst rechnet ffmpeg hier. Einfache Läufe (messen, umpacken, Vorschaubilder) bleiben immer hier.
+    SettingDef(key="media.ffmpeg_route", default="leitstelle", kind="select", category="media", section="extensions",
+               options=["leitstelle", "local"],
+               option_labels={"leitstelle": "Mac über die Leitstelle, sonst hier", "local": "Immer hier"},
+               label="Umwandeln mit ffmpeg",
+               description="Neukodieren (abspielbare Fassung, Ton in anderen Formaten) dauert hier Minuten bis "
+                           "Stunden. Über die Leitstelle rechnet ein Mac, wenn dort ffmpeg bereit ist; sonst und "
+                           "ohne Leitstelle rechnet es hier. Braucht die Adresse der Leitstelle, ihren Schlüssel "
+                           "und die eigene Adresse für den Mac."),
+    SettingDef(key="media.self_url", default="", kind="text", category="media", section="extensions",
+               label="Eigene Adresse für den Mac",
+               description="Unter dieser Adresse liest ffmpeg auf dem Mac die Videos, z.B. "
+                           "https://tubevault.example.lan. Leer: ffmpeg rechnet hier."),
     SettingDef(key="ai.leitstelle_url", default="", kind="text", category="ai", section="extensions",
                label="Adresse der Leitstelle",
                description="Fassade der Leitstelle, z.B. https://192.168.1.20:8531/v1. Gilt, wenn der Weg "
-                           "zum KI-Dienst auf Leitstelle steht."),
+                           "zum KI-Dienst auf Leitstelle steht, und für ffmpeg auf dem Mac."),
     SettingDef(key="ai.leitstelle_key", default="", kind="secret", category="ai", section="extensions",
                label="Schlüssel der Leitstelle",
                description="Schlüssel der Anwendung TubeVault aus der Leitstelle (dort unter Anwendungen). "
-                           "Wird bei jeder KI-Anfrage über die Leitstelle mitgeschickt."),
+                           "Wird bei jeder KI-Anfrage über die Leitstelle mitgeschickt, ebenso bei ffmpeg auf dem Mac."),
     # Erlaubnisliste externer Modelle (Nutzer 18.10.2026: die Apps entscheiden selbst per Einstellung, nur wo die
     # Qualität reicht; freiwillig, entlastet die lokale KI). Gespeichert als Namen durch Komma getrennt.
     SettingDef(key="ai.leitstelle_extern", default="", kind="choices", category="ai", section="extensions",
@@ -333,7 +347,7 @@ def validate(key: str, raw) -> str:
         return ",".join(dict.fromkeys(names))
 
     # text
-    if key in ("ai.url", "ai.leitstelle_url"):
+    if key in ("ai.url", "ai.leitstelle_url", "media.self_url"):
         if value and not value.startswith(("http://", "https://")):
             raise ValueError(f"{definition.label}: Adresse muss mit http:// oder https:// beginnen")
         return value.rstrip("/")

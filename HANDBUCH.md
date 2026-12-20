@@ -40,7 +40,8 @@ Angaben des Nachvertoners stehen in der `.env` neben `docker-compose.yml`, nie i
 - Pi nach [[Grundlage Pi]] mit Docker, einer schnellen Platte für den Index und einer großen für die Medien; ffmpeg im
   System des Pi (der Nachvertoner nutzt es über eingehängte Dateien).
 - [[Leitstelle]] für die KI (Einstellung der Route auf die Leitstelle mit ihrem Schlüssel); das Sprachmodell nennt
-  TubeVault selbst, die Leitstelle muss es TubeVault anbieten.
+  TubeVault selbst, die Leitstelle muss es TubeVault anbieten. Über sie rechnet auch ffmpeg auf einem Mac (Dienst
+  `ffmpeg` des [[Klangwerk]], Fähigkeit "Medien umwandeln"), solange einer bereit ist; sonst rechnet ffmpeg hier.
 - [[Vertonung]] und ein App-Zugang der [[Kellerwolke]] für den Nachvertoner.
 - Anmeldedaten der Videoplattform in `config/cookies.txt`; ein Zeitplan auf dem Pi frischt sie alle sechs Stunden auf.
 
@@ -106,8 +107,17 @@ nie selbst; zur Wahl stehen die Sprachmodelle, die die Leitstelle TubeVault anbi
 fest (`text-embedding-bge-m3`), auch das muss die Leitstelle TubeVault anbieten. In der
 [[Vertonung]] dem Nachvertoner die Stimmen freigeben, die er nutzen darf.
 
+Neukodieren (abspielbare Fassung, Ton als mp3, m4a, flac oder ogg, Ton ohne Werbung) lässt TubeVault von einem Mac
+rechnen, wenn die Leitstelle einen ffmpeg-Dienst bereit meldet. Dafür unter Einstellungen bei Medien "Umwandeln mit ffmpeg"
+auf "Mac über die Leitstelle, sonst hier" lassen und als "Eigene Adresse für den Mac" die Adresse eintragen, unter der
+der Mac TubeVault erreicht (`https://tube.<pi>.lan`): ffmpeg auf dem Mac liest die Quelle von dort über eine einmalige
+Marke, das Ergebnis holt TubeVault über die Leitstelle zurück. Die Leitstelle muss TubeVault die Fähigkeit "Medien
+umwandeln" erlauben. Ist kein Mac bereit, die Leitstelle nicht erreichbar oder bricht der Lauf auf dem Mac ab, rechnet
+ffmpeg wieder hier; die Auftragsanzeige nennt in beiden Fällen den Fortschritt und wo gerechnet wird. Einfache Läufe
+(Umpacken, Zusammenführen nach dem Laden, Vorschaubilder, Messen) bleiben immer hier.
+
 Probe: `docker logs tubevault-nachvertoner` zeigt, dass er Aufträge abholt, und eine Frage an die KI in TubeVault bekommt
-eine Antwort.
+eine Antwort. Eine abspielbare Fassung zeigt im Fortschritt "Mac", solange ein Mac rechnet.
 
 ## Sicherung und Rückspielen
 
@@ -143,6 +153,8 @@ Probe wie in Schritt 3.
   Fehler: `logs/backup.log` nennt den Grund (nicht fällig oder unverändert).
 - Der Nachvertoner arbeitet nicht: Schlüsseldatei oder Zertifikat der Hausstelle fehlen (`docker logs tubevault-nachvertoner`),
   oder die Vertonung ist nicht erreichbar.
+- Umwandlungen laufen immer hier, obwohl ein Mac bereit ist: `docker logs tubevault-backend | grep FFMPEG` nennt den
+  Grund (Einstellung "Immer hier", eigene Adresse leer, Leitstelle nicht erreichbar oder Dienst nicht bereit).
 - Neue Netze lassen sich nicht anlegen: siehe [[Grundlage Pi]], Adressbereiche für Docker-Netze.
 - Das Backend startet nicht, `docker logs tubevault-backend` meldet "Datenbank nicht gefunden": Index-Laufwerk
   eingehängt? Die Datenbank gehört nach `{{umgebung:TUBEVAULT_INDEX}}/data/db/tubevault.db` (aus der Sicherung

@@ -30,6 +30,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel
 
 from app.database import db
+from app.services import ffmpeg_runner
 from app.services.archive_service import archive_service
 from app.services.job_service import job_service
 
@@ -304,51 +305,45 @@ def videos_text(count: int) -> str:
     return "1 Video" if count == 1 else f"{count} Videos"
 
 
-def _ffmpeg_args(source: Path, target: Path, info: MediaInfo) -> list[str]:
+def _ffmpeg_lauf(source: Path, part: Path, info: MediaInfo, title: str) -> ffmpeg_runner.Lauf:
+    """Umpacken oder Umwandeln; die Kernbremse gilt nur hier, auf dem Mac rechnet ffmpeg mit allen Kernen (MR-19)."""
     audio = (["-c:a", "copy"] if info.audio_codec == "aac"
              else ["-c:a", "aac", "-b:a", AUDIO_BITRATE])
     if info.video_codec == "h264":
         video = ["-c:v", "copy"]
     else:
         video = ["-c:v", "libx264", "-preset", X264_PRESET, "-crf", X264_CRF,
-                 "-pix_fmt", "yuv420p", "-vf", f"scale=-2:'min({MAX_HEIGHT},ih)'",
-                 "-threads", FFMPEG_THREADS]
-    return ["nice", "-n", NICENESS, "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-            "-i", str(source), "-map", "0:v:0", "-map", "0:a:0?", *video, *audio,
-            "-movflags", "+faststart", "-progress", "pipe:1", "-nostats", str(target)]
+                 "-pix_fmt", "yuv420p", "-vf", f"scale=-2:'min({MAX_HEIGHT},ih)'"]
+    return ffmpeg_runner.Lauf(
+        titel=title, eingaben={"quelle": source}, ausgaben={"ziel": part}, dauer_s=info.duration, nice=NICENESS,
+        nur_hier=["-threads", FFMPEG_THREADS],
+        argumente=["-i", "{quelle}", "-map", "0:v:0", "-map", "0:a:0?", *video, *audio,
+                   "-movflags", "+faststart", "-f", "mp4", "{ziel}"])
 
 
 class Stopped(Exception):
     pass
 
 
-async def _convert(job_id: int, source: Path, info: MediaInfo, report) -> None:
+async def _convert(job_id: int, source: Path, info: MediaInfo, title: str, report) -> ffmpeg_runner.Ort:
+    """Umwandeln auf dem Mac, wenn die Leitstelle einen bereit hat, sonst hier; Umpacken (nur Kopieren) immer
+    hier, das Übertragen kostete mehr als die Arbeit. Gibt zurück, wo es rechnete."""
     target, part = compatible_path(source), source.parent / _PART_NAME
-    proc = await asyncio.create_subprocess_exec(
-        *_ffmpeg_args(source, part, info),
-        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+    lauf = _ffmpeg_lauf(source, part, info, title)
+    abgebrochen = lambda: job_service.is_cancelled(job_id)   # noqa: E731
     try:
-        while True:
-            line = await proc.stdout.readline()
-            if not line:
-                break
-            if job_service.is_cancelled(job_id):
-                proc.kill()
-                raise Stopped()
-            text = line.decode(errors="replace").strip()
-            if text.startswith("out_time_us=") and info.duration:
-                try:
-                    await report(min(int(text.split("=", 1)[1]) / 1e6 / info.duration, 1.0))
-                except ValueError:
-                    pass
-        err = (await proc.stderr.read()).decode(errors="replace").strip()
-        if await proc.wait() != 0:
-            raise RuntimeError(f"ffmpeg: {err[-300:] or 'Abbruch'}")
+        if info.video_codec == "h264":
+            await ffmpeg_runner.hier(lauf, report, abgebrochen)
+            ort: ffmpeg_runner.Ort = "hier"
+        else:
+            ort = await ffmpeg_runner.ausfuehren(lauf, report, abgebrochen)
         os.replace(part, target)
+        return ort
+    except ffmpeg_runner.Abgebrochen:
+        raise Stopped() from None
+    except ffmpeg_runner.FfmpegFehler as e:
+        raise RuntimeError(str(e)) from None
     finally:
-        if proc.returncode is None:
-            proc.kill()
-            await proc.wait()
         part.unlink(missing_ok=True)
 
 
@@ -379,12 +374,12 @@ async def _run(job_id: int) -> str:
         way = "Umpacken" if info.video_codec == "h264" else "Umwandeln"
         name = await _title(video_id)
 
-        async def report(share: float, index=index, way=way, name=name):
+        async def report(share: float, ort: ffmpeg_runner.Ort = "hier", index=index, way=way, name=name):
             await job_service.progress(job_id, (index + share) / total,
-                                       f"{way} {index + 1}/{total}: {name[:60]} ({share:.0%})")
+                                       f"{way} {index + 1}/{total}: {name[:60]} ({share:.0%}, {ffmpeg_runner.ort_wort(ort)})")
 
         await report(0.0)
-        await _convert(job_id, source, info, report)
+        await _convert(job_id, source, info, f"{way}: {name[:80]}", report)
         counts["umgepackt" if way == "Umpacken" else "umgewandelt"] += 1
     return ", ".join(f"{n} {label}" for label, n in counts.items() if n) or "nichts zu tun"
 

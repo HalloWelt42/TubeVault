@@ -11,7 +11,9 @@ Neukodierung kann nur an einem Schlüsselbild beginnen; jedes verbleibende
 Stück beginnt deshalb am ersten Schlüsselbild NACH dem Ende der Werbung -
 lieber ein, zwei Sekunden Inhalt verlieren als Werbung behalten.
 
-Ton: wird ohnehin neu kodiert, darum sekundengenau geschnitten.
+Ton: wird ohnehin neu kodiert, darum sekundengenau geschnitten. Neukodieren
+rechnet ein Mac über die Leitstelle, wenn einer bereit ist, sonst ffmpeg hier
+(encode, MR-19); Schneiden ohne Neukodierung bleibt hier.
 """
 import asyncio
 import shutil
@@ -19,6 +21,7 @@ import uuid
 from pathlib import Path
 
 from app.config import TEMP_DIR
+from app.services import ffmpeg_runner
 
 AUDIO_CODECS = {"mp3": ["-c:a", "libmp3lame", "-q:a", "2"], "m4a": ["-c:a", "aac", "-b:a", "192k"],
                 "flac": ["-c:a", "flac"], "ogg": ["-c:a", "libvorbis", "-q:a", "6"]}
@@ -67,6 +70,14 @@ async def keyframes(src: Path) -> list[float]:
     return sorted(times)
 
 
+async def encode(title: str, src: Path, out: Path, args: list[str]) -> None:
+    """Neukodieren von `{quelle}` nach `{ziel}`: auf dem Mac, wenn die Leitstelle einen bereit hat, sonst hier."""
+    try:
+        await ffmpeg_runner.umwandeln(title, src, out, args)
+    except ffmpeg_runner.FfmpegFehler as e:
+        raise ExportError(str(e)) from None
+
+
 def snap_to_keyframes(keep: list[tuple[float, float]], frames: list[float]) -> list[tuple[float, float]]:
     """Jedes Stück beginnt am ersten Schlüsselbild ab seinem Anfang (der Anfang
     des Videos bleibt, wie er ist); Stücke, die dabei verschwinden, entfallen."""
@@ -106,6 +117,6 @@ async def audio(src: Path, keep: list[tuple[float, float]], fmt: str, folder: Pa
         raise ExportError("Nach dem Entfernen der Werbung bleibt nichts übrig")
     select = "+".join(f"between(t,{start:.3f},{end:.3f})" for start, end in keep)
     out = folder / f"audio.{fmt}"
-    await run_tool("ffmpeg", "-v", "error", "-y", "-i", str(src), "-vn",
-               "-af", f"aselect='{select}',asetpts=N/SR/TB", *AUDIO_CODECS[fmt], str(out))
+    await encode(f"Ton ohne Werbung ({fmt})", src, out,
+                 ["-i", "{quelle}", "-vn", "-af", f"aselect='{select}',asetpts=N/SR/TB", *AUDIO_CODECS[fmt], "{ziel}"])
     return out

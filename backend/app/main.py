@@ -30,7 +30,7 @@ from app.routers import (
     jobs, subscriptions, playlists, chapters, search, exports, imports,
     ad_markers, own_collection, music, video_repair, backup, api_endpoints, cleanup, transcripts as transcripts_router,
     feed_router, channel_playlists, lyrics, blocked_channels, ignored_videos,
-    cookies, restore, dubbing, collections as collections_router, remote, languages,
+    cookies, restore, dubbing, collections as collections_router, remote, languages, ffmpeg_source,
 )
 
 # Logging
@@ -424,6 +424,7 @@ app.include_router(restore.router)
 app.include_router(dubbing.router)
 app.include_router(remote.router)
 app.include_router(languages.router)
+app.include_router(ffmpeg_source.router)
 
 
 # --- Root Endpoint ---

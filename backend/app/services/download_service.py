@@ -36,7 +36,7 @@ from app.config import (
 from app.database import db
 from app.services.rate_limiter import rate_limiter
 from app.services.job_service import STOP_PAUSE, job_service
-from app.services import (audiobook_flag, deleted_videos, download_options, music_flag, reupload_guard,
+from app.services import (audiobook_flag, deleted_videos, download_options, ffmpeg_runner, music_flag, reupload_guard,
                           setting_values, video_classifier)
 from app.utils.file_utils import now_sqlite, future_sqlite, is_media_file, MIN_MEDIA_BYTES
 from app.utils.pytube_client import make_youtube
@@ -2055,17 +2055,12 @@ class DownloadService:
         codec = codec_map.get(format, "libmp3lame")
         out_path = adir / f"audio.{ext}"
 
-        cmd = ["ffmpeg", "-y", "-i", str(src), "-vn", "-c:a", codec]
-        if format == "mp3":
-            cmd.extend(["-q:a", "2"])
-        cmd.append(str(out_path))
-
-        proc = await asyncio.create_subprocess_exec(
-            *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE
-        )
-        _, stderr = await proc.communicate()
-        if proc.returncode != 0:
-            raise RuntimeError(f"FFmpeg Fehler: {stderr.decode()[-200:]}")
+        args = ["-i", "{quelle}", "-vn", "-c:a", codec, *(["-q:a", "2"] if format == "mp3" else []), "{ziel}"]
+        try:
+            # Neukodieren: auf dem Mac, wenn die Leitstelle einen bereit hat, sonst hier (MR-19)
+            await ffmpeg_runner.umwandeln(f"Ton als {ext}", src, out_path, args)
+        except ffmpeg_runner.FfmpegFehler as e:
+            raise RuntimeError(f"FFmpeg Fehler: {str(e)[-200:]}") from None
 
         fsize = out_path.stat().st_size
         logger.info(f"Audio extrahiert: {video_id} → {ext} ({fsize / 1024 / 1024:.1f} MB)")

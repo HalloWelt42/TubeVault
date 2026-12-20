@@ -122,8 +122,8 @@ async def _export_file(file_id: str, fmt: str, folder: Path, name: Optional[str]
         await asyncio.to_thread(shutil.copy2, src, out)
         return out
     out = folder / f"{label}.{fmt}"
-    await ad_free_export.run_tool("ffmpeg", "-v", "error", "-y", "-i", str(src), "-vn", "-map", "0:a:0",
-                                  *ad_free_export.AUDIO_CODECS[fmt], str(out))
+    await ad_free_export.encode(f"Ton als {fmt}", src, out,
+                                ["-i", "{quelle}", "-vn", "-map", "0:a:0", *ad_free_export.AUDIO_CODECS[fmt], "{ziel}"])
     return out
 
 
@@ -146,12 +146,15 @@ async def export(video_id: str, fmt: str, folder: Path, name: Optional[str] = No
         keep = ad_segments.keep_ranges(ranges, await ad_free_export.duration(src))
         select = "+".join(f"between(t,{start:.3f},{end:.3f})" for start, end in keep)
         encode = _REENCODE.get(codec, _REENCODE["aac"]) if fmt == ORIGINAL else ad_free_export.AUDIO_CODECS[fmt]
-        await ad_free_export.run_tool("ffmpeg", "-v", "error", "-y", "-i", str(src), "-vn",
-                                  "-af", f"aselect='{select}',asetpts=N/SR/TB", *encode, str(out))
-    else:
-        encode = ["-c:a", "copy"] if fmt == ORIGINAL else ad_free_export.AUDIO_CODECS[fmt]
+        await ad_free_export.encode(f"Ton ohne Werbung als {ext}", src, out,
+                                    ["-i", "{quelle}", "-vn", "-af", f"aselect='{select}',asetpts=N/SR/TB", *encode, "{ziel}"])
+    elif fmt == ORIGINAL:
+        # nur kopieren: das Übertragen zum Mac kostete mehr als die Arbeit, bleibt hier
         await ad_free_export.run_tool("ffmpeg", "-v", "error", "-y", "-i", str(src), "-vn", "-map", "0:a:0",
-                                  *encode, str(out))
+                                      "-c:a", "copy", str(out))
+    else:
+        await ad_free_export.encode(f"Ton als {fmt}", src, out,
+                                    ["-i", "{quelle}", "-vn", "-map", "0:a:0", *ad_free_export.AUDIO_CODECS[fmt], "{ziel}"])
     return out
 
 
