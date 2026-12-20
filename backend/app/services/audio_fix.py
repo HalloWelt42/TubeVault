@@ -27,6 +27,7 @@ from pathlib import Path
 
 from app.database import db
 from app.config import AUDIO_DIR
+from app.services import ffmpeg_runner
 
 logger = logging.getLogger(__name__)
 
@@ -202,7 +203,7 @@ async def build_fixed_video(video_id: str) -> dict:
         "-i", str(src_video),
         "-i", str(audio_path),
         "-map", "0:v:0", "-map", "1:a:0",
-        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+        "-c:v", "copy", *await ffmpeg_runner.ton_fuer_mp4(audio_path),
         "-movflags", "+faststart",
         str(fixed),
     ]

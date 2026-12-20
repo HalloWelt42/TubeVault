@@ -100,7 +100,9 @@ async def test_auf_dem_mac_mit_fortschritt_und_abholen(eingerichtet, leitstelle,
     assert p.stufen == [(0.5, "mac")]
     adresse = ls.auftrag["eingaben"]["quelle"]
     assert adresse.startswith("https://tube.test/api/ffmpeg/quelle/")
-    assert ls.auftrag["argumente"] == [*fr.WIEDERAUFNAHME, "-i", "{quelle}", "-c:v", "libx264", "-preset", "ultrafast", "{ziel}"]
+    marke = adresse.rsplit("/", 1)[1]
+    assert ls.auftrag["argumente"] == [*fr.WIEDERAUFNAHME, "-headers", f"Authorization: Bearer tvq_{marke}\r\n",
+                                       "-i", "{quelle}", "-c:v", "libx264", "-preset", "ultrafast", "{ziel}"]
     assert ls.auftrag["ausgaben"] == {"ziel": "mp4"} and ls.auftrag["dauer_s"] == 2.0
     abholen = [a for a in ls.anfragen if "/ergebnis/" in a.url.path]
     assert [a.method for a in abholen] == ["GET", "DELETE"]
@@ -159,8 +161,21 @@ async def test_marke_liefert_mit_spruengen_nur_waehrend_des_laufs(async_client_f
     datei.write_bytes(bytes(range(256)) * 4)
     marke = fr._marken_geben({"quelle": datei})["quelle"]
     async with await async_client_factory(ffmpeg_source.router) as client:
-        r = await client.get(f"/api/ffmpeg/quelle/{marke}", headers={"Range": "bytes=10-19"})
+        kopf = {"Authorization": f"Bearer tvq_{marke}"}
+        assert (await client.get(f"/api/ffmpeg/quelle/{marke}", headers={"Range": "bytes=10-19"})).status_code == 404  # ohne Schlüssel
+        r = await client.get(f"/api/ffmpeg/quelle/{marke}", headers={"Range": "bytes=10-19", **kopf})
         assert r.status_code == 206 and r.content == bytes(range(10, 20))
         fr._quellen.pop(marke)
-        assert (await client.get(f"/api/ffmpeg/quelle/{marke}")).status_code == 404
+        assert (await client.get(f"/api/ffmpeg/quelle/{marke}", headers=kopf)).status_code == 404
         assert (await client.get("/api/ffmpeg/quelle/erfunden")).status_code == 404
+
+
+@needs_ffmpeg
+async def test_ton_wird_nur_gewandelt_wenn_er_nicht_schon_aac_ist(tmp_path):
+    """Zusammenführen nach dem Laden: AAC wird kopiert (fast keine Arbeit für den Pi), anderes nach AAC gewandelt."""
+    aac, opus = tmp_path / "ton.m4a", tmp_path / "ton.webm"
+    for ziel, codec in ((aac, "aac"), (opus, "libopus")):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=d=1", "-c:a", codec, str(ziel)], check=True)
+    assert await fr.ton_fuer_mp4(aac) == ["-c:a", "copy"]
+    assert await fr.ton_fuer_mp4(opus) == ["-c:a", "aac", "-b:a", "192k"]
+    assert await fr.ton_fuer_mp4(tmp_path / "fehlt.m4a") == ["-c:a", "aac", "-b:a", "192k"]

@@ -1775,12 +1775,14 @@ class DownloadService:
         Retry mit fehler-toleranten Demux-Flags, der solche Reste noch rettet.
         """
         out = str(vdir / "video.mp4")
+        # Ton schon AAC (die Regel bei m4a): nur kopieren, sonst rechnete der Pi jedes Mal den Ton neu (MR-19)
+        ton = await ffmpeg_runner.ton_fuer_mp4(Path(apath))
 
         async def _run(pre_input_flags):
             """Ein ffmpeg-Lauf. Returns (returncode, letzte_diagnose_zeilen)."""
             cmd = (["ffmpeg", "-y", *pre_input_flags,
                     "-i", vpath, "-i", apath,
-                    "-c:v", "copy", "-c:a", "aac",
+                    "-c:v", "copy", *ton,
                     "-movflags", "+faststart",
                     "-progress", "pipe:2", out])
             proc = await asyncio.create_subprocess_exec(

@@ -45,6 +45,14 @@ QUELLE_GILT_S = 24 * 3600     # Marken verfallen spätestens dann, auch wenn ein
 ORT_WORT = {"mac": "Mac", "hier": "Pi"}
 # Auf dem Mac liest ffmpeg jede Eingabe über das Netz: bei einer Unterbrechung dort weiterlesen, wo es abriss
 WIEDERAUFNAHME = ["-reconnect", "1", "-reconnect_on_network_error", "1", "-reconnect_delay_max", "30"]
+# Die Marke reist zusätzlich als eigener Schlüssel von TubeVault: nur damit lässt der Vorbau den Mac ohne Anmeldung
+# auf /api/ffmpeg/quelle/* durch (Verbund: eigene_schluessel, Vorsilbe tvq_)
+VORSILBE = "tvq_"
+
+
+def schluessel_kopf(marke: str) -> str:
+    """Wert des Kopfes Authorization, mit dem der Mac eine Eingabe liest."""
+    return f"Bearer {VORSILBE}{marke}"
 
 Fortschritt = Callable[[float, Ort], Awaitable[None]]
 
@@ -154,12 +162,15 @@ def _ersetzt(argumente: list[str], werte: dict[str, str]) -> list[str]:
     return [muster.sub(lambda m: werte[m.group(1)], a) for a in argumente]
 
 
-def _mit_wiederaufnahme(argumente: list[str], eingaben: set[str]) -> list[str]:
-    """Vor jedes -i einer Eingabe die Wiederaufnahme beim Lesen übers Netz (gilt je Eingabe)."""
+def _fuer_den_mac(argumente: list[str], marken: dict[str, str]) -> list[str]:
+    """Vor jedes -i einer Eingabe die Wiederaufnahme beim Lesen übers Netz und den Schlüssel ihrer Marke (gelten je
+    Eingabe)."""
     aus: list[str] = []
     for i, a in enumerate(argumente):
-        if a == "-i" and i + 1 < len(argumente) and any("{" + n + "}" in argumente[i + 1] for n in eingaben):
-            aus += WIEDERAUFNAHME
+        if a == "-i" and i + 1 < len(argumente):
+            name = next((n for n in marken if "{" + n + "}" in argumente[i + 1]), None)
+            if name is not None:
+                aus += [*WIEDERAUFNAHME, "-headers", f"Authorization: {schluessel_kopf(marken[name])}\r\n"]
         aus.append(a)
     return aus
 
@@ -179,7 +190,7 @@ async def _auf_dem_mac(ziel: _Mac, lauf: Lauf, fortschritt: Fortschritt, abgebro
     kopf = {"Authorization": f"Bearer {ziel.schluessel}", "X-Leitstelle-Titel": quote(f"TubeVault: {lauf.titel}"[:200])}
     auftrag = {"eingaben": {n: f"{ziel.eigene}/api/ffmpeg/quelle/{m}" for n, m in marken.items()},
                "ausgaben": {n: p.suffix.lstrip(".").lower() or "bin" for n, p in lauf.ausgaben.items()},
-               "argumente": [*lauf.nur_mac, *_mit_wiederaufnahme(lauf.argumente, set(lauf.eingaben))], "dauer_s": lauf.dauer_s}
+               "argumente": [*lauf.nur_mac, *_fuer_den_mac(lauf.argumente, marken)], "dauer_s": lauf.dauer_s}
     basis = f"{ziel.leitstelle}/dienste/{DIENST}/ffmpeg"
     try:
         # ohne Lesefrist: wartet der Auftrag in der Leitstelle auf einen Platz, kommt lange nichts
@@ -248,6 +259,20 @@ async def _abholen(client: httpx.AsyncClient, basis: str, kopf: dict, instanz: O
 
 
 # ─── Hier ─────────────────────────────────────────────────────────────
+
+async def ton_fuer_mp4(pfad: Path, bitrate: str = "192k") -> list[str]:
+    """Argumente für die erste Tonspur in einer mp4: kopieren, wenn sie schon AAC ist (fast keine Arbeit), sonst nach
+    AAC wandeln. Kennt ffprobe die Spur nicht, wird gewandelt (sicher abspielbar)."""
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            "ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_name", "-of", "csv=p=0",
+            str(pfad), stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+        ausgabe, _ = await asyncio.wait_for(proc.communicate(), timeout=30)
+        codec = ausgabe.decode(errors="replace").strip().split(",")[0]
+    except (OSError, asyncio.TimeoutError):
+        codec = ""
+    return ["-c:a", "copy"] if codec == "aac" else ["-c:a", "aac", "-b:a", bitrate]
+
 
 async def hier(lauf: Lauf, fortschritt: Fortschritt, abgebrochen: Callable[[], bool]) -> None:
     """Den Lauf hier rechnen (Rückfall, und für Läufe, die nur Daten umschichten)."""
