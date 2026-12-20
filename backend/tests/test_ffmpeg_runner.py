@@ -3,7 +3,7 @@ ffmpeg auf dem Mac oder hier (MR-19).
 
 Kontrakt:
 - Vor jedem Lauf fragt TubeVault die Leitstelle (GET /v1/dienste), ob der ffmpeg-Dienst bereit ist.
-  Bereit: der Auftrag geht an /v1/dienste/ffmpeg/ffmpeg/auftrag, die Eingaben als Adresse dieses Servers
+  Bereit: der Auftrag geht an /v1/dienste/klangwerk-ffmpeg/ffmpeg/auftrag, die Eingaben als Adresse dieses Servers
   mit einer Marke je Lauf, der Fortschritt kommt laufend als "mac", die Ausgabe wird von derselben
   Instanz abgeholt und dort weggeräumt.
 - Nicht bereit, nicht eingerichtet, Leitstelle nicht erreichbar oder Weg mittendrin abgerissen: ffmpeg
@@ -50,16 +50,16 @@ class Leitstelle:
         self.anfragen.append(request)
         pfad = request.url.path
         if pfad == "/v1/dienste":
-            return httpx.Response(200, json={"data": [{"kennung": "ffmpeg", "zustand": self.zustand, "aufruf_erlaubt": True}]})
-        if pfad == "/v1/dienste/ffmpeg/ffmpeg/auftrag":
+            return httpx.Response(200, json={"data": [{"kennung": "klangwerk-ffmpeg", "zustand": self.zustand, "aufruf_erlaubt": True}]})
+        if pfad == "/v1/dienste/klangwerk-ffmpeg/ffmpeg/auftrag":
             self.auftrag = json.loads(request.content)
             if self.auftrag_status != 200:
                 return httpx.Response(self.auftrag_status, json={"error": {"message": "belegt"}})
             text = "".join(json.dumps(m) + "\n" for m in self.meldungen)
             return httpx.Response(200, text=text, headers={"X-Leitstelle-Instanz": "ffmpeg@mac128"})
-        if pfad.startswith("/v1/dienste/ffmpeg/ffmpeg/ergebnis/") and request.method == "GET":
+        if pfad.startswith("/v1/dienste/klangwerk-ffmpeg/ffmpeg/ergebnis/") and request.method == "GET":
             return httpx.Response(200, content=ERGEBNIS)
-        if pfad.startswith("/v1/dienste/ffmpeg/ffmpeg/ergebnis/") and request.method == "DELETE":
+        if pfad.startswith("/v1/dienste/klangwerk-ffmpeg/ffmpeg/ergebnis/") and request.method == "DELETE":
             return httpx.Response(200, json={})
         return httpx.Response(404)
 

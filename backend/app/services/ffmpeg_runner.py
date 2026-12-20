@@ -39,7 +39,6 @@ from app.services.semantic_index import ki_client
 logger = logging.getLogger(__name__)
 
 Ort = Literal["mac", "hier"]
-DIENST = "ffmpeg"
 FRAGE_S = 5.0                 # so lange darf die Frage nach dem Dienst dauern
 QUELLE_GILT_S = 24 * 3600     # Marken verfallen spätestens dann, auch wenn ein Lauf hängen blieb
 ORT_WORT = {"mac": "Mac", "hier": "Pi"}
@@ -107,6 +106,7 @@ class _Mac(BaseModel):
     leitstelle: str        # Fassade mit /v1
     schluessel: str
     eigene: str            # Adresse dieses Servers für den Mac
+    dienst: str            # Kennung des ffmpeg-Dienstes in der Leitstelle
 
 
 async def _mac() -> Optional[_Mac]:
@@ -116,17 +116,18 @@ async def _mac() -> Optional[_Mac]:
             return None
         ziel = _Mac(leitstelle=(await setting_values.get("ai.leitstelle_url")).strip().rstrip("/"),
                     schluessel=(await setting_values.get("ai.leitstelle_key")).strip(),
-                    eigene=(await setting_values.get("media.self_url")).strip().rstrip("/"))
+                    eigene=(await setting_values.get("media.self_url")).strip().rstrip("/"),
+                    dienst=(await setting_values.get("media.ffmpeg_service")).strip())
     except RuntimeError as e:   # Einstellungen nicht lesbar (Datenbank noch nicht offen): hier rechnen
         logger.info(f"[FFMPEG] Einstellungen nicht lesbar ({e}), ffmpeg rechnet hier")
         return None
-    if not (ziel.leitstelle and ziel.schluessel and ziel.eigene):
+    if not (ziel.leitstelle and ziel.schluessel and ziel.eigene and ziel.dienst):
         return None
     try:
         async with ki_client(FRAGE_S) as client:
             r = await client.get(f"{ziel.leitstelle}/dienste", headers={"Authorization": f"Bearer {ziel.schluessel}"})
             r.raise_for_status()
-            dienst = next((d for d in r.json().get("data", []) if d.get("kennung") == DIENST), None)
+            dienst = next((d for d in r.json().get("data", []) if d.get("kennung") == ziel.dienst), None)
     except (httpx.HTTPError, ValueError) as e:
         logger.info(f"[FFMPEG] Leitstelle nicht erreichbar ({e.__class__.__name__}), ffmpeg rechnet hier")
         return None
@@ -191,7 +192,7 @@ async def _auf_dem_mac(ziel: _Mac, lauf: Lauf, fortschritt: Fortschritt, abgebro
     auftrag = {"eingaben": {n: f"{ziel.eigene}/api/ffmpeg/quelle/{m}" for n, m in marken.items()},
                "ausgaben": {n: p.suffix.lstrip(".").lower() or "bin" for n, p in lauf.ausgaben.items()},
                "argumente": [*lauf.nur_mac, *_fuer_den_mac(lauf.argumente, marken)], "dauer_s": lauf.dauer_s}
-    basis = f"{ziel.leitstelle}/dienste/{DIENST}/ffmpeg"
+    basis = f"{ziel.leitstelle}/dienste/{ziel.dienst}/ffmpeg"
     try:
         # ohne Lesefrist: wartet der Auftrag in der Leitstelle auf einen Platz, kommt lange nichts
         async with ki_client(httpx.Timeout(30.0, read=None)) as client:

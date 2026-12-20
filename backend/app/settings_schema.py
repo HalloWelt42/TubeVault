@@ -158,6 +158,9 @@ SETTINGS: list[SettingDef] = [
                            "Stunden. Über die Leitstelle rechnet ein Mac, wenn dort ffmpeg bereit ist; sonst und "
                            "ohne Leitstelle rechnet es hier. Braucht die Adresse der Leitstelle, ihren Schlüssel "
                            "und die eigene Adresse für den Mac."),
+    SettingDef(key="media.ffmpeg_service", default="klangwerk-ffmpeg", kind="text", category="media", section="extensions",
+               label="ffmpeg-Dienst der Leitstelle",
+               description="Kennung des ffmpeg-Dienstes, wie die Leitstelle ihn unter ihren Diensten führt."),
     SettingDef(key="media.self_url", default="", kind="text", category="media", section="extensions",
                label="Eigene Adresse für den Mac",
                description="Unter dieser Adresse liest ffmpeg auf dem Mac die Videos, z.B. "

@@ -111,7 +111,9 @@ Neukodieren (abspielbare Fassung, Ton als mp3, m4a, flac oder ogg, Ton ohne Werb
 rechnen, wenn die Leitstelle einen ffmpeg-Dienst bereit meldet. Dafür unter Einstellungen bei Medien "Umwandeln mit ffmpeg"
 auf "Mac über die Leitstelle, sonst hier" lassen und als "Eigene Adresse für den Mac" die Adresse eintragen, unter der
 der Mac TubeVault erreicht (`https://tube.<pi>.lan`): ffmpeg auf dem Mac liest die Quelle von dort über eine einmalige
-Marke, das Ergebnis holt TubeVault über die Leitstelle zurück. Die Leitstelle muss TubeVault die Fähigkeit "Medien
+Marke, das Ergebnis holt TubeVault über die Leitstelle zurück; die Marke reist als eigener Schlüssel (`tvq_`), nur damit
+lässt der [[Vorbau]] den Mac auf `/api/ffmpeg/quelle/*` ohne Anmeldung durch. "ffmpeg-Dienst der Leitstelle" nennt den
+Dienst, wie die Leitstelle ihn führt (Vorgabe `klangwerk-ffmpeg`). Die Leitstelle muss TubeVault die Fähigkeit "Medien
 umwandeln" erlauben. Ist kein Mac bereit, die Leitstelle nicht erreichbar oder bricht der Lauf auf dem Mac ab, rechnet
 ffmpeg wieder hier; die Auftragsanzeige nennt in beiden Fällen den Fortschritt und wo gerechnet wird. Einfache Läufe
 (Umpacken, Zusammenführen nach dem Laden, Vorschaubilder, Messen) bleiben immer hier.
