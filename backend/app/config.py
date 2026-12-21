@@ -25,6 +25,10 @@ TEMP_DIR = DATA_DIR / "temp"
 SCAN_DIR = DATA_DIR / "scan"
 RSS_THUMBS_DIR = DATA_DIR / "rss_thumbs"
 TEXTS_DIR = DATA_DIR / "texts"
+# Arbeitsordner laufender Downloads (TV-3), je Video ein Unterordner. Gehört auf eine lokale Platte, nicht auf die
+# Medienfreigabe: ein Download legt dort viele Teile an und löscht sie wieder, und ein NAS mit Papierkorb behielte
+# jedes davon (2,6 TB bis 21.12.2026). Nicht unter TEMP_DIR, das "Temp leeren" ganz löscht, auch mitten im Download.
+STAGING_DIR = Path(os.getenv("TUBEVAULT_STAGING_DIR") or DATA_DIR / "downloads")
 # Eigene Musiksammlung (FLAC usw.), im Container nur lesend eingehängt
 # (docker-compose: TUBEVAULT_MUSIC_SOURCE); Cover-Ablage beschreibbar daneben
 MUSIC_FILES_DIR = DATA_DIR / "musik"
@@ -57,7 +61,7 @@ DEFAULT_FORMAT = os.getenv("DEFAULT_FORMAT", "mp4")
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", str(1024 * 1024)))  # 1MB
 
 # Versioning
-VERSION = "2.98.3"
+VERSION = "2.98.4"
 APP_NAME = "TubeVault"
 
 # CORS – immer offen, keine Einschränkungen
@@ -68,5 +72,5 @@ def ensure_directories():
     """Alle Datenverzeichnisse erstellen falls nicht vorhanden."""
     for d in [VIDEOS_DIR, AUDIO_DIR, THUMBNAILS_DIR, METADATA_DIR,
               SUBTITLES_DIR, AVATARS_DIR, BANNERS_DIR, DB_DIR, EXPORTS_DIR, TEMP_DIR, RSS_THUMBS_DIR, TEXTS_DIR,
-              SCAN_DIR]:
+              SCAN_DIR, STAGING_DIR]:
         d.mkdir(parents=True, exist_ok=True)

@@ -3,7 +3,7 @@ zweck: "Das eigene Videoarchiv: Kanäle abonnieren, Videos und Ton laden, ansehe
 geraet: [pi]
 abhaengigkeiten: [kellerwolke, leitstelle, vertonung]
 daten:
-  - "Pi: Index unter `{{umgebung:TUBEVAULT_INDEX}}` (`data/` mit der Datenbank und `texts/<id>/` mit Beschreibung, Kapiteln und `info.json`, rund 13 GB; `thumbnails/`, `avatars/`, `metadata/`, `banners/`, `subtitles/`, `nachvertoner/`)"
+  - "Pi: Index unter `{{umgebung:TUBEVAULT_INDEX}}` (`data/` mit der Datenbank, `data/downloads/<id>/` als Arbeitsordner laufender Downloads und `texts/<id>/` mit Beschreibung, Kapiteln und `info.json`, rund 13 GB; `thumbnails/`, `avatars/`, `metadata/`, `banners/`, `subtitles/`, `nachvertoner/`)"
   - "Pi: Medien unter `{{umgebung:TUBEVAULT_MEDIEN}}`, nur Video und Ton (`videos/`, `audio/`) und `exports/` mit den Sicherungen der Datenbank"
   - "Pi: `{{wurzel}}/config` (Laufzeit-Konfiguration, Anmeldedaten der Videoplattform) und `{{wurzel}}/.env` (Ordner und Adressen des Betriebs)"
 sicherung:
@@ -34,6 +34,9 @@ erreicht man TubeVault nur über den [[Vorbau]] des Pi (HTTPS, Anmeldung mit dem
 mit ihrem App-Schlüssel), die frühere http-Adresse leitet dorthin um. Der Index liegt auf der schnellen Platte
 (`{{umgebung:TUBEVAULT_INDEX}}`), die Medien auf der großen (`{{umgebung:TUBEVAULT_MEDIEN}}`). Beide Ordner und die
 Angaben des Nachvertoners stehen in der `.env` neben `docker-compose.yml`, nie im Repo; ohne sie startet nichts.
+Downloads laden in `{{umgebung:TUBEVAULT_INDEX}}/data/downloads/<id>/` auf der schnellen Platte; erst die fertige
+Datei kommt zu den Medien. Auf der großen Platte wird beim Laden so nichts angelegt und wieder gelöscht, was ein NAS mit
+Papierkorb aufheben würde.
 
 ## Was sie braucht
 

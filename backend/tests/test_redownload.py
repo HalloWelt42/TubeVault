@@ -16,7 +16,7 @@ import pytest
 
 from app.routers import videos as videos_router
 from app.services import download_service as ds_mod
-from app.services.download_service import download_service, STAGING_DIRNAME
+from app.services.download_service import download_service, STAGING_DIRNAME, staging_dir
 from app.utils.file_utils import is_media_file
 
 VID = "abcdefghijk"
@@ -25,6 +25,7 @@ VID = "abcdefghijk"
 @pytest.fixture
 def video_dir(tmp_path, monkeypatch):
     monkeypatch.setattr(ds_mod, "VIDEOS_DIR", tmp_path)
+    monkeypatch.setattr(ds_mod, "STAGING_DIR", tmp_path / "laden")
     d = tmp_path / VID
     d.mkdir()
     return d
@@ -130,7 +131,8 @@ async def test_erfolg_ersetzt_datei_und_bewahrt_angaben(
 
 def test_promote_setzt_endgueltigen_namen(tmp_path):
     final_dir = tmp_path / VID
-    staging = final_dir / STAGING_DIRNAME
+    final_dir.mkdir()
+    staging = tmp_path / "laden" / VID
     staging.mkdir(parents=True)
     old = final_dir / "video.mp4"
     old.write_bytes(b"A" * 4000)
@@ -143,9 +145,26 @@ def test_promote_setzt_endgueltigen_namen(tmp_path):
     assert not staged.exists()
 
 
+def test_promote_ueber_datentraeger_hinweg(tmp_path, monkeypatch):
+    """Arbeitsordner lokal, Ziel auf dem NAS (TV-3): kopieren unter verborgenem Namen, dann umbenennen; im Ziel wird
+    nichts gelöscht (ein NAS-Papierkorb bekäme sonst jedes Teil), der Arbeitsordner wird leer."""
+    monkeypatch.setattr(ds_mod, "gleicher_datentraeger", lambda a, b: False)
+    final_dir = tmp_path / "nas" / VID
+    staged = tmp_path / "laden" / VID / "video_tmp.mp4"
+    staged.parent.mkdir(parents=True)
+    staged.write_bytes(b"C" * 7000)
+
+    target = download_service._promote(staged, final_dir, False)
+
+    assert target == final_dir / "video.mp4" and target.read_bytes() == b"C" * 7000
+    assert sorted(p.name for p in final_dir.iterdir()) == ["video.mp4"]
+    assert not staged.exists()
+
+
 def test_promote_lehnt_reste_ab(tmp_path):
     final_dir = tmp_path / VID
-    staging = final_dir / STAGING_DIRNAME
+    final_dir.mkdir()
+    staging = tmp_path / "laden" / VID
     staging.mkdir(parents=True)
     old = final_dir / "video.mp4"
     old.write_bytes(b"A" * 4000)
@@ -155,6 +174,11 @@ def test_promote_lehnt_reste_ab(tmp_path):
     with pytest.raises(RuntimeError):
         download_service._promote(stub, final_dir, False)
     assert old.read_bytes() == b"A" * 4000
+
+
+def test_arbeitsordner_liegt_nicht_im_videoordner(video_dir):
+    assert staging_dir(VID) != video_dir / STAGING_DIRNAME
+    assert video_dir not in staging_dir(VID).parents
 
 
 def test_is_media_file(tmp_path):

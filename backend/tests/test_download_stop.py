@@ -60,6 +60,7 @@ async def test_grund_zum_aufhoeren(test_db):
 
 async def test_angehalten_wieder_eingereiht_abgebrochen_aufgeraeumt(test_db, tmp_path, monkeypatch):
     monkeypatch.setattr(ds, "VIDEOS_DIR", tmp_path)
+    monkeypatch.setattr(ds, "STAGING_DIR", tmp_path / "laden")
     service = ds.DownloadService() if hasattr(ds, "DownloadService") else ds.download_service
     sent = []
 
@@ -69,7 +70,7 @@ async def test_angehalten_wieder_eingereiht_abgebrochen_aufgeraeumt(test_db, tmp
 
     pausiert = await job_service.create(job_type="download", title="Langer Stream", metadata={"video_id": "langerstrm1"})
     await job_service.start(pausiert["id"], exclusive=False)
-    teil = tmp_path / "langerstrm1" / ds.STAGING_DIRNAME / "video_tmp.mp4.part"
+    teil = ds.staging_dir("langerstrm1") / "video_tmp.mp4.part"
     teil.parent.mkdir(parents=True)
     teil.write_bytes(b"x" * 100)
     await service._after_stop(pausiert["id"], "langerstrm1", STOP_PAUSE)
@@ -78,7 +79,7 @@ async def test_angehalten_wieder_eingereiht_abgebrochen_aufgeraeumt(test_db, tmp
 
     abgebrochen = await job_service.create(job_type="download", title="Weg damit", metadata={"video_id": "langerstrm2"})
     await job_service.start(abgebrochen["id"], exclusive=False)
-    rest = tmp_path / "langerstrm2" / ds.STAGING_DIRNAME / "video_tmp.mp4.part"
+    rest = ds.staging_dir("langerstrm2") / "video_tmp.mp4.part"
     rest.parent.mkdir(parents=True)
     rest.write_bytes(b"x")
     await job_service.cancel(abgebrochen["id"])

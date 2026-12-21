@@ -30,7 +30,7 @@ from typing import Optional, Callable
 from pytubefix import Stream
 
 from app.config import (
-    VIDEOS_DIR, THUMBNAILS_DIR,
+    VIDEOS_DIR, THUMBNAILS_DIR, STAGING_DIR,
     MAX_CONCURRENT_DOWNLOADS, DEFAULT_QUALITY, DEFAULT_FORMAT,
 )
 from app.database import db
@@ -64,8 +64,19 @@ logger = logging.getLogger(__name__)
 _last_ws_time: dict[int, float] = {}
 WS_THROTTLE = 0.4
 
-# Arbeitsordner eines laufenden Downloads innerhalb des Video-Ordners
+# Früherer Arbeitsordner eines Downloads im Video-Ordner auf der Medienfreigabe; nur noch zum Wegräumen von Resten (TV-3)
 STAGING_DIRNAME = ".download"
+
+
+def gleicher_datentraeger(a: Path, b: Path) -> bool:
+    """Liegen beide auf demselben Dateisystem? Nur dann geht os.replace von a nach b."""
+    return a.stat().st_dev == b.stat().st_dev
+
+
+def staging_dir(vid: str) -> Path:
+    """Arbeitsordner eines laufenden Downloads (lokal, config.STAGING_DIR). Bleibt beim Anhalten stehen, damit das
+    Fortsetzen dort weiterlädt; Abbrechen und Abschluss räumen ihn weg."""
+    return STAGING_DIR / vid
 
 
 
@@ -1500,7 +1511,7 @@ class DownloadService:
             status = "queued"
         else:
             job_service.clear_cancel(job_id)
-            shutil.rmtree(VIDEOS_DIR / vid / STAGING_DIRNAME, ignore_errors=True)
+            shutil.rmtree(staging_dir(vid), ignore_errors=True)
             label = "Abgebrochen"
             logger.info(f"Download #{job_id} ({vid}) abgebrochen, Teildateien entfernt")
             status = "cancelled"
@@ -1526,13 +1537,15 @@ class DownloadService:
         is_audio_only = opts.get("audio_only", False) or quality == "audio_only"
         codec_order = CODEC_ORDERS.get(await setting_values.get("download.codec"), CODEC_ORDERS["kompatibel"])
 
-        # Geladen wird in einen Arbeitsordner NEBEN den fertigen Dateien. Erst
-        # ein vollständiges, geprüftes Ergebnis ersetzt die bisherige Datei
-        # (_promote). Ein fehlgeschlagener Lauf lässt das vorhandene Video
-        # damit unberührt - wichtig beim erneuten Laden.
+        # Geladen wird in einen lokalen Arbeitsordner (staging_dir), nicht auf
+        # die Medienfreigabe. Erst ein vollständiges, geprüftes Ergebnis ersetzt
+        # die bisherige Datei (_promote). Ein fehlgeschlagener Lauf lässt das
+        # vorhandene Video damit unberührt - wichtig beim erneuten Laden.
         final_dir = VIDEOS_DIR / vid
-        vdir = final_dir / STAGING_DIRNAME
+        vdir = staging_dir(vid)
         vdir.mkdir(parents=True, exist_ok=True)
+        # Teile eines Downloads von vor TV-3 im Video-Ordner sind nicht fortsetzbar: einmal wegräumen
+        shutil.rmtree(final_dir / STAGING_DIRNAME, ignore_errors=True)
         dl = {"phase": "audio" if is_audio_only else "video", "done": 0, "total": 0}
 
         def _on_progress(stream, chunk, remaining):
@@ -1696,14 +1709,29 @@ class DownloadService:
     @staticmethod
     def _promote(staged: Path, final_dir: Path, is_audio_only: bool) -> Path:
         """Fertige Datei aus dem Arbeitsordner an ihren endgültigen Platz
-        setzen (video.<ext> bzw. audio.<ext>). os.replace tauscht atomar: ein
-        laufender Abspielvorgang behält die alte Datei, neue Zugriffe sehen
-        die neue."""
+        setzen (video.<ext> bzw. audio.<ext>). Liegt der Arbeitsordner auf einem
+        anderen Datenträger (lokal, Ziel auf dem NAS), kommt die Datei erst unter
+        einem verborgenen Namen neben das Ziel und wird dann umbenannt. os.replace
+        tauscht atomar: ein laufender Abspielvorgang behält die alte Datei, neue
+        Zugriffe sehen die neue."""
         if staged.stat().st_size < MIN_MEDIA_BYTES:
             raise RuntimeError(
                 f"Download unvollständig: {staged.name} hat nur {staged.stat().st_size} Bytes")
+        final_dir.mkdir(parents=True, exist_ok=True)
         target = final_dir / f"{'audio' if is_audio_only else 'video'}{staged.suffix}"
-        os.replace(staged, target)
+        if gleicher_datentraeger(staged, final_dir):
+            os.replace(staged, target)
+            return target
+        neu = final_dir / f".{target.name}.neu"
+        try:
+            shutil.copyfile(staged, neu)
+            with open(neu, "rb+") as f:
+                os.fsync(f.fileno())
+            os.replace(neu, target)
+        except BaseException:
+            neu.unlink(missing_ok=True)
+            raise
+        staged.unlink()
         return target
 
     async def _recover_audio(self, vdir: Path, video_path: str, url: str,
