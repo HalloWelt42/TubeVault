@@ -23,9 +23,8 @@ export async function isInQuickPlaylist(videoId) {
   const target = get(quickPlaylist);
   if (!target) return false;
   try {
-    const detail = await api.getPlaylist(target.id);
-    return !!detail.videos?.some((v) => v.id === videoId);
-  } catch { return false; }   // Playlist evtl. gelöscht
+    return (await api.getPlaylistsWithVideo(videoId)).some((p) => p.id === target.id);
+  } catch { return false; }
 }
 
 /** Hineinlegen; true, wenn das Video danach darin liegt */

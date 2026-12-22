@@ -218,6 +218,7 @@ export const api = {
 
   // Playlists
   getPlaylists: () => request('/api/playlists'),
+  getPlaylistsWithVideo: (videoId) => request(`/api/playlists/with-video/${videoId}`),   // [{ id, name, video_count, index }]
   getPlaylist: (id) => request(`/api/playlists/${id}`),
   createPlaylist: (data) => request('/api/playlists', { method: 'POST', body: JSON.stringify(data) }),
   updatePlaylist: (id, data) => request(`/api/playlists/${id}`, { method: 'PUT', body: JSON.stringify(data) }),

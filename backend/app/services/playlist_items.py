@@ -10,6 +10,10 @@ entfernt und ordnet sie gemeinsam.
 Dateien sind nicht fest an music_files gebunden: ist die Sammlung kurz nicht
 eingehängt, fallen Einträge nicht weg, sie fehlen nur beim Abspielen.
 """
+from typing import Optional
+
+from pydantic import BaseModel
+
 from app.database import db
 from app.services import music_files
 
@@ -27,6 +31,34 @@ _ENTRIES_SQL = """SELECT video_id AS id, position FROM playlist_videos WHERE pla
                   UNION ALL
                   SELECT file_id AS id, position FROM playlist_files WHERE playlist_id = ?
                   ORDER BY position, id"""
+
+
+class PlaylistWithVideo(BaseModel):
+    """Eine Playlist, in der ein bestimmtes Video steht."""
+    id: int
+    name: str
+    video_count: int              # geladene Videos
+    index: Optional[int] = None   # Stelle des Videos unter den geladenen; None: selbst nicht geladen
+
+
+async def with_video(video_id: str) -> list[PlaylistWithVideo]:
+    """Alle (global sichtbaren) Playlists mit diesem Video, neueste zuerst."""
+    rows = await db.fetch_all("""
+        SELECT p.id, p.name,
+               (SELECT COUNT(*) FROM playlist_videos pv JOIN videos v ON v.id = pv.video_id AND v.status = 'ready'
+                WHERE pv.playlist_id = p.id) AS video_count,
+               CASE WHEN own.status = 'ready' THEN
+                 (SELECT COUNT(*) FROM playlist_videos pv JOIN videos v ON v.id = pv.video_id AND v.status = 'ready'
+                  WHERE pv.playlist_id = p.id
+                    AND (pv.position < me.position OR (pv.position = me.position AND pv.video_id < me.video_id)))
+               END AS "index"
+        FROM playlist_videos me
+        JOIN playlists p ON p.id = me.playlist_id AND COALESCE(p.visibility, 'global') = 'global'
+        LEFT JOIN videos own ON own.id = me.video_id
+        WHERE me.video_id = ?
+        ORDER BY p.created_at DESC, p.id DESC
+    """, (video_id,))
+    return [PlaylistWithVideo(**dict(row)) for row in rows]
 
 
 async def install_schema(connection) -> None:

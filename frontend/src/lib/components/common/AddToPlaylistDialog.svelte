@@ -1,14 +1,15 @@
 <!--
   TubeVault – AddToPlaylistDialog v1.5.91
   Dialog zum Hinzufügen eines Videos zu einer oder mehreren Playlists.
-  Aufruf: <AddToPlaylistDialog bind:videoId={selectedVideoId} />
+  Aufruf: <AddToPlaylistDialog bind:videoId={selectedVideoId} onchange={(videoId) => ...} />
+  onchange meldet jedes Hineinlegen und Herausnehmen.
   © HalloWelt42 – Private Nutzung
 -->
 <script>
   import { api } from '../../api/client.js';
   import { toast } from '../../stores/notifications.js';
 
-  let { videoId = $bindable(null) } = $props();
+  let { videoId = $bindable(null), onchange = () => {} } = $props();
 
   let playlists = $state([]);
   let loading = $state(false);
@@ -23,22 +24,13 @@
   });
 
   async function loadData() {
+    const id = videoId;
     loading = true;
     try {
-      const allPl = await api.getPlaylists();
-      playlists = allPl.playlists || allPl || [];
-
-      // Prüfen in welchen Playlists das Video schon ist
-      const existing = new Set();
-      for (const pl of playlists) {
-        try {
-          const detail = await api.getPlaylist(pl.id);
-          if (detail.videos?.some(v => v.id === videoId)) {
-            existing.add(pl.id);
-          }
-        } catch { /* skip */ }
-      }
-      videoPlaylists = existing;
+      const [all, containing] = await Promise.all([api.getPlaylists(), api.getPlaylistsWithVideo(id)]);
+      if (videoId !== id) return;   // inzwischen geschlossen oder für ein anderes Video geöffnet
+      playlists = all.playlists || all || [];
+      videoPlaylists = new Set(containing.map((p) => p.id));
     } catch (e) { toast.error(e.message); }
     loading = false;
   }
@@ -51,6 +43,7 @@
         videoPlaylists.delete(plId);
         videoPlaylists = new Set(videoPlaylists);
         toast.info('Aus Playlist entfernt');
+        onchange(videoId);
       } catch (e) { toast.error(e.message); }
     } else {
       // Hinzufügen
@@ -59,6 +52,7 @@
         videoPlaylists.add(plId);
         videoPlaylists = new Set(videoPlaylists);
         toast.success('Zur Playlist hinzugefügt');
+        onchange(videoId);
       } catch (e) {
         if (e.message?.includes('bereits')) toast.info('Bereits in Playlist');
         else toast.error(e.message);
@@ -75,6 +69,7 @@
       await api.addToPlaylist(newId, videoId);
       toast.success(`"${newName}" erstellt & Video hinzugefügt`);
       newName = '';
+      onchange(videoId);
       await loadData();
     } catch (e) { toast.error(e.message); }
     creating = false;

@@ -1,6 +1,6 @@
 {
   "name": "tubevault-frontend",
-  "version": "2.103.0",
+  "version": "2.103.1",
   "private": true,
   "type": "module",
   "scripts": {

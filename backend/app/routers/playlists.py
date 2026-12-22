@@ -137,6 +137,12 @@ async def create_playlist(data: PlaylistCreate):
     return {"id": cursor.lastrowid, "name": data.name, "created": True}
 
 
+@router.get("/with-video/{video_id}", response_model=list[playlist_items.PlaylistWithVideo])
+async def playlists_with_video(video_id: str):
+    """In welchen Playlists das Video steht, mit Anzahl und seiner Stelle darin."""
+    return await playlist_items.with_video(video_id)
+
+
 @router.get("/{playlist_id}")
 async def get_playlist(playlist_id: int):
     """Playlist mit allen Videos abrufen."""
@@ -149,7 +155,7 @@ async def get_playlist(playlist_id: int):
         FROM playlist_videos pv
         JOIN videos v ON v.id = pv.video_id AND v.status = 'ready'
         WHERE pv.playlist_id = ?
-        ORDER BY pv.position ASC
+        ORDER BY pv.position ASC, pv.video_id ASC
     """, (playlist_id,))
 
     result = dict(playlist)

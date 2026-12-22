@@ -471,29 +471,17 @@
   }
 
   // ─── Playlist-Picker ─────────────────────────────────────
+  // Playlists mit diesem Video; nach jeder Änderung neu gelesen. Gezeigt wird die laufende
+  // Playlist, sonst bleibt die gewählte stehen, sonst die erste
   async function loadVideoPlaylists(id) {
-    try {
-      const allPl = await api.getPlaylists();
-      const withVideo = [];
-      for (const pl of allPl) {
-        try {
-          const full = await api.getPlaylist(pl.id);
-          const idx = (full.videos || []).findIndex(v => v.id === id);
-          if (idx >= 0) {
-            withVideo.push({ ...full, currentIdx: idx });
-          }
-        } catch {}
-      }
-      videoPlaylists = withVideo;
-      // Auto-select: aktive Playlist oder erste
-      const q = $playlistQueue;
-      if (q.active) {
-        const activeIdx = withVideo.findIndex(p => p.id === q.playlistId);
-        plStripIdx = activeIdx >= 0 ? activeIdx : 0;
-      } else {
-        plStripIdx = 0;
-      }
-    } catch { videoPlaylists = []; }
+    let found = [];
+    try { found = (await api.getPlaylistsWithVideo(id)).filter((p) => p.index !== null); } catch { /* ohne Anzeige */ }
+    if (video?.id !== id) return;   // schon beim nächsten Video
+    const shown = videoPlaylists[plStripIdx]?.id;
+    const at = (playlistId) => found.findIndex((p) => p.id === playlistId);
+    const running = $playlistQueue.active ? at($playlistQueue.playlistId) : -1;
+    videoPlaylists = found;
+    plStripIdx = Math.max(0, running >= 0 ? running : at(shown));
   }
 
   async function loadNeighbors(id) {
@@ -515,7 +503,12 @@
   }
 
   async function startPlaylistFromStrip(pl) {
-    startQueue(pl.id, pl.name, pl.videos, pl.currentIdx >= 0 ? pl.currentIdx : 0);
+    const id = video.id;
+    let full;
+    try { full = await api.getPlaylist(pl.id); } catch (e) { toast.error(e.message); return; }
+    if (video?.id !== id) return;
+    const videos = full.videos || [];
+    startQueue(pl.id, pl.name, videos, Math.max(0, videos.findIndex((v) => v.id === id)));
     lyricsLocked = true;
     activeSidePanel = 'lyrics';
     syncUrlState();
@@ -655,24 +648,10 @@
     } catch (e) { toast.error(e.message); }
   }
 
-  // Eine Playlist neu lesen, nachdem das Video hinein- oder herausgekommen ist: die Leiste
-  // unter dem Video zeigt sie sofort richtig an
-  async function refreshPlaylist(playlistId) {
-    const id = video.id;
-    try {
-      const full = await api.getPlaylist(playlistId);
-      if (video?.id !== id) return;
-      const idx = (full.videos || []).findIndex((v) => v.id === id);
-      const rest = videoPlaylists.filter((p) => p.id !== playlistId);
-      videoPlaylists = idx >= 0 ? [...rest, { ...full, currentIdx: idx }] : rest;
-      plStripIdx = Math.min(plStripIdx, Math.max(0, videoPlaylists.length - 1));
-    } catch { /* bleibt beim bisherigen Stand */ }
-  }
-
   // Menü "Mehr" (utils/watchMenu.js): alles, was nicht ständig gebraucht wird
   let moreMenu = $state(null);
   async function quickAdd() {
-    if (await addToQuickPlaylist(video)) await refreshPlaylist($quickPlaylist.id);
+    if (await addToQuickPlaylist(video)) await loadVideoPlaylists(video.id);
   }
   function openMore(event) {
     moreMenu.open(event, video.title || video.id, watchMenuItems({
@@ -684,7 +663,7 @@
       dubbing: dubbingEnabled($settings),
       actions: {
         quickAdd,
-        quickRemove: async () => { if (await removeFromQuickPlaylist(video.id)) await refreshPlaylist($quickPlaylist.id); },
+        quickRemove: async () => { if (await removeFromQuickPlaylist(video.id)) await loadVideoPlaylists(video.id); },
         quickChoose: (pl) => { chooseQuickPlaylist(pl); return quickAdd(); },
         playlists: loadPlaylistChoices,
         togglePanel: toggleSidebar,
@@ -999,8 +978,8 @@
             {/if}
             <i class="fa-solid fa-list-ul strip-icon"></i>
             <button class="strip-name" onclick={() => startPlaylistFromStrip(pl)}>{pl.name}</button>
-            <span class="strip-count">{pl.videos?.length || 0}</span>
-            <span class="strip-pos">#{(pl.currentIdx ?? 0) + 1}</span>
+            <span class="strip-count">{pl.video_count}</span>
+            <span class="strip-pos">#{pl.index + 1}</span>
             {#if isActive}
               <i class="fa-solid fa-volume-high strip-playing"></i>
             {:else}
@@ -1401,7 +1380,7 @@
 
 <!-- Video-Link-Lookup Dialog -->
 <VideoLinkDialog bind:this={videoLinkDialogRef} bind:dialog={videoLinkDialog} parentVideoId={video?.id || ''} onLinked={onLinkedUpdate} onVideoOpen={loadVideo} />
-<AddToPlaylistDialog bind:videoId={addToPlaylistVideoId} />
+<AddToPlaylistDialog bind:videoId={addToPlaylistVideoId} onchange={loadVideoPlaylists} />
 
 <ActionMenu bind:this={moreMenu} />
 

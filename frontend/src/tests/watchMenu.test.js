@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
 
 vi.mock('../lib/api/client.js', () => ({ api: {
-  addToPlaylist: vi.fn(), removeFromPlaylist: vi.fn(), getPlaylist: vi.fn(), getPlaylists: vi.fn(), setMusicBatch: vi.fn(async () => ({})),
+  addToPlaylist: vi.fn(), removeFromPlaylist: vi.fn(), getPlaylistsWithVideo: vi.fn(), getPlaylists: vi.fn(), setMusicBatch: vi.fn(async () => ({})),
 } }));
 import { api } from '../lib/api/client.js';
 import { quickPlaylist } from '../lib/stores/quickPlaylist.js';
@@ -58,6 +58,13 @@ describe('Quick-Playlist', () => {
   it('schon enthalten zählt als hineingelegt', async () => {
     api.addToPlaylist.mockRejectedValue(new Error('Video bereits in Playlist'));
     expect(await addToQuickPlaylist({ id: 'a' })).toBe(true);
+  });
+
+  it('fragt nur, in welchen Playlists das Video steht', async () => {
+    api.getPlaylistsWithVideo.mockResolvedValue([{ id: 2 }, { id: 1 }]);
+    expect(await isInQuickPlaylist('a')).toBe(true);
+    api.getPlaylistsWithVideo.mockResolvedValue([{ id: 2 }]);
+    expect(await isInQuickPlaylist('a')).toBe(false);
   });
 
   it('eine gelöschte Playlist wird vergessen', async () => {
