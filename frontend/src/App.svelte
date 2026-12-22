@@ -2,6 +2,7 @@
   import { route, navigate } from './lib/router/router.js';
   import { loadSettings } from './lib/stores/settings.js';
   import { playlistQueue, stopQueue } from './lib/stores/playlistQueue.js';
+  import { watchList } from './lib/stores/watchList.svelte.js';
   import { miniPlayer as miniPlayerStore } from './lib/stores/miniPlayer.js';
   import { get } from 'svelte/store';
   import Header from './lib/components/layout/Header.svelte';
@@ -76,15 +77,16 @@
   let logVisible = $state(false);
   let offline = $state(false);
 
-  // Playlist-Queue schließen wenn Watch-Seite verlassen wird (aber NICHT wenn MiniPlayer übernimmt)
+  // Playlist-Queue und Herkunftsliste schließen wenn Watch-Seite verlassen wird (aber NICHT wenn MiniPlayer übernimmt)
   let prevPage = $state('');
   $effect(() => {
     const page = $route.page;
+    if (!prevPage && page !== 'watch') watchList.clear();   // von vor dem Neuladen übrig
     if (prevPage === 'watch' && page !== 'watch') {
       // Kurz warten — cleanup() in Watch setzt MiniPlayer erst danach
       setTimeout(() => {
         const mp = get(miniPlayerStore);
-        if (!mp.active) stopQueue();
+        if (!mp.active) { stopQueue(); watchList.clear(); }
       }, 100);
     }
     prevPage = page;

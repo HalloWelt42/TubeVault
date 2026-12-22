@@ -8,6 +8,12 @@ export const WATCH_STATES = [
   { id: 'finished', label: 'Gesehen' },
 ];
 
+/** Namen der gewählten Stände (kommagetrennt oder Liste), in fester Reihenfolge. */
+export const watchStateLabels = (value) => {
+  const wanted = parseWatchStates(value);
+  return WATCH_STATES.filter((s) => wanted.includes(s.id)).map((s) => s.label);
+};
+
 /** Kommagetrennte Auswahl als Liste; Unbekanntes (etwa aus der Adresse) fällt weg. */
 export function parseWatchStates(value) {
   const wanted = String(value || '').split(',');

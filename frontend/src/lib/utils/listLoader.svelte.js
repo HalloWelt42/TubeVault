@@ -137,6 +137,8 @@ export function createListLoader(fetchPage, { keyOf = (item) => item?.id } = {})
     get loading() { return loading; },
     get loadingMore() { return loadingMore; },
     get hasMore() { return hasMore; },
+    /** Cursor der Seite hinter den geladenen Einträgen (nicht reaktiv) */
+    get next() { return after; },
     get hasEarlier() { return hasEarlier; },
     load,
     loadMore,

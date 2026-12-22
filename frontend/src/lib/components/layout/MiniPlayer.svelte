@@ -1,13 +1,14 @@
 <!--
   TubeVault – MiniPlayer v1.9.12
   Kompakter Player in der Sidebar für persistente Wiedergabe.
-  Playlist-Queue-Navigation + Bibliothek-Fallback.
+  Vor und Zurück: Warteschlange, sonst die Liste, aus der das Video kommt, sonst der Bestand (watchList).
   Audio: Auto-Advance. Video: manuell skippen.
   © HalloWelt42 – Private Nutzung
 -->
 <script>
   import { miniPlayer, deactivateMiniPlayer, updateMiniPlayerTime, activateMiniPlayer } from '../../stores/miniPlayer.js';
-  import { playlistQueue, nextInQueue, prevInQueue, hasNext, hasPrev } from '../../stores/playlistQueue.js';
+  import { playlistQueue, nextInQueue, prevInQueue, nextItem, prevItem } from '../../stores/playlistQueue.js';
+  import { watchList } from '../../stores/watchList.svelte.js';
   import { navigate } from '../../router/router.js';
   import { api } from '../../api/client.js';
   import { loadSkipRanges, skipTarget } from '../../utils/adSkip.js';
@@ -30,9 +31,9 @@
   let _startTime = 0;
   let _shouldPlay = false;
 
-  // Bibliothek-Nachbarn (Fallback wenn keine Queue aktiv)
+  // Nachbarn, wenn keine Warteschlange läuft
   let _neighbors = $state({ prev: null, next: null });
-  let _neighborsFor = null;  // videoId für die Nachbarn geladen wurden
+  let _neighborsFor = null;  // zu welchem Video sie gehören (eine überholte Antwort zählt nicht)
 
   let mp = $derived($miniPlayer);
   let q = $derived($playlistQueue);
@@ -50,21 +51,15 @@
       skipRanges = [];
       source.open(vid);
       loadSkipRanges(vid).then(r => { if (_initVideoId === vid) skipRanges = r; });
-      // Bibliothek-Nachbarn laden wenn keine Queue
-      if (!$playlistQueue.active && vid !== _neighborsFor) {
-        loadNeighbors(vid);
-      }
+      if (!$playlistQueue.active) loadNeighbors(vid);
     }
   });
 
   async function loadNeighbors(videoId) {
-    try {
-      _neighbors = await api.getVideoNeighbors(videoId);
-      _neighborsFor = videoId;
-    } catch {
-      _neighbors = { prev: null, next: null };
-      _neighborsFor = videoId;
-    }
+    _neighborsFor = videoId;
+    let found = { prev: null, next: null };
+    try { found = await watchList.neighbors(videoId); } catch {}
+    if (_neighborsFor === videoId) _neighbors = found;
   }
 
   function onCanPlay() {
@@ -88,10 +83,11 @@
     }
   }
 
-  // ─── Navigation: Playlist-Queue ODER Bibliothek ────────
+  // Er kann nur Geladenes spielen, daher in der Warteschlange immer onlyLoaded
+  // ─── Navigation: Warteschlange oder Nachbarn ────────
   function playNext() {
-    if ($playlistQueue.active && hasNext()) {
-      const nextId = nextInQueue();
+    if ($playlistQueue.active) {
+      const nextId = nextInQueue(true);
       if (nextId) { switchToVideo(nextId); return; }
     }
     if (!$playlistQueue.active && _neighbors.next) {
@@ -105,8 +101,8 @@
   }
 
   function playPrev() {
-    if ($playlistQueue.active && hasPrev()) {
-      const prevId = prevInQueue();
+    if ($playlistQueue.active) {
+      const prevId = prevInQueue(true);
       if (prevId) { switchToVideo(prevId); return; }
     }
     if (!$playlistQueue.active && _neighbors.prev) {
@@ -145,10 +141,7 @@
       thumbnailUrl: api.thumbnailUrl(videoId),
     });
 
-    // Bibliothek-Nachbarn für neues Video laden
-    if (!$playlistQueue.active) {
-      loadNeighbors(videoId);
-    }
+    if (!$playlistQueue.active) loadNeighbors(videoId);
   }
 
   function getQueueTitle(videoId) {
@@ -229,14 +222,8 @@
   }
 
   // ─── Derived: Skip-Buttons aktivieren ──────────────────
-  let canPrev = $derived(
-    (q.active && q.currentIndex > 0) ||
-    (!q.active && _neighbors.prev !== null)
-  );
-  let canNext = $derived(
-    (q.active && q.currentIndex < q.videos.length - 1) ||
-    (!q.active && _neighbors.next !== null)
-  );
+  let canPrev = $derived((q.active ? prevItem(q, true) : _neighbors.prev) !== null);
+  let canNext = $derived((q.active ? nextItem(q, true) : _neighbors.next) !== null);
   let queueInfo = $derived.by(() => {
     if (q.active && q.videos.length > 0) {
       return `${q.currentIndex + 1}/${q.videos.length}`;
@@ -278,7 +265,9 @@
       {#if queueInfo}
         <div class="mp-queue-badge">{queueInfo}</div>
       {:else if !q.active}
-        <div class="mp-queue-badge mp-lib-badge"><i class="fa-solid fa-clock-rotate-left"></i></div>
+        <div class="mp-queue-badge mp-lib-badge" title={watchList.hint ? `Reihe: ${watchList.hint}` : 'Reihe: alle Videos nach Ladedatum'}>
+          <i class="fa-solid {watchList.label ? 'fa-list-ul' : 'fa-clock-rotate-left'}"></i>
+        </div>
       {/if}
     </div>
 

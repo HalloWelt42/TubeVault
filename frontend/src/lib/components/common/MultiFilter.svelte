@@ -10,7 +10,7 @@
   import { languageCatalog, languageChoices, languageInfo, loadLanguages, parseLanguageList } from '../../utils/language.js';
   import { sameTag, tagKey } from '../../utils/tagKey.js';
   import { DURATION_RANGES, durationBounds, durationChoice, durationText } from '../../utils/durationRanges.js';
-  import { WATCH_STATES, parseWatchStates } from '../../utils/watchStates.js';
+  import { WATCH_STATES, parseWatchStates, watchStateLabels } from '../../utils/watchStates.js';
   import FilterDropdown from './FilterDropdown.svelte';
 
   // Props
@@ -259,8 +259,6 @@
   // Sprachen mit Zählern (gewählte bleiben sichtbar, auch ohne Treffer)
   let languageOptions = $derived(languageChoices($languageCatalog, languageCounts, selectedLanguages));
 
-  const stateLabels = (ids) => WATCH_STATES.filter((s) => ids.includes(s.id)).map((s) => s.label).join(', ');
-
   export function reset() { clearAll(); }
 </script>
 
@@ -460,7 +458,7 @@
   {#if showWatchStates}
     <div class="filter-group">
       <span class="filter-label">Sehstand</span>
-      <FilterDropdown text={selectedStates.length === 0 ? 'Alle' : stateLabels(selectedStates)}>
+      <FilterDropdown text={selectedStates.length === 0 ? 'Alle' : watchStateLabels(selectedStates).join(', ')}>
         <div class="dd-list">
           {#each WATCH_STATES as ws}
             <div class="dd-option" class:selected={selectedStates.includes(ws.id)}
@@ -511,7 +509,7 @@
     {/if}
     {#each selectedStates as id}
       <button class="fbadge neutral" onclick={() => toggleState(id)}>
-        {stateLabels([id])} <i class="fa-solid fa-xmark"></i>
+        {watchStateLabels(id)[0]} <i class="fa-solid fa-xmark"></i>
       </button>
     {/each}
     {#each selectedLanguages as code}

@@ -26,7 +26,7 @@
 
 ### Bibliothek, Ordnung und Suche
 
-- **Bibliothek und Archiv:** Endloses Nachladen, Schlagwörter und Mehrfachfilter nach Art, Kanal, Kategorie, Musik, Dauer und Sehstand. Die Sortierung bleibt gemerkt, mit Auswahlmodus für Aktionen auf vielen Videos.
+- **Bibliothek und Archiv:** Endloses Nachladen, Schlagwörter und Mehrfachfilter nach Art, Kanal, Kategorie, Musik, Dauer und Sehstand. Die Sortierung bleibt gemerkt, mit Auswahlmodus für Aktionen auf vielen Videos. Vor und Zurück in der Wiedergabe folgen der geöffneten Liste mit ihren Filtern und ihrer Sortierung.
 - **Kategorien mit Regeln:** Ein Video kommt hinein, wenn eine Regel passt: "Kanal ist", "Schlagwort enthält" oder "inhaltlich wie". Von Hand Zugeordnetes hat immer Vorrang. Auf Wunsch schlägt die lokale KI passende Themen vor.
 - **Favoriten, Playlists und Verlauf:**
   - einheitlich bedienbar: Abspielen, Zufall, Weiter an der gemerkten Stelle, Umordnen durch Ziehen, als gesehen markieren;

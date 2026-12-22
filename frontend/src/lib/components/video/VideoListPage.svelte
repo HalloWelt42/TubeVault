@@ -23,6 +23,11 @@
   import { api } from '../../api/client.js';
   import { toast } from '../../stores/notifications.js';
   import { getSettingNum } from '../../stores/settings.js';
+  import { get } from 'svelte/store';
+  import { navigate } from '../../router/router.js';
+  import { watchList } from '../../stores/watchList.svelte.js';
+  import { languageCatalog } from '../../utils/language.js';
+  import { filterTexts, listLabel } from '../../utils/listLabel.js';
   import { onVideoMutation } from '../../utils/videoMutations.js';
   import { infiniteScroll } from '../../utils/infiniteScroll.js';
   import { createListLoader } from '../../utils/listLoader.svelte.js';
@@ -57,10 +62,13 @@
     try { allTags = (await api.getAllTags({ archived, ...filters.tagParams() })) || []; } catch {}
   }
 
+  const listParams = () => ({
+    per_page: getSettingNum('general.videos_per_page', 24), is_archived: archived, ...filters.apiParams(),
+  });
+
   const list = createListLoader(async (page, after) => {
     const params = {
-      per_page: getSettingNum('general.videos_per_page', 24),
-      is_archived: archived, ...filters.apiParams(),
+      ...listParams(),
       ...(!after ? { with_language_counts: true } : {}),
     };
     try {
@@ -86,6 +94,17 @@
   function clearFilters() {
     filters.clearTags();
     filterRef?.reset();   // leert die Leiste und meldet den leeren Filter zurück
+  }
+
+  // Vor und Zurück in der Wiedergabe folgen dieser Liste (stores/watchList)
+  function open(video) {
+    const sort = SORTS.find(([field]) => field === filters.sortBy)?.[1];
+    const texts = filterTexts(filters.multi, filters.activeTags, get(languageCatalog));
+    watchList.start({
+      ...listLabel(title, texts, `${sort} (${filters.sortOrder === 'desc' ? 'absteigend' : 'aufsteigend'})`),
+      params: listParams(), items: list.items, next: list.next, current: video.id,
+    });
+    navigate(`/watch/${video.id}`);
   }
 
   function toggleSelect(id) {
@@ -172,7 +191,7 @@
     <div class="tv-raster">
       {#each list.items as video (video.id)}
         <SelectableTile selecting={selectMode} selected={selected.has(video.id)} ontoggle={() => toggleSelect(video.id)}>
-          <VideoCard {video} {archived} onUpdate={removed} />
+          <VideoCard {video} {archived} onUpdate={removed} onPlay={open} />
         </SelectableTile>
       {/each}
     </div>

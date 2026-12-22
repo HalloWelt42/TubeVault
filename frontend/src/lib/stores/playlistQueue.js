@@ -13,7 +13,7 @@ const EMPTY = {
   source: null,         // Sammlung, aus der die Reihe stammt (oder null)
   playlistId: null,     // Kennung, wenn die Quelle eine Playlist ist
   playlistName: '',     // Anzeigename der Reihe
-  videos: [],           // [{ id, title, channel_name, duration, ... }]
+  videos: [],           // [{ id, title, channel_name, duration, loaded, ... }]; loaded false: noch nicht geladen
   currentIndex: 0,
   resume: false,        // an der gemerkten Stelle fortsetzen statt von vorn
   repeat: false,        // nach dem letzten Video wieder von vorn
@@ -50,26 +50,35 @@ export function stopQueue() {
   playlistQueue.set({ ...EMPTY });
 }
 
-/** Nächstes Video (bei "Wiederholen" nach dem letzten wieder das erste); null am Ende. */
-export function nextInQueue() {
-  const q = get(playlistQueue);
-  if (!q.active || !q.videos.length) return null;
-  let nextIdx = q.currentIndex + 1;
-  if (nextIdx >= q.videos.length) {
-    if (!q.repeat) return null;
-    nextIdx = 0;
+/**
+ * Stelle des nächsten (step 1) oder vorigen (step -1) Videos, sonst -1. Bei
+ * "Wiederholen" geht es nach dem letzten vorn weiter.
+ *
+ * onlyLoaded überspringt noch nicht geladene Einträge (loaded: false, etwa aus dem
+ * Feed), sonst bliebe die Wiedergabe dort stehen. Ohne Angabe gilt das, solange ein
+ * geladenes Video läuft; von einer Vorschau aus blättert man eins nach dem anderen.
+ */
+function neighborIndex(q, step, onlyLoaded = q.videos[q.currentIndex]?.loaded !== false) {
+  if (!q.active) return -1;
+  const wrap = q.repeat && step > 0;
+  for (let n = 1; n <= q.videos.length; n++) {
+    let at = q.currentIndex + n * step;
+    if (wrap) at %= q.videos.length;
+    if (at < 0 || at >= q.videos.length) return -1;
+    if (!onlyLoaded || q.videos[at].loaded !== false) return at;
   }
-  playlistQueue.update(s => ({ ...s, currentIndex: nextIdx }));
-  return q.videos[nextIdx]?.id || null;
+  return -1;
 }
 
-export function prevInQueue() {
-  const q = get(playlistQueue);
-  if (!q.active || q.currentIndex <= 0) return null;
-  const prevIdx = q.currentIndex - 1;
-  playlistQueue.update(s => ({ ...s, currentIndex: prevIdx }));
-  return q.videos[prevIdx]?.id || null;
-}
+/** Was in dieser Reihe folgt bzw. davor liegt (ohne hinzuspringen); null, wenn nichts. */
+export const nextItem = (q, onlyLoaded) => q.videos[neighborIndex(q, 1, onlyLoaded)] ?? null;
+export const prevItem = (q, onlyLoaded) => q.videos[neighborIndex(q, -1, onlyLoaded)] ?? null;
+
+const move = (step, onlyLoaded) => playAtIndex(neighborIndex(get(playlistQueue), step, onlyLoaded));
+
+/** Zum nächsten Video; null am Ende. */
+export const nextInQueue = (onlyLoaded) => move(1, onlyLoaded);
+export const prevInQueue = (onlyLoaded) => move(-1, onlyLoaded);
 
 export function playAtIndex(index) {
   const q = get(playlistQueue);
@@ -78,15 +87,8 @@ export function playAtIndex(index) {
   return q.videos[index]?.id || null;
 }
 
-export function hasNext() {
-  const q = get(playlistQueue);
-  return q.active && q.videos.length > 0 && (q.repeat || q.currentIndex < q.videos.length - 1);
-}
-
-export function hasPrev() {
-  const q = get(playlistQueue);
-  return q.active && q.currentIndex > 0;
-}
+export const hasNext = () => nextItem(get(playlistQueue)) !== null;
+export const hasPrev = () => prevItem(get(playlistQueue)) !== null;
 
 /** Video direkt nach dem laufenden einreihen (nur bei aktiver Warteschlange). */
 export function queueNext(video) {

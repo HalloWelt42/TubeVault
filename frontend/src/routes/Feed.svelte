@@ -229,9 +229,10 @@
 
   function open(entry) {
     if (selecting) { toggleSelect(entry.id); return; }
-    // Die gezeigten Einträge als Reihe: weiter und zurück in der Wiedergabe
+    // Die gezeigten Einträge als Reihe; Vor und Zurück überspringen, was nicht geladen ist
     const queue = list.items.map((e) => ({
       id: e.video_id, title: e.title || e.video_id, channel_name: e.channel_name || '', duration: e.duration || 0,
+      loaded: e.video_status === 'ready',
     }));
     if (queue.length > 1) startQueue(null, 'Feed', queue, list.items.indexOf(entry));
     navigate(`/watch/${entry.video_id}`);

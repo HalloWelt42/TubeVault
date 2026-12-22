@@ -27,7 +27,8 @@
   import VideoLinkDialog from '../lib/components/watch/VideoLinkDialog.svelte';
   import LikeBar from '../lib/components/common/LikeBar.svelte';
   import AddToPlaylistDialog from '../lib/components/common/AddToPlaylistDialog.svelte';
-  import { playlistQueue, nextInQueue, prevInQueue, hasNext, hasPrev, stopQueue, playAtIndex, startQueue, queueSource } from '../lib/stores/playlistQueue.js';
+  import { playlistQueue, nextInQueue, prevInQueue, nextItem, prevItem, hasNext, hasPrev, stopQueue, playAtIndex, startQueue, queueSource } from '../lib/stores/playlistQueue.js';
+  import { watchList } from '../lib/stores/watchList.svelte.js';
   import { activateMiniPlayer, deactivateMiniPlayer, getMiniPlayerState } from '../lib/stores/miniPlayer.js';
   import QuickPlaylistBtn from '../lib/components/common/QuickPlaylistBtn.svelte';
   import { getFilter, saveFilters } from '../lib/stores/filterPersist.js';
@@ -118,7 +119,20 @@
 
   let videoPlaylists = $state([]);  // Playlists die dieses Video enthalten
   let plStripIdx = $state(0);  // Welche Playlist im Strip angezeigt wird
-  let neighbors = $state({ prev: null, next: null });  // Bibliothek-Nachbarn
+  let neighbors = $state({ prev: null, next: null });  // ohne Warteschlange: aus der Liste, aus der man kommt, sonst Bestand
+
+  // Woher die Reihe für Vor und Zurück kommt. Eine laufende Playlist nennt die Leiste schon selbst;
+  // ohne Liste steht "Bibliothek" nur, wenn sonst nichts dort stünde
+  let origin = $derived.by(() => {
+    const q = $playlistQueue;
+    if (q.active) {
+      const inStrip = q.playlistId !== null && videoPlaylists[plStripIdx]?.id === q.playlistId;
+      return inStrip ? null : { icon: 'fa-list-ul', label: q.playlistName, hint: `Reihe: ${q.playlistName}` };
+    }
+    if (watchList.label) return { icon: 'fa-list-ul', label: watchList.label, hint: `Reihe: ${watchList.hint}` };
+    if (videoPlaylists.length) return null;
+    return { icon: 'fa-clock-rotate-left', label: 'Bibliothek', hint: 'Reihe: alle Videos nach Ladedatum' };
+  });
 
   // Fernsteuerung (stores/remote.svelte.js): dieses Video ist von anderen Geräten bedienbar;
   // läuft es aus einer Playlist, nimmt das Minus es dort heraus
@@ -411,16 +425,9 @@
     // überspringt das Ende, beim nächsten Mal beginnt das Video also vorn
     if (video) api.savePosition(video.id, Math.floor(video.duration || videoEl?.duration || 0)).catch(() => {});
 
-    // Playlist-Queue: Nächstes Video abspielen (auch im Fullscreen)
-    if (hasNext()) {
-      const nextId = nextInQueue();
-      if (nextId) {
-        navigate(`/watch/${nextId}`);
-        return;
-      }
-    }
-
-    // Kein Queue oder Queue am Ende → Video ist fertig
+    // Warteschlange: das nächste geladene Video abspielen (auch im Vollbild)
+    const nextId = nextInQueue(true);
+    if (nextId) navigate(`/watch/${nextId}`);
   }
 
   // Queue-Navigation (Fullscreen-sicher)
@@ -485,7 +492,7 @@
 
   async function loadNeighbors(id) {
     try {
-      neighbors = await api.getVideoNeighbors(id);
+      neighbors = await watchList.neighbors(id);
     } catch { neighbors = { prev: null, next: null }; }
   }
 
@@ -528,12 +535,7 @@
       if (id) navigate(`/watch/${id}`);
       return;
     }
-    // Bibliothek-Modus: nächstes in historischer Reihenfolge
-    if (neighbors.next) {
-      navigate(`/watch/${neighbors.next.id}`);
-    } else {
-      // Kein Nachbar → am Ende der Bibliothek
-    }
+    if (neighbors.next) navigate(`/watch/${neighbors.next.id}`);
   }
 
   function skipPrev() {
@@ -926,18 +928,25 @@
 
     <!-- Playlist Strip + Video Skip -->
     {#if !previewMode}
-      {@const prevItem = $playlistQueue.active ? ($playlistQueue.videos[$playlistQueue.currentIndex - 1] || null) : neighbors.prev}
-      {@const nextItem = $playlistQueue.active ? ($playlistQueue.videos[$playlistQueue.currentIndex + 1] || null) : neighbors.next}
-      <div class="nav-strip">
+      {@const before = $playlistQueue.active ? prevItem($playlistQueue) : neighbors.prev}
+      {@const after = $playlistQueue.active ? nextItem($playlistQueue) : neighbors.next}
+      <div class="nav-strip-area">
+      <div class="nav-strip" class:double={origin && videoPlaylists.length > 0}>
         <!-- Skip Prev -->
-        <button class="skip-btn" onclick={skipPrev} disabled={!prevItem}>
+        <button class="skip-btn" onclick={skipPrev} disabled={!before}>
           <i class="fa-solid fa-backward-step"></i>
-          {#if prevItem}
-            <span class="skip-label">{prevItem.title || prevItem.channel_name || '?'}</span>
+          {#if before}
+            <span class="skip-label">{before.title || before.channel_name || '?'}</span>
           {/if}
         </button>
 
-        <!-- Playlist Info oder Bibliothek -->
+        <!-- Herkunft der Reihe, daneben die Playlists mit diesem Video -->
+        {#if origin}
+          <div class="strip-main library" class:beside={videoPlaylists.length > 0} title={origin.hint}>
+            <i class="fa-solid {origin.icon} strip-icon"></i>
+            <span class="strip-label">{origin.label}</span>
+          </div>
+        {/if}
         {#if videoPlaylists.length > 0}
           {@const pl = videoPlaylists[plStripIdx]}
           {@const isActive = $playlistQueue.active && $playlistQueue.playlistId === pl?.id}
@@ -963,20 +972,16 @@
               </button>
             {/if}
           </div>
-        {:else}
-          <div class="strip-main library">
-            <i class="fa-solid fa-clock-rotate-left strip-icon"></i>
-            <span class="strip-label">Bibliothek</span>
-          </div>
         {/if}
 
         <!-- Skip Next -->
-        <button class="skip-btn" onclick={skipNext} disabled={!nextItem}>
-          {#if nextItem}
-            <span class="skip-label">{nextItem.title || nextItem.channel_name || '?'}</span>
+        <button class="skip-btn" onclick={skipNext} disabled={!after}>
+          {#if after}
+            <span class="skip-label">{after.title || after.channel_name || '?'}</span>
           {/if}
           <i class="fa-solid fa-forward-step"></i>
         </button>
+      </div>
       </div>
     {/if}
     {#if likesData && likesData.likes + likesData.dislikes > 0}
@@ -1147,10 +1152,10 @@
         <i class="fa-solid fa-list-ul"></i>
       </button>
       <span class="rail-pos">{$playlistQueue.currentIndex + 1}/{$playlistQueue.videos.length}</span>
-      <button class="rail-btn" onclick={playPrevInQueue} disabled={!hasPrev()} title="Vorheriges">
+      <button class="rail-btn" onclick={playPrevInQueue} disabled={!prevItem($playlistQueue)} title="Vorheriges">
         <i class="fa-solid fa-backward-step"></i>
       </button>
-      <button class="rail-btn" onclick={playNextInQueue} disabled={!hasNext()} title="Nächstes">
+      <button class="rail-btn" onclick={playNextInQueue} disabled={!nextItem($playlistQueue)} title="Nächstes">
         <i class="fa-solid fa-forward-step"></i>
       </button>
     </aside>
@@ -1171,10 +1176,10 @@
         <span>{formatDuration($playlistQueue.videos.reduce((s, v) => s + (v.duration || 0), 0))} gesamt</span>
       </div>
       <div class="pl-controls">
-        <button class="pl-ctrl-btn" onclick={playPrevInQueue} disabled={!hasPrev()} title="Vorheriges">
+        <button class="pl-ctrl-btn" onclick={playPrevInQueue} disabled={!prevItem($playlistQueue)} title="Vorheriges">
           <i class="fa-solid fa-backward-step"></i>
         </button>
-        <button class="pl-ctrl-btn" onclick={playNextInQueue} disabled={!hasNext()} title="Nächstes">
+        <button class="pl-ctrl-btn" onclick={playNextInQueue} disabled={!nextItem($playlistQueue)} title="Nächstes">
           <i class="fa-solid fa-forward-step"></i>
         </button>
       </div>
@@ -1644,9 +1649,13 @@
   }
   .strip-main.active { border-color: var(--accent-primary); background: rgba(0,188,212,0.06); }
   .strip-main.library { color: var(--text-tertiary); }
+  .strip-main.beside { flex: 0 1 auto; }
 
   .strip-icon { color: var(--accent-primary); font-size: 0.68rem; flex-shrink: 0; }
-  .strip-label { color: var(--text-tertiary); font-size: 0.75rem; }
+  .strip-label {
+    color: var(--text-tertiary); font-size: 0.75rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
 
   .strip-pager {
     background: none; border: none; color: var(--text-tertiary); cursor: pointer;
@@ -1670,6 +1679,15 @@
   .strip-pos {
     font-size: 0.65rem; color: var(--accent-primary); font-weight: 600;
     font-variant-numeric: tabular-nums; flex-shrink: 0;
+  }
+  /* Schmale Spalte mit Herkunft und Playlist: beide in eine eigene Zeile unter Vor und Zurück */
+  .nav-strip-area { container-type: inline-size; }
+  @container (max-width: 680px) {
+    .nav-strip.double { flex-wrap: wrap; }
+    .nav-strip.double .skip-btn { flex: 1 1 40%; max-width: none; }
+    .nav-strip.double .skip-btn:last-child { justify-content: flex-end; }
+    .nav-strip.double .strip-main { order: 1; }
+    .nav-strip.double .strip-main.beside { max-width: 45%; }
   }
   .strip-playing { color: var(--accent-primary); font-size: 0.65rem; flex-shrink: 0; }
   .strip-play {
