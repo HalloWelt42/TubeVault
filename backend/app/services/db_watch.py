@@ -5,7 +5,8 @@ Messbefund 16.10.2026: Mehrere Endpunkte brauchten in derselben Sekunde 2,5
 bis 5,5 s, ohne dass die Ereignisschleife hing (loop_watch meldete nichts).
 Ursache: Alle Abfragen einer Verbindung (aiosqlite) laufen nacheinander in
 ihrem Faden, eine lange lässt alle anderen warten. Lange Abfragen der
-Hintergrundarbeiten haben deshalb seit TV-5 ihre eigene (db.background).
+Hintergrundarbeiten und der Bedeutungssuche haben deshalb seit TV-5 eigene
+(db.background, db.search).
 
 Gemessen wird dort, wo die Arbeit wirklich geschieht: an der Warteschlange
 von aiosqlite (_execute). Je Schritt (Abfrage ausführen, Ergebnis lesen,

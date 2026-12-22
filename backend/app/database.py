@@ -442,19 +442,24 @@ class _Reading:
         return row[0] if row else None
 
 
-class BackgroundReader(_Reading):
-    """Zweite Verbindung, nur zum Lesen, für lange Abfragen der Hintergrundarbeiten (db.background).
+class ReadConnection(_Reading):
+    """Weitere Verbindung, nur zum Lesen, für Abfragen, die lange dauern dürfen.
 
-    Über die Hauptverbindung läuft alles nacheinander: eine Abfrage von 40 s ließ jede Seite 40 s warten (TV-5). Hier
-    wartet nur, wer selbst im Hintergrund liest. Zwei Regeln:
-      - Nur für Arbeiten, auf die keine Seite wartet; was eine Seite zeigt, liest über db.
-      - Zu sehen ist nur Festgeschriebenes. Wer eigene Schreibungen lesen will, schreibt sie vorher fest."""
+    Über eine Verbindung läuft alles nacheinander: eine Abfrage von 40 s ließ jede Seite 40 s warten (TV-5). Deshalb hat
+    die Datenbank drei, und jede Abfrage gehört auf genau eine davon:
+      - db             alles, was schreibt, und was eine Seite zeigt
+      - db.background  lange Abfragen der Hintergrundarbeiten; darauf wartet nie eine Seite
+      - db.search      Vektoren der Bedeutungssuche: nach dem Start viele Sekunden, dann im Speicher
+    Zu sehen ist nur Festgeschriebenes. Wer eigene Schreibungen lesen will, schreibt sie vorher fest."""
+
+    def __init__(self, name: str):
+        self._name = name
 
     async def connect(self, db_path: Path) -> None:
         from app.services import db_watch
         self._connection = await aiosqlite.connect(str(db_path))
         self._connection.row_factory = aiosqlite.Row
-        db_watch.install(self._connection, name="Datenbank (Hintergrund)", count_waits=False)
+        db_watch.install(self._connection, name=f"Datenbank ({self._name})", count_waits=False)
         await self._connection.execute("PRAGMA query_only=ON")
 
     async def disconnect(self) -> None:
@@ -471,7 +476,8 @@ class Database(_Reading):
         self.db_path = db_path
         self.allow_create = allow_create
         self._generation = 0
-        self.background = BackgroundReader()
+        self.background = ReadConnection("Hintergrund")
+        self.search = ReadConnection("Suche")
 
     def _ensure_may_open(self) -> None:
         """Nie still eine neue, leere Datenbank anlegen (NETZ-28).
@@ -504,7 +510,8 @@ class Database(_Reading):
         await self._connection.execute("PRAGMA journal_mode=WAL")
         await self._connection.execute("PRAGMA foreign_keys=ON")
         await self._init_schema()
-        await self.background.connect(self.db_path)
+        for reader in (self.background, self.search):
+            await reader.connect(self.db_path)
         (self.db_path.parent / NEU_EINRICHTEN_MARKE).unlink(missing_ok=True)
         logger.info(f"Datenbank verbunden: {self.db_path}")
 
@@ -532,7 +539,8 @@ class Database(_Reading):
         }
 
     async def disconnect(self):
-        await self.background.disconnect()
+        for reader in (self.background, self.search):
+            await reader.disconnect()
         if self._connection:
             await self._connection.close()
             self._connection = None

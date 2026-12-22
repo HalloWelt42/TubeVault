@@ -455,7 +455,7 @@ class _ChunkCodes:
         if model != self.model:
             self.__init__()
             self.model = model
-        rows = await db.fetch_all(
+        rows = await db.search.fetch_all(
             """SELECT seq, chunk_id, code FROM chunk_embeddings
                WHERE model = ? AND seq > ? AND code IS NOT NULL ORDER BY seq""", (model, self.last_seq))
         if rows:
@@ -470,7 +470,7 @@ class _ChunkCodes:
 async def _chunk_vectors_of(chunk_ids: list[int]) -> dict[int, bytes]:
     if not chunk_ids:
         return {}
-    rows = await db.fetch_all(
+    rows = await db.search.fetch_all(
         "SELECT chunk_id, vector FROM chunk_embeddings WHERE chunk_id IN (SELECT value FROM json_each(?))",
         (json.dumps(chunk_ids),))
     return {row["chunk_id"]: row["vector"] for row in rows}
@@ -585,11 +585,11 @@ async def _load_matrix(model: str):
     """Alle Vektoren als Matrix im Speicher (neu geladen, wenn sich der Bestand ändert)."""
     global _matrix
     import numpy as np
-    stamp = tuple(await db.fetch_one(
+    stamp = tuple(await db.search.fetch_one(
         "SELECT COUNT(*), COALESCE(MAX(updated_at), '') FROM video_embeddings WHERE model = ?", (model,)))
     if _matrix and _matrix[2] == (model, stamp):
         return _matrix
-    rows = await db.fetch_all("SELECT video_id, vector FROM video_embeddings WHERE model = ?", (model,))
+    rows = await db.search.fetch_all("SELECT video_id, vector FROM video_embeddings WHERE model = ?", (model,))
     if not rows:
         _matrix = ([], None, (model, stamp))
         return _matrix

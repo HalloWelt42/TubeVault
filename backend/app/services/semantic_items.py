@@ -174,7 +174,7 @@ async def index_batch(url: str, model: str) -> int:
 
 
 async def overview(model: Optional[str]) -> dict[str, int]:
-    rows = await db.background.fetch_all("SELECT kind, COUNT(*) AS n FROM item_embeddings WHERE model = ? GROUP BY kind", (model or "",))
+    rows = await db.fetch_all("SELECT kind, COUNT(*) AS n FROM item_embeddings WHERE model = ? GROUP BY kind", (model or "",))
     counts = {r["kind"]: r["n"] for r in rows}
     return {kind: counts.get(kind, 0) for kind in KINDS}
 
@@ -192,7 +192,7 @@ _codes: dict[str, _Codes] = {}
 
 
 async def _vectors_of(kind: str, refs: list[str]) -> dict[str, bytes]:
-    rows = await db.background.fetch_all(
+    rows = await db.search.fetch_all(
         "SELECT ref, vector FROM item_embeddings WHERE kind = ? AND ref IN (SELECT value FROM json_each(?))",
         (kind, json.dumps(refs)))
     return {row["ref"]: row["vector"] for row in rows}
@@ -201,12 +201,12 @@ async def _vectors_of(kind: str, refs: list[str]) -> dict[str, bytes]:
 async def _loaded(kind: str, model: str) -> Optional[_Codes]:
     """Schlüssel einer Art, neu gelesen, wenn sich ihr Bestand geändert hat."""
     from app.services import vector_store
-    stamp = tuple(await db.background.fetch_one(
+    stamp = tuple(await db.search.fetch_one(
         "SELECT COUNT(*), COALESCE(MAX(updated_at), '') FROM item_embeddings WHERE kind = ? AND model = ?", (kind, model)))
     cached = _codes.get(kind)
     if cached and cached.stamp == (model, stamp):
         return cached
-    rows = await db.background.fetch_all(
+    rows = await db.search.fetch_all(
         "SELECT ref, code FROM item_embeddings WHERE kind = ? AND model = ? AND code IS NOT NULL", (kind, model))
     if not rows:
         return None

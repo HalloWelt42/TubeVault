@@ -13,9 +13,12 @@ Kontrakt:
 - Bedeutungstreffer bestehen dieselben Filter (Archiv, Shorts).
 - Geänderte und gelöschte Videos ziehen von selbst nach.
 """
+import asyncio
+import sqlite3
+
 import pytest
 
-from app.services import semantic_index
+from app.services import semantic_index, semantic_items
 from app.services.search import engine
 from app.services.search.filters import SearchFilters
 
@@ -261,3 +264,29 @@ async def test_abschnitte_ohne_neues_gehen_nicht_den_ganzen_bestand_durch(ai, te
     monkeypatch.setattr(semantic_index, "embed_texts", echt)
     assert await semantic_index.index_chunk_batch(url, model) == 1         # und holt ihn nach
     assert await semantic_index.pending_chunks(model) == 0
+
+
+async def test_suche_wartet_auf_keine_hintergrundarbeit(ai, test_db):
+    """Alles, was die Bedeutungssuche liest, läuft auch, während im Hintergrund eine lange Abfrage arbeitet."""
+    await test_db.execute("INSERT INTO videos (id, title, status) VALUES ('sternvideo1', 'Mond und Sterne', 'ready')")
+    await test_db.execute("INSERT INTO transcripts (video_id, language, status) VALUES ('sternvideo1', 'de', 'ok')")
+    await test_db.execute("INSERT INTO transcript_chunks (video_id, start, end, text) VALUES ('sternvideo1', 0, 1, 'Mond und Sterne')")
+    await test_db.execute("INSERT INTO subscriptions (channel_id, channel_name) VALUES ('UCstern', 'Mond und Sterne')")
+    cfg = await semantic_index.config()
+    await semantic_index.mark_missing()
+    for batch in (semantic_index.index_batch, semantic_items.index_batch, semantic_index.index_chunk_batch):
+        while await batch(*cfg):
+            pass
+    lang = asyncio.create_task(test_db.background.fetch_val(
+        "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c) SELECT COUNT(*) FROM c"))
+    await asyncio.sleep(0.1)
+    level = await semantic_index.precision()
+    async with asyncio.timeout(10):
+        assert await semantic_index.search("Mond", level) is not None
+        assert await semantic_index.search_passages("Mond", level) is not None
+        await semantic_items.search("Mond", "channel", level)
+        assert (await semantic_items.overview(cfg[1]))["channel"] == 1
+    assert not lang.done()
+    await test_db.background.conn.interrupt()
+    with pytest.raises(sqlite3.OperationalError):
+        await lang
