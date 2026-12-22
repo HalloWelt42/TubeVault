@@ -345,3 +345,32 @@ async def test_gleichzeitiges_laden_haengt_nichts_doppelt_an(ai, test_db, monkey
     modell = (await semantic_index.config())[1]
     await asyncio.gather(*(schluessel.refresh(modell) for _ in range(4)))
     assert len(schluessel.index) == 1
+
+
+async def test_uebersicht_wartet_nicht_auf_das_zaehlen(ai, test_db, monkeypatch):
+    """Nach dem Start kennt niemand die Zahl fehlender Abschnitte. Seiten zeigen dann nichts, statt zu warten (TV-7)."""
+    from app.services import shared_cache
+    shared_cache.clear()
+    await _bestand_mit_vektoren(test_db)
+    await test_db.execute("INSERT INTO transcript_chunks (video_id, start, end, text) SELECT video_id, 5, 6, 'neu' FROM transcript_chunks LIMIT 1")
+    monkeypatch.setattr(semantic_index, "_chunk_cursor", 0)                 # wie nach einem Neustart
+    modell = (await semantic_index.config())[1]
+    lang = asyncio.create_task(test_db.background.fetch_val(
+        "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c) SELECT COUNT(*) FROM c"))
+    await asyncio.sleep(0.1)
+    async with asyncio.timeout(5):
+        assert await semantic_index.known_pending_chunks(modell) is None
+        assert (await semantic_index.overview())["passages_pending"] is None
+    await test_db.background.conn.interrupt()
+    with pytest.raises(Exception):
+        await lang
+    async with asyncio.timeout(5):
+        while await semantic_index.known_pending_chunks(modell) is None:
+            await asyncio.sleep(0.02)
+    assert await semantic_index.known_pending_chunks(modell) == 1
+
+
+async def test_stand_der_videovektoren_liest_keine_vektoren(test_db):
+    plan = await test_db.fetch_all(
+        "EXPLAIN QUERY PLAN SELECT COUNT(*), COALESCE(MAX(updated_at), '') FROM video_embeddings WHERE model = 'm'")
+    assert "COVERING INDEX" in plan[0]["detail"]

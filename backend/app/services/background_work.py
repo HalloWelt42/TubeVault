@@ -260,7 +260,9 @@ async def _passage_index() -> Optional[WorkItem]:
     cfg = await semantic_index.config()
     if not cfg:
         return None
-    remaining = await semantic_index.pending_chunks(cfg[1])
+    remaining = await semantic_index.known_pending_chunks(cfg[1])
+    if remaining is None:            # wird noch gezählt
+        return None
     if remaining < 200:
         _forget("passage_index")
         return None

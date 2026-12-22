@@ -94,11 +94,13 @@ class BinaryIndex:
         return [self.refs[i] for i in positions]
 
 
-def best(refs: list, vectors: np.ndarray, query: np.ndarray, floor: float, limit: int) -> list[tuple]:
-    """(Kennung, Ähnlichkeit) der besten Treffer über der Schwelle, beste zuerst."""
-    if not refs:
+def best(vectors: dict, query: np.ndarray, floor: float, limit: int) -> list[tuple]:
+    """(Kennung, Ähnlichkeit) der besten Treffer über der Schwelle, beste zuerst;
+    vectors: gespeicherter Vektor je Kennung."""
+    if not vectors:
         return []
-    scores = vectors @ query
+    refs = list(vectors)
+    scores = vectors_from_bytes(list(vectors.values())) @ query
     order = np.argsort(-scores)[:limit]
     return [(refs[i], float(scores[i])) for i in order if scores[i] >= floor]
 

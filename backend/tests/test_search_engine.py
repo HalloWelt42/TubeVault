@@ -255,3 +255,19 @@ async def test_listenfilter_folgt_den_wortregeln(test_db):
     sql, params = search_index.condition("Solaris -Lemma")
     rows = await test_db.fetch_all(f"SELECT id FROM videos v WHERE {sql}", params)
     assert [r["id"] for r in rows] == ["lst00000001"]
+
+
+async def test_wortschatz_ist_nach_dem_start_schon_da(test_db, monkeypatch):
+    await _seed_words(test_db)
+    monkeypatch.setattr(vocabulary, "_PRELOAD_DELAY_S", 0)
+    await vocabulary.preload()
+
+    async def nie():
+        raise AssertionError("die Suche darf den Wortschatz nicht selbst aufbauen")
+    monkeypatch.setattr(vocabulary, "_rebuild", nie)
+    assert await vocabulary.complete("kern") == ["kernfusion"]
+
+
+async def _seed_words(test_db):
+    for i in (1, 2):
+        await test_db.execute("INSERT INTO videos (id, title, status) VALUES (?, 'Kernfusion', 'ready')", (f"wort{i}",))

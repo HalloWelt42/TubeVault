@@ -193,9 +193,9 @@ _loading = asyncio.Lock()
 
 
 async def _vectors_of(kind: str, refs: list[str]) -> dict[str, bytes]:
-    rows = await db.search.fetch_all(
+    rows = await db.search.fetch_scattered(
         "SELECT ref, vector FROM item_embeddings WHERE kind = ? AND ref IN (SELECT value FROM json_each(?))",
-        (kind, json.dumps(refs)))
+        refs, (kind,))
     return {row["ref"]: row["vector"] for row in rows}
 
 
@@ -243,7 +243,6 @@ async def search(query: str, kind: str, level, limit: int = 12) -> list[tuple[st
     stats = vector_store.spread(codes.sample, q)
     if stats is None or codes.sample.shape[1] != q.shape[0]:
         return []
-    found = await _vectors_of(kind, codes.index.candidates(q))
-    refs = list(found)
+    found = await _vectors_of(kind, await asyncio.to_thread(codes.index.candidates, q))
     floor = semantic_index.floor_from(stats, level, len(codes.index))
-    return vector_store.best(refs, vector_store.vectors_from_bytes([found[r] for r in refs]), q, floor, limit)
+    return await asyncio.to_thread(vector_store.best, found, q, floor, limit)

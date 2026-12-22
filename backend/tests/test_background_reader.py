@@ -58,3 +58,22 @@ async def test_sicherung_laeuft_neben_dem_schreiben(test_db, tmp_path):
     with sqlite3.connect(ziel) as kopie:
         assert [r[0] for r in kopie.execute("SELECT id FROM videos")] == ["v1"]
         assert kopie.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+
+
+async def test_verstreute_zeilen_liest_die_suche_gleichzeitig(test_db):
+    """fetch_scattered liefert jede Zeile genau einmal, bei vielen Kennungen auf alle Verbindungen verteilt (TV-7)."""
+    await test_db.conn.executemany("INSERT INTO videos (id, title, status) VALUES (?, 'x', ?)",
+                                   [(f"v{i:04}", "ready" if i % 2 else "error") for i in range(1001)])
+    await test_db.commit()
+    sql = "SELECT id FROM videos WHERE status = ? AND id IN (SELECT value FROM json_each(?))"
+    for anzahl in (0, 1, 7, 200, 201, 1001):
+        ids = [f"v{i:04}" for i in reversed(range(anzahl))]
+        zeilen = await test_db.search.fetch_scattered(sql, ids, ("ready",))
+        assert sorted(z["id"] for z in zeilen) == [f"v{i:04}" for i in range(anzahl) if i % 2]
+
+
+async def test_getrennte_suche_laesst_keinen_helfer_offen(test_db):
+    await test_db.disconnect()
+    assert all(helfer._connection is None for helfer in test_db.search._helpers)
+    await test_db.connect()
+    assert all([await helfer.fetch_val("SELECT 1") for helfer in test_db.search._helpers])

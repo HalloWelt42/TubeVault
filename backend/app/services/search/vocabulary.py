@@ -4,9 +4,10 @@ angefangene Wort beim Tippen und schlägt bei Tippfehlern ein bekanntes Wort
 vor ("kernfusoin" -> "kernfusion").
 
 Gezählt wird, wie oft ein Wort vorkommt; Wörter, die nur einmal vorkommen,
-fallen weg (meist Tippfehler oder Kennungen). Der Wortschatz entsteht beim
-ersten Bedarf in einem eigenen Thread und wird nach VOCABULARY_TTL_S im
-Hintergrund erneuert; bis dahin gilt der alte.
+fallen weg (meist Tippfehler oder Kennungen). Der Wortschatz entsteht kurz
+nach dem Start (preload), gelesen über die Verbindung der Suche und gezählt
+in einem eigenen Thread. Nach VOCABULARY_TTL_S erneuert ihn der nächste
+Bedarf im Hintergrund; bis dahin gilt der alte.
 """
 import asyncio
 import bisect
@@ -22,6 +23,7 @@ from app.services.search.text import PREFIX_MIN, WORD, fold
 logger = logging.getLogger(__name__)
 
 VOCABULARY_TTL_S = 30 * 60
+_PRELOAD_DELAY_S = 5          # erst der Start; vor den Vektoren (semantic_index), die viel länger brauchen
 MIN_COUNT = 2                 # seltener vorkommende Wörter zählen nicht
 MIN_LENGTH = 3
 COMPLETE_FROM = 2             # ab so vielen Zeichen wird ergänzt
@@ -116,7 +118,7 @@ _lock = asyncio.Lock()
 async def _texts() -> list[str]:
     texts: list[str] = []
     for sql in _SOURCES:
-        texts.extend(row[0] for row in await db.fetch_all(sql) if row[0])
+        texts.extend(row[0] for row in await db.search.fetch_all(sql) if row[0])
     return texts
 
 
@@ -138,6 +140,12 @@ async def current() -> Vocabulary:
     elif time.monotonic() - _built_at >= VOCABULARY_TTL_S and not _lock.locked():
         asyncio.create_task(_rebuild())
     return _current
+
+
+async def preload() -> None:
+    """Nach dem Start aufbauen: sonst wartet darauf die erste Suche, die ihn braucht (auf dem Pi rund 10 s, TV-7)."""
+    await asyncio.sleep(_PRELOAD_DELAY_S)
+    await current()
 
 
 def reset() -> None:

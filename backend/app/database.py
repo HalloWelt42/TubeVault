@@ -6,6 +6,7 @@ TubeVault Backend – Datenbank v1.5.1
 import aiosqlite
 import asyncio
 import itertools
+import json
 import logging
 import os
 import sqlite3
@@ -404,6 +405,8 @@ CREATE INDEX IF NOT EXISTS idx_jobs_metadata_video_id ON jobs(type, json_extract
 CREATE INDEX IF NOT EXISTS idx_rss_entries_channel_feed_status ON rss_entries(channel_id, feed_status, published DESC);
 -- Feed nach Zeitraum und in Reihenfolge, ohne den ganzen Bestand zu lesen (feed_list)
 CREATE INDEX IF NOT EXISTS idx_rss_entries_published ON rss_entries(published DESC, id DESC);
+-- Hat sich der Bestand der Videovektoren geändert? Ohne Index las jede Suche dafür alle Vektoren (semantic_index)
+CREATE INDEX IF NOT EXISTS idx_video_embeddings_stamp ON video_embeddings(model, updated_at);
 -- Später, Weggelegt, Ausgeblendet: wenige unter Hunderttausenden
 CREATE INDEX IF NOT EXISTS idx_rss_entries_set_aside ON rss_entries(feed_status) WHERE feed_status != 'active';
 """
@@ -449,7 +452,7 @@ class ReadConnection(_Reading):
     die Datenbank drei, und jede Abfrage gehört auf genau eine davon:
       - db             alles, was schreibt, und was eine Seite zeigt
       - db.background  lange Abfragen der Hintergrundarbeiten; darauf wartet nie eine Seite
-      - db.search      Vektoren der Bedeutungssuche: nach dem Start viele Sekunden, dann im Speicher
+      - db.search      was die Suche selbst liest: Vektoren und Wortliste (SearchConnection)
     Zu sehen ist nur Festgeschriebenes. Wer eigene Schreibungen lesen will, schreibt sie vorher fest."""
 
     def __init__(self, name: str):
@@ -469,6 +472,43 @@ class ReadConnection(_Reading):
             self._connection = None
 
 
+class SearchConnection(ReadConnection):
+    """Verbindung der Suche, mit Helfern für verstreute Zeilen.
+
+    Eine neue Bedeutungssuche bewertet rund 5.000 Vektoren, die quer über mehrere GB liegen. Nacheinander gelesen
+    dauerte das auf dem Pi 3 bis 6 s, zu viert ein Viertel davon; acht brachten nicht mehr (TV-7)."""
+
+    PARTS = 4
+    SMALL = 200          # so wenige liest eine Verbindung allein
+
+    def __init__(self, name: str):
+        super().__init__(name)
+        self._helpers = [ReadConnection(name) for _ in range(self.PARTS - 1)]
+
+    async def connect(self, db_path: Path) -> None:
+        await super().connect(db_path)
+        for helper in self._helpers:
+            await helper.connect(db_path)
+
+    async def disconnect(self) -> None:
+        for helper in self._helpers:
+            await helper.disconnect()
+        await super().disconnect()
+
+    async def fetch_scattered(self, sql: str, ids: list, params: tuple = ()) -> list:
+        """Zeilen zu vielen Kennungen, gleichzeitig über alle Verbindungen gelesen. Der letzte Platzhalter in sql
+        nimmt die Kennungen als JSON-Liste. Die Reihenfolge ist nicht festgelegt."""
+        if not ids:
+            return []
+        readers = [self, *self._helpers] if len(ids) > self.SMALL else [self]
+        ordered = sorted(ids)                       # Nachbarn in einen Teil: sie liegen oft auf derselben Seite
+        size = -(-len(ordered) // len(readers))
+        parts = await asyncio.gather(*(
+            reader.fetch_all(sql, (*params, json.dumps(ordered[i * size:(i + 1) * size])))
+            for i, reader in enumerate(readers)))
+        return [row for part in parts for row in part]
+
+
 class Database(_Reading):
     """Async SQLite Database Manager."""
 
@@ -477,7 +517,7 @@ class Database(_Reading):
         self.allow_create = allow_create
         self._generation = 0
         self.background = ReadConnection("Hintergrund")
-        self.search = ReadConnection("Suche")
+        self.search = SearchConnection("Suche")
 
     def _ensure_may_open(self) -> None:
         """Nie still eine neue, leere Datenbank anlegen (NETZ-28).

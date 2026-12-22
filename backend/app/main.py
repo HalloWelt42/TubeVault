@@ -267,6 +267,9 @@ async def lifespan(app: FastAPI):
                           music_files.background_scan, auto_restart=True, essential=False)
     task_manager.register("search_index", "Suchindex nachziehen",
                           search_index.background_catch_up, auto_restart=False, essential=False)
+    from app.services.search import vocabulary
+    task_manager.register("search_vocabulary", "Wortschatz der Suche laden",
+                          vocabulary.preload, auto_restart=False, essential=False)
     from app.services import video_tags
     task_manager.register("video_tags", "Schlagwort-Index nachziehen",
                           video_tags.background_catch_up, auto_restart=False, essential=False)

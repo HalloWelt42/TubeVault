@@ -34,7 +34,7 @@ def test_vorauswahl_verliert_die_besten_nicht():
     for query in _normed(rng.standard_normal((5, 64)).astype(np.float32) @ projection):
         exact = set(np.argsort(-(vectors @ query))[:50].tolist())
         candidates = index.candidates(query, 1_000)
-        found = vector_store.best(candidates, vectors[candidates], query, -1.0, 50)
+        found = vector_store.best({c: vectors[c].tobytes() for c in candidates}, query, -1.0, 50)
         assert len(exact & {ref for ref, _ in found}) >= 49
 
 

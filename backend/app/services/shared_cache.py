@@ -40,6 +40,16 @@ async def cached(key: str, ttl_s: float, compute: Callable[[], Awaitable[Any]]) 
     return await asyncio.shield(running)
 
 
+def latest(key: str, ttl_s: float, compute: Callable[[], Awaitable[Any]]) -> Any:
+    """Das letzte Ergebnis, ohne zu warten; None, solange es noch keines gibt.
+    Ist es älter als ttl_s, rechnet compute() nebenher ein neues."""
+    hit = _values.get(key)
+    if (not hit or time.monotonic() - hit[0] >= ttl_s) and key not in _running:
+        _running[key] = running = asyncio.ensure_future(compute())
+        running.add_done_callback(lambda task: _finish(key, task))
+    return hit[1] if hit else None
+
+
 def _finish(key: str, task: asyncio.Future) -> None:
     if _running.get(key) is task:
         del _running[key]

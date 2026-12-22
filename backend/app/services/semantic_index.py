@@ -33,7 +33,7 @@ import certifi
 import httpx
 
 from app.database import db
-from app.services import setting_values
+from app.services import setting_values, shared_cache
 
 logger = logging.getLogger(__name__)
 
@@ -425,15 +425,23 @@ PASSAGES_SWITCH = "ai.passages_enabled"
 
 
 async def pending_chunks(model: str) -> int:
-    """Wie viele Abschnitte noch fehlen; sobald der Lauf den Bestand kennt, zählt nur, was hinter dem Zeiger liegt."""
+    """Wie viele Abschnitte noch fehlen; sobald der Lauf den Bestand kennt, zählt nur, was hinter dem Zeiger liegt.
+    Vorher zählt es den ganzen Bestand, im Betrieb viele Sekunden: Seiten nehmen known_pending_chunks."""
     if _chunk_cursor and _chunk_cursor_for == (db.generation, model):
         return await db.fetch_val(
             """SELECT COUNT(*) FROM transcript_chunks c
                WHERE c.id > ? AND NOT EXISTS (SELECT 1 FROM chunk_embeddings e WHERE e.chunk_id = c.id AND e.model = ?)""",
             (_chunk_cursor, model)) or 0
-    chunks = await db.fetch_val("SELECT COUNT(*) FROM transcript_chunks") or 0
-    embedded = await db.fetch_val("SELECT COUNT(*) FROM chunk_embeddings WHERE model = ?", (model,)) or 0
+    chunks = await db.background.fetch_val("SELECT COUNT(*) FROM transcript_chunks") or 0
+    embedded = await db.background.fetch_val("SELECT COUNT(*) FROM chunk_embeddings WHERE model = ?", (model,)) or 0
     return max(0, chunks - embedded)
+
+
+async def known_pending_chunks(model: str) -> Optional[int]:
+    """Wie pending_chunks, wartet aber nie auf das Zählen des ganzen Bestands: None, bis es einmal fertig ist."""
+    if _chunk_cursor and _chunk_cursor_for == (db.generation, model):
+        return await pending_chunks(model)
+    return shared_cache.latest(f"pending_chunks {db.generation} {model}", _IDLE_PAUSE_S, lambda: pending_chunks(model))
 
 
 async def index_chunk_batch(url: str, model: str) -> int:
@@ -504,9 +512,8 @@ class _ChunkCodes:
 async def _chunk_vectors_of(chunk_ids: list[int]) -> dict[int, bytes]:
     if not chunk_ids:
         return {}
-    rows = await db.search.fetch_all(
-        "SELECT chunk_id, vector FROM chunk_embeddings WHERE chunk_id IN (SELECT value FROM json_each(?))",
-        (json.dumps(chunk_ids),))
+    rows = await db.search.fetch_scattered(
+        "SELECT chunk_id, vector FROM chunk_embeddings WHERE chunk_id IN (SELECT value FROM json_each(?))", chunk_ids)
     return {row["chunk_id"]: row["vector"] for row in rows}
 
 
@@ -603,14 +610,13 @@ async def search_passages(query: str, level: Precision) -> Optional[list[tuple[i
     except Exception:
         reset_availability()
         return None
-    candidates = _chunk_codes.index.candidates(q)
+    candidates = await asyncio.to_thread(_chunk_codes.index.candidates, q)
     stats = vector_store.spread(_chunk_codes.sample, q)
     if not candidates or stats is None:
         return []
     found = await _chunk_vectors_of(candidates)
-    refs = list(found)
     floor = floor_from(stats, level, len(_chunk_codes.index))
-    return vector_store.best(refs, vector_store.vectors_from_bytes([found[r] for r in refs]), q, floor, level.top_k)
+    return await asyncio.to_thread(vector_store.best, found, q, floor, level.top_k)
 
 
 # ─── Suchen ───────────────────────────────────────────────────────────
@@ -693,7 +699,7 @@ async def overview() -> dict:
         "indexed": await db.fetch_val("SELECT COUNT(*) FROM video_embeddings") or 0,
         "pending": await pending(),
         "passages_indexed": await db.fetch_val("SELECT COUNT(*) FROM chunk_embeddings") or 0,
-        "passages_pending": await pending_chunks(cfg[1]) if cfg else 0,
+        "passages_pending": await known_pending_chunks(cfg[1]) if cfg else 0,     # None: wird noch gezählt
         "items_indexed": await _items_overview(cfg[1] if cfg else None),
     }
 
