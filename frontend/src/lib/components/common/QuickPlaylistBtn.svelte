@@ -6,9 +6,8 @@
   © HalloWelt42 – Private Nutzung
 -->
 <script>
-  import { api } from '../../api/client.js';
-  import { toast } from '../../stores/notifications.js';
   import { quickPlaylist } from '../../stores/quickPlaylist.js';
+  import { isInQuickPlaylist, addToQuickPlaylist, removeFromQuickPlaylist, chooseQuickPlaylist, loadPlaylistChoices } from '../../utils/quickPlaylistActions.js';
   import HoverActionBtn from './HoverActionBtn.svelte';
 
   let {
@@ -33,12 +32,7 @@
   async function checkMembership() {
     if (checked || !$quickPlaylist || !videoId) return;
     checked = true;
-    try {
-      const detail = await api.getPlaylist($quickPlaylist.id);
-      if (detail.videos?.some(v => v.id === videoId)) {
-        added = true;
-      }
-    } catch { /* Playlist evtl. gelöscht */ }
+    if (await isInQuickPlaylist(videoId)) added = true;
   }
 
   async function quickAdd(e) {
@@ -62,49 +56,25 @@
     }
 
     if (added) {
-      // Bereits drin → entfernen
-      try {
-        await api.removeFromPlaylist($quickPlaylist.id, videoId);
-        added = false;
-        toast.info(`Aus „${$quickPlaylist.name}" entfernt`);
-      } catch (err) { toast.error(err.message); }
+      if (await removeFromQuickPlaylist(videoId)) added = false;
       return;
     }
 
     adding = true;
-    try {
-      await api.addToPlaylist($quickPlaylist.id, videoId, { title, channel_name: channelName, channel_id: channelId });
-      added = true;
-      toast.success(`→ ${$quickPlaylist.name}`);
-    } catch (err) {
-      if (err.message?.includes('bereits')) {
-        added = true;
-        toast.info('Bereits in Playlist');
-      } else if (err.message?.includes('nicht gefunden') && err.message?.includes('Playlist')) {
-        // Playlist wurde gelöscht
-        quickPlaylist.set(null);
-        toast.error('Quick-Playlist nicht mehr vorhanden');
-      } else {
-        toast.error(err.message);
-      }
-    }
+    added = await addToQuickPlaylist({ id: videoId, title, channel_name: channelName, channel_id: channelId });
     adding = false;
   }
 
   async function loadPlaylists() {
     loadingPl = true;
-    try {
-      const res = await api.getPlaylists();
-      playlists = res.playlists || res || [];
-    } catch { playlists = []; }
+    playlists = await loadPlaylistChoices();
     loadingPl = false;
   }
 
   function pickPlaylist(pl, e) {
     e.stopPropagation();
-    quickPlaylist.set({ id: pl.id, name: pl.name });
+    chooseQuickPlaylist(pl);
     showPicker = false;
-    toast.success(`📌 „${pl.name}" als Quick-Playlist`);
     // Direkt hinzufügen
     setTimeout(() => quickAdd(new MouseEvent('click')), 100);
   }

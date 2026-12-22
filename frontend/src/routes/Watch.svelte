@@ -11,7 +11,6 @@
   import { route, navigate, updateParams } from '../lib/router/router.js';
   import { toast } from '../lib/stores/notifications.js';
   import { onMusicChange } from '../lib/utils/musicChanges.js';
-  import { setVideoMusic } from '../lib/utils/videoMusic.js';
   import { getSettingNum, getSettingBool } from '../lib/stores/settings.js';
   import { formatDuration, formatSize, formatDate, formatViews, formatStreamSize, truncate, streamUnavailableLabel } from '../lib/utils/format.js';
   import { formatDescription, parseDescClick } from '../lib/utils/description.js';
@@ -30,7 +29,10 @@
   import { playlistQueue, nextInQueue, prevInQueue, nextItem, prevItem, hasNext, hasPrev, stopQueue, playAtIndex, startQueue, queueSource } from '../lib/stores/playlistQueue.js';
   import { watchList } from '../lib/stores/watchList.svelte.js';
   import { activateMiniPlayer, deactivateMiniPlayer, getMiniPlayerState } from '../lib/stores/miniPlayer.js';
-  import QuickPlaylistBtn from '../lib/components/common/QuickPlaylistBtn.svelte';
+  import ActionMenu from '../lib/components/common/ActionMenu.svelte';
+  import { quickPlaylist } from '../lib/stores/quickPlaylist.js';
+  import { addToQuickPlaylist, removeFromQuickPlaylist, chooseQuickPlaylist, loadPlaylistChoices } from '../lib/utils/quickPlaylistActions.js';
+  import { watchMenuItems } from '../lib/utils/watchMenu.js';
   import { getFilter, saveFilters } from '../lib/stores/filterPersist.js';
   import { skipTarget } from '../lib/utils/adSkip.js';
   import { scrollWithin } from '../lib/utils/scrollRoot.js';
@@ -601,11 +603,7 @@
     } catch (e) { toast.error(e.message); }
   }
 
-  // Musik oder nicht, von Hand (auch das Liedtext-Fenster kann es umstellen: beide folgen einander)
-  async function toggleMusic() {
-    if (!video) return;
-    try { video.is_music = await setVideoMusic(video.id, !video.is_music); } catch (e) { toast.error(e.message); }
-  }
+  // Musik oder nicht: auch das Liedtext-Fenster kann es umstellen, beide folgen einander
   $effect(() => onMusicChange((change) => {
     if (video && change.music?.id === video.id) video.is_music = change.music.is_music;
   }));
@@ -629,12 +627,9 @@
     } catch (e) { toast.error(e.message); }
   }
 
-  async function toggleSuggest() {
+  // next: 'include' | 'exclude' | 'reset' (wie beim Kanal eingestellt)
+  async function setSuggest(next) {
     if (!video || previewMode) return;
-    let next;
-    if (!video.suggest_override) next = 'exclude';
-    else if (video.suggest_override === 'exclude') next = 'include';
-    else next = 'reset';
     try {
       await api.updateVideoSuggest(video.id, next);
       video.suggest_override = next === 'reset' ? null : next;
@@ -658,6 +653,47 @@
         { detail: { id: video.id, action: 'deleted' } }));
       navigate(backTo);
     } catch (e) { toast.error(e.message); }
+  }
+
+  // Eine Playlist neu lesen, nachdem das Video hinein- oder herausgekommen ist: die Leiste
+  // unter dem Video zeigt sie sofort richtig an
+  async function refreshPlaylist(playlistId) {
+    const id = video.id;
+    try {
+      const full = await api.getPlaylist(playlistId);
+      if (video?.id !== id) return;
+      const idx = (full.videos || []).findIndex((v) => v.id === id);
+      const rest = videoPlaylists.filter((p) => p.id !== playlistId);
+      videoPlaylists = idx >= 0 ? [...rest, { ...full, currentIdx: idx }] : rest;
+      plStripIdx = Math.min(plStripIdx, Math.max(0, videoPlaylists.length - 1));
+    } catch { /* bleibt beim bisherigen Stand */ }
+  }
+
+  // Menü "Mehr" (utils/watchMenu.js): alles, was nicht ständig gebraucht wird
+  let moreMenu = $state(null);
+  async function quickAdd() {
+    if (await addToQuickPlaylist(video)) await refreshPlaylist($quickPlaylist.id);
+  }
+  function openMore(event) {
+    moreMenu.open(event, video.title || video.id, watchMenuItems({
+      video,
+      quick: $quickPlaylist,
+      inQuick: videoPlaylists.some((p) => p.id === $quickPlaylist?.id),
+      subtitles: subtitles.length,
+      panel: activeSidePanel,
+      dubbing: dubbingEnabled($settings),
+      actions: {
+        quickAdd,
+        quickRemove: async () => { if (await removeFromQuickPlaylist(video.id)) await refreshPlaylist($quickPlaylist.id); },
+        quickChoose: (pl) => { chooseQuickPlaylist(pl); return quickAdd(); },
+        playlists: loadPlaylistChoices,
+        togglePanel: toggleSidebar,
+        musicChanged: (isMusic) => { video.is_music = isMusic; },
+        suggest: setSuggest,
+        dub: () => dubRef.open(video),
+        remove: deleteVideo,
+      },
+    }), { anchor: event.currentTarget });
   }
 
   // Phase 3: Metadata bearbeiten
@@ -913,45 +949,15 @@
           <button class="action-btn" class:active={isFav} onclick={toggleFavorite} title="Favorit">
             <i class={isFav ? 'fa-solid fa-heart' : 'fa-regular fa-heart'} style={isFav ? 'color:var(--status-error)' : ''}></i>
           </button>
-          <QuickPlaylistBtn videoId={video.id} title={video.title} channelName={video.channel_name} channelId={video.channel_id} size="md" />
           <button class="action-btn" onclick={() => addToPlaylistVideoId = video.id} title="Zur Playlist hinzufügen">
             <i class="fa-solid fa-list-ul"></i>
           </button>
           <button class="action-btn" onclick={archiveFromWatch} title={video?.is_archived ? 'Dearchivieren' : 'Archivieren'}>
             <i class="fa-solid {video?.is_archived ? 'fa-box-open' : 'fa-box-archive'}"></i>
           </button>
-          <button class="action-btn"
-            class:suggest-exclude={video?.suggest_override === 'exclude'}
-            class:suggest-include={video?.suggest_override === 'include'}
-            onclick={toggleSuggest}
-            title={video?.suggest_override === 'exclude' ? 'Aus Vorschlägen ausgeschlossen' : video?.suggest_override === 'include' ? 'Explizit eingeschlossen' : 'Standard (Kanal-Einstellung)'}>
-            <i class="fa-solid fa-dice"></i>
-          </button>
-          <button class="action-btn" class:musik={!!video?.is_music} onclick={toggleMusic}
-                  title={video?.is_music ? 'Gilt als Musik - klicken: keine Musik' : 'Als Musik festlegen'}
-                  aria-pressed={!!video?.is_music}>
-            <i class="fa-solid fa-music"></i>
-          </button>
-          <button class="action-btn" class:active={activeSidePanel === 'lyrics'} onclick={() => toggleSidebar('lyrics')} title="Liedtext">
-            <i class="fa-solid fa-align-left"></i>
-          </button>
-          <button class="action-btn" class:active={activeSidePanel === 'subtitles'} onclick={() => toggleSidebar('subtitles')} title="Untertitel">
-            <i class="fa-solid fa-closed-captioning"></i>
-            {#if subtitles.length > 0}<span class="btn-badge">{subtitles.length}</span>{/if}
-          </button>
-          <button class="action-btn" class:active={activeSidePanel === 'notes'} onclick={() => toggleSidebar('notes')} title="Notizen">
-            <i class="fa-solid fa-note-sticky"></i>
-            {#if video?.notes}<span class="btn-badge"><i class="fa-solid fa-pen" style="font-size:0.4rem"></i></span>{/if}
-          </button>
-          {#if dubbingEnabled($settings)}
-            <button class="action-btn" onclick={() => dubRef.open(video)}
-                    title="Nachvertonen: Stimme und Sprache wählen, Tonspur wird später umschaltbar">
-              <i class="fa-solid fa-language"></i>
-            </button>
-          {/if}
           <DeviceButton framed />
-          <button class="action-btn danger" onclick={deleteVideo} title="Löschen">
-            <i class="fa-regular fa-trash-can"></i>
+          <button class="action-btn mehr" onclick={openMore} aria-haspopup="menu">
+            <i class="fa-solid fa-ellipsis"></i> Mehr
           </button>
         {/if}
       </div>
@@ -1397,6 +1403,8 @@
 <VideoLinkDialog bind:this={videoLinkDialogRef} bind:dialog={videoLinkDialog} parentVideoId={video?.id || ''} onLinked={onLinkedUpdate} onVideoOpen={loadVideo} />
 <AddToPlaylistDialog bind:videoId={addToPlaylistVideoId} />
 
+<ActionMenu bind:this={moreMenu} />
+
 <ConfirmDialog bind:this={confirmRef} />
 
 <DubDialog bind:this={dubRef} />
@@ -1647,11 +1655,7 @@
   }
   .action-btn:hover { border-color: var(--accent-primary); color: var(--text-primary); }
   .action-btn.active { border-color: var(--status-error); }
-  .action-btn.danger:hover { border-color: var(--status-error); color: var(--status-error); }
-  .action-btn.musik { border-color: var(--tv-art-musik); color: var(--tv-art-musik); }
-  .action-btn.suggest-exclude { text-decoration: line-through; opacity: 0.5; border-color: var(--status-warning); color: var(--status-warning); }
-  .action-btn.suggest-include { border-color: var(--status-success); color: var(--status-success); }
-  .btn-badge { position: absolute; top: -4px; right: -4px; font-size: 0.55rem; background: var(--accent-primary); color: var(--accent-text); padding: 0 4px; border-radius: 6px; line-height: 1.4; pointer-events: none; }
+  .action-btn.mehr { width: auto; gap: 8px; padding: 0 14px; font: inherit; font-size: var(--tv-gr-klein); font-weight: 600; }
 
   /* Playlist Picker */
   /* ─── Nav Strip (Playlist + Skip) ─── */
