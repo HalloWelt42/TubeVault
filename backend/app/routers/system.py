@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field, field_validator
 
 logger = logging.getLogger(__name__)
 
-from fastapi import APIRouter, Body, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Body, WebSocket, WebSocketDisconnect, Query
 from app.config import VERSION, APP_NAME, DATA_DIR, DB_PATH, DB_DIR, VIDEOS_DIR, THUMBNAILS_DIR
 from app.database import db
 from app.utils.file_utils import get_disk_usage, get_directory_size, human_size
@@ -563,6 +563,24 @@ async def cleanup_temp():
         "cleaned": True,
         "freed_bytes": size_before,
         "freed_human": human_size(size_before),
+    }
+
+
+@router.post("/cleanup-ghosts")
+async def cleanup_ghost_entries(force: bool = Query(False, description=(
+        "Auch markieren, wenn ungewöhnlich viel fehlt (nur nach dem Löschen vieler Dateien von Hand)"))):
+    """Ghost-Einträge finden und bereinigen: Videos mit status='ready' aber ohne Datei.
+
+    Ohne Knopf in der Oberfläche: mit force=true der einzige Weg nach dem Löschen vieler Dateien
+    von Hand, beschrieben im HANDBUCH.md.
+    Markiert nur, wenn der Bestand erreichbar ist (ghost_videos, NETZ-28); sonst nennt blocked_reason den Grund."""
+    from app.services import ghost_videos
+    result = await ghost_videos.mark_ghosts(force=force)
+    return {
+        "ghosts_found": result.found,
+        "cleaned": result.marked,
+        "blocked_reason": result.blocked_reason,
+        "entries": [e.model_dump() for e in result.entries],
     }
 
 

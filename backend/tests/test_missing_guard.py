@@ -83,6 +83,17 @@ async def test_ausdruecklich_trotzdem_markieren(test_db, medien):
     assert await _status(test_db) == {"ready": 40, "ghost": 60}
 
 
+async def test_handgriff_aus_dem_handbuch(test_db, medien, async_client_factory):
+    """HANDBUCH.md nennt POST /api/system/cleanup-ghosts?force=true, einen Knopf dafür gibt es nicht."""
+    from app.routers import system
+    await _videos(test_db, medien, 100, mit_datei=40)
+    async with await async_client_factory(system.router) as client:
+        ohne = (await client.post("/api/system/cleanup-ghosts")).json()
+        assert ohne["cleaned"] == 0 and ohne["blocked_reason"]
+        assert (await client.post("/api/system/cleanup-ghosts?force=true")).json()["cleaned"] == 60
+    assert await _status(test_db) == {"ready": 40, "ghost": 60}
+
+
 # ─── Musiksammlung ─────────────────────────────────────────────────────
 
 async def _lieder(db, anzahl):
