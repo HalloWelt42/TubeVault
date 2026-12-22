@@ -7,12 +7,11 @@ bestätigte Shorts - ungeprüfte bleiben.
 """
 import pytest
 
-from app.services import video_classifier as vc
+from app.services import feed_list, video_classifier as vc
 from app.services.search import engine
 from app.services.search.filters import SearchFilters
 from app.services.counts_service import counts_service
 from app.services.metadata_service import metadata_service
-from app.services.rss_service import rss_service
 
 
 @pytest.fixture
@@ -51,7 +50,7 @@ async def test_ausgeschlossen_ueberall(stock, set_setting):
     assert await _ids() == {"normalvideo"}
     assert await counts_service.library_videos() == 1
     assert [v.id for v in (await engine.section("videos", "Clip", SearchFilters())).items] == ["normalvideo"]
-    feed = await rss_service.get_new_videos()
+    feed = await feed_list.page(feed_list.FeedFilter())
     assert [e["video_id"] for e in feed["entries"]] == ["neuesvideo1"]
     assert feed["tab_counts"]["active"] == 1
 
@@ -77,7 +76,7 @@ async def test_kanal_freigabe_zeigt_seine_shorts(stock, set_setting, test_db):
     await vc.set_channel_short_allowed("UCx", True)
     assert await vc.hidden_short_count("UCx") == 0
     assert await _ids() == {"normalvideo", "bestaetigts", "vermutetsho"}
-    feed = {e["video_id"] for e in (await rss_service.get_new_videos())["entries"]}
+    feed = {e["video_id"] for e in (await feed_list.page(feed_list.FeedFilter()))["entries"]}
     assert feed == {"neuesvideo1", "neuershort"}
     assert await test_db.fetch_val("SELECT video_type FROM videos WHERE id = 'bestaetigts'") == "short"
 

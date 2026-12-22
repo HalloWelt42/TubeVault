@@ -18,7 +18,7 @@
 
 ### Abonnieren und laden
 
-- **Feed mit Reitern:** Aktiv, Später, Weggelegt und Ausgeblendet, nach Datum gruppiert. Filter nach Art, Kanal und Dauer, Aktionen für viele Videos auf einmal.
+- **Feed mit Reitern:** Aktiv, Später, Weggelegt und Ausgeblendet, nach Datum gruppiert. Der Zähler nennt, was seit dem letzten Besuch dazukam; der Zeitraum reicht von Neu bis Alles. Filter nach Art, Kanal, Dauer, Schlagwort und Sprache. Alles Gezeigte lässt sich auf einmal ausblenden und wieder zurückholen.
 - **Schonende Abfragen:** Ein eigener Zeitplaner fragt die Kanäle in kleinen Portionen ab. Bei Drosselung pausiert er, statt Videos fälschlich als unerreichbar abzulegen.
 - **Gestaffelte Downloads:** Kanäle und Playlists geben ihre Videos in einer festen Menge je Tag an die Warteschlange, bis alles da ist. Die Warteschlange kennt Prioritäten, Wiederholungen und eine einstellbare Pause.
 - **Medaillen je Kanal:** Gezählt werden nur Hauptvideos, keine Shorts und keine Livestreams. Gold heißt lückenlos, Silber fehlen höchstens 5 %, Bronze höchstens 20 %. Dauerhaft nicht ladbare Videos zählen nicht als Lücke.

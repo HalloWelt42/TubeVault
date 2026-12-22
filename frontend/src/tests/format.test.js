@@ -178,6 +178,7 @@ describe('formatDateRelative', () => {
     const now = new Date();
     const days = new Date(now - 2 * 24 * 60 * 60 * 1000).toISOString();
     expect(formatDateRelative(days)).toMatch(/vor 2 Tagen/);
+    expect(formatDateRelative(new Date(now - 25 * 60 * 60 * 1000).toISOString())).toBe('vor 1 Tag');
   });
 
   it('Datum für >= 1 Woche', () => {

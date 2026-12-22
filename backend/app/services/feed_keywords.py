@@ -13,7 +13,7 @@ und jede Änderung an keywords vor (Kanal-Scan, RSS, Bereinigung); gelöschte
 Einträge nehmen ihre Zeilen mit (Fremdschlüssel). Den Bestand nach der
 Einführung (Migration v60) nimmt background_catch_up in Portionen auf.
 
-Nutzer: Schlagwortfilter des Feeds (rss_service.get_new_videos) und die
+Nutzer: Schlagwortfilter des Feeds (feed_list) und die
 Schlagwortliste des Feeds (feed_router /feed/tags).
 """
 from app.services.tag_index import TagIndex

@@ -399,6 +399,10 @@ CREATE INDEX IF NOT EXISTS idx_jobs_queue_pick ON jobs(type, status, priority DE
 CREATE INDEX IF NOT EXISTS idx_jobs_metadata_video_id ON jobs(type, json_extract(metadata, '$.video_id'));
 -- RSS-Entries Feed-Darstellung: channel + feed_status sortiert nach published
 CREATE INDEX IF NOT EXISTS idx_rss_entries_channel_feed_status ON rss_entries(channel_id, feed_status, published DESC);
+-- Feed nach Zeitraum und in Reihenfolge, ohne den ganzen Bestand zu lesen (feed_list)
+CREATE INDEX IF NOT EXISTS idx_rss_entries_published ON rss_entries(published DESC, id DESC);
+-- Später, Weggelegt, Ausgeblendet: wenige unter Hunderttausenden
+CREATE INDEX IF NOT EXISTS idx_rss_entries_set_aside ON rss_entries(feed_status) WHERE feed_status != 'active';
 """
 
 # Standardwerte kommen aus dem Einstellungs-Schema (eine Liste für Datenbank,
@@ -1321,6 +1325,11 @@ class Database:
         from app.services import audio_tracks, dubbing
         await self._connection.executescript(audio_tracks.SCHEMA_SQL)
         await dubbing.install_schema(self._connection)
+
+        # Feed: letzter Besuch und der letzte rücknehmbare Vorgang
+        from app.services import feed_list, feed_visit
+        await feed_visit.install_schema(self._connection)
+        await self._connection.executescript(feed_list.SCHEMA_SQL)
 
         # 4. Indexes NACH Migration (braucht source-Spalte)
         await self._connection.executescript(INDEXES_SQL)

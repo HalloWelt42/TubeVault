@@ -94,7 +94,10 @@ export function formatDateRelative(dateStr) {
   if (diff < 60) return 'gerade eben';
   if (diff < 3600) return `vor ${Math.floor(diff / 60)} Min.`;
   if (diff < 86400) return `vor ${Math.floor(diff / 3600)} Std.`;
-  if (diff < 604800) return `vor ${Math.floor(diff / 86400)} Tagen`;
+  if (diff < 604800) {
+    const days = Math.floor(diff / 86400);
+    return days === 1 ? 'vor 1 Tag' : `vor ${days} Tagen`;
+  }
   return formatDate(dateStr);
 }
 

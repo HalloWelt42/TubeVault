@@ -28,6 +28,7 @@
   import { createListLoader } from '../../utils/listLoader.svelte.js';
   import { createVideoListFilters } from '../../utils/videoListFilters.svelte.js';
   import { videoPage } from '../../utils/videoPages.js';
+  import SelectableTile from './SelectableTile.svelte';
   import VideoCard from './VideoCard.svelte';
   import MultiFilter from '../common/MultiFilter.svelte';
   import PageHeader from '../common/PageHeader.svelte';
@@ -170,15 +171,9 @@
   {:else if list.items.length > 0}
     <div class="tv-raster">
       {#each list.items as video (video.id)}
-        <div class="auswahl" class:gewaehlt={selected.has(video.id)}>
-          {#if selectMode}
-            <button class="auswahl-haken" onclick={() => toggleSelect(video.id)}
-                    title={selected.has(video.id) ? 'Abwählen' : 'Auswählen'}>
-              <i class="fa-{selected.has(video.id) ? 'solid fa-square-check' : 'regular fa-square'}"></i>
-            </button>
-          {/if}
+        <SelectableTile selecting={selectMode} selected={selected.has(video.id)} ontoggle={() => toggleSelect(video.id)}>
           <VideoCard {video} {archived} onUpdate={removed} />
-        </div>
+        </SelectableTile>
       {/each}
     </div>
     <div class="nachlade-marke" use:infiniteScroll={{ onLoadMore: list.loadMore, canLoad: list.canLoad }}></div>
@@ -202,15 +197,4 @@
   /* Gestaltung nach mockups/bibliothek.html */
   .tv-raster { margin-top: var(--tv-a3); }
   .nachlade-marke { height: 1px; }
-
-  /* Auswahl: Haken oben rechts auf dem Bild, gewählte Kachel umrandet */
-  .auswahl { position: relative; }
-  .auswahl-haken {
-    position: absolute; top: 8px; right: 8px; z-index: 4;
-    width: 34px; height: 34px; display: grid; place-items: center;
-    background: var(--tv-schleier); border: none; border-radius: var(--tv-ecke);
-    color: var(--tv-text); font-size: 18px; cursor: pointer;
-  }
-  .auswahl.gewaehlt .auswahl-haken { color: var(--tv-akzent); }
-  .auswahl.gewaehlt :global(.bild) { outline: 2px solid var(--tv-akzent); outline-offset: -2px; }
 </style>

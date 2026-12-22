@@ -10,6 +10,7 @@
   import { languageCatalog, languageChoices, languageInfo, loadLanguages, parseLanguageList } from '../../utils/language.js';
   import { clickedInside } from '../../utils/clickOutside.js';
   import { sameTag, tagKey } from '../../utils/tagKey.js';
+  import { DURATION_RANGES, durationBounds, durationChoice } from '../../utils/durationRanges.js';
 
   // Props
   let {
@@ -27,7 +28,7 @@
     languageCounts = [],
     feedTab = 'active',
     // Startauswahl im Format von onchange ({ types, channels, categories,
-    // keywords, search, is_music, languages }). Damit zeigt die Leiste von Anfang an
+    // keywords, search, durationMin, durationMax, is_music, languages }). Damit zeigt die Leiste von Anfang an
     // genau das, was die Seite filtert (z.B. gespeicherte Auswahl, Verweis).
     initial = null,
     onchange = () => {},
@@ -41,12 +42,13 @@
   let selectedCategories = $state(fromList(initial?.categories));
   let selectedTags = $state(fromList(initial?.keywords));
   let selectedLanguages = $state(parseLanguageList(initial?.languages));
-  let selectedDurations = $state([]);
+  const startDuration = durationChoice(initial?.durationMin, initial?.durationMax);
+  let selectedDurations = $state(startDuration.ranges);
   let musicOnly = $state(!!initial?.is_music);
   let extraAudioOnly = $state(!!initial?.extra_audio);
-  let customDurMin = $state('');
-  let customDurMax = $state('');
-  let customDurActive = $state(false);
+  let customDurMin = $state(startDuration.from);
+  let customDurMax = $state(startDuration.to);
+  let customDurActive = $state(startDuration.custom);
   let searchText = $state(initial?.search || '');
   let searchTimer = null;
 
@@ -75,14 +77,6 @@
     { id: 'video', label: 'Videos', icon: 'fa-solid fa-play' },
     { id: 'short', label: 'Shorts', icon: 'fa-solid fa-bolt' },
     { id: 'live', label: 'Live', icon: 'fa-solid fa-tower-broadcast' },
-  ];
-
-  const DURATION_RANGES = [
-    { id: '0-60', label: '< 1 Min', min: 0, max: 60 },
-    { id: '60-300', label: '1–5 Min', min: 60, max: 300 },
-    { id: '300-1200', label: '5–20 Min', min: 300, max: 1200 },
-    { id: '1200-3600', label: '20–60 Min', min: 1200, max: 3600 },
-    { id: '3600-0', label: '> 1 Std', min: 3600, max: 0 },
   ];
 
   // Einmalig laden - KEIN $effect (verhindert Reset bei Parent-Rerender).
@@ -129,10 +123,7 @@
       if (customDurMin !== '' && !isNaN(customDurMin)) durationMin = Number(customDurMin) * 60;
       if (customDurMax !== '' && !isNaN(customDurMax)) durationMax = Number(customDurMax) * 60;
     } else if (selectedDurations.length > 0) {
-      const ranges = selectedDurations.map(id => DURATION_RANGES.find(r => r.id === id)).filter(Boolean);
-      durationMin = Math.min(...ranges.map(r => r.min));
-      durationMax = Math.max(...ranges.map(r => r.max));
-      if (ranges.some(r => r.max === 0)) durationMax = null;
+      ({ durationMin, durationMax } = durationBounds(selectedDurations));
     }
 
     onchange({
@@ -344,7 +335,7 @@
                onchange={applyCustomDuration} title="Max. Dauer (Minuten)" />
         <span class="dur-unit">Min</span>
         {#if customDurActive}
-          <button class="dur-clear" onclick={clearCustomDuration} title="Custom löschen">
+          <button class="dur-clear" onclick={clearCustomDuration} title="Eigene Dauer löschen">
             <i class="fa-solid fa-xmark"></i>
           </button>
         {/if}

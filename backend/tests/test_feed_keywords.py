@@ -11,8 +11,7 @@ geänderte Einträge sind sofort findbar, gelöschte nehmen ihre Zeilen mit.
 import json
 
 from app.routers import feed_router
-from app.services import feed_keywords
-from app.services.rss_service import rss_service
+from app.services import feed_keywords, feed_list
 
 
 async def _entry(db, vid, keywords):
@@ -31,7 +30,7 @@ async def _bestand(db):
 
 
 async def _ids(**params) -> list[str]:
-    feed = await rss_service.get_new_videos(feed_tab="all", per_page=100, **params)
+    feed = await feed_list.page(feed_list.FeedFilter(feed_tab="all", **params), per_page=100)
     return sorted(e["video_id"] for e in feed["entries"])
 
 

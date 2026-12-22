@@ -174,7 +174,6 @@
     // Feed-Update
     if (msg.type === 'feed_updated') {
       feedVersion.update(v => v + 1);
-      if (msg.new_videos > 0) toast(`${msg.new_videos} neue Videos im Feed`, 'success');
       return;
     }
     // Cleanup → alles neu laden
@@ -222,7 +221,7 @@
       await api.unparkJob(id);
       const i = jobs.findIndex(j => j.id === id);
       if (i >= 0) { jobs[i] = { ...jobs[i], status: 'queued' }; jobs = [...jobs]; }
-      toast('Zurück in Queue', 'success');
+      toast.success('Zurück in Queue');
       setTimeout(loadJobs, 500);
     } catch {}
   }
@@ -230,7 +229,7 @@
   async function cleanupDone() {
     try {
       await api.cleanupAllJobs();
-      toast('Queue aufgeräumt', 'success');
+      toast.success('Queue aufgeräumt');
       await loadJobs();
     } catch {}
   }
@@ -240,11 +239,11 @@
       if (stats.paused) {
         await api.resumeQueue();
         stats = { ...stats, paused: false, pause_reason: '' };
-        toast('Queue fortgesetzt', 'success');
+        toast.success('Queue fortgesetzt');
       } else {
         await api.pauseQueue('user');
         stats = { ...stats, paused: true, pause_reason: 'user' };
-        toast('Queue pausiert', 'info');
+        toast.info('Queue pausiert');
       }
     } catch {}
   }

@@ -31,11 +31,12 @@
 
   const WATCHING = 6;      // Kacheln unter Weiterschauen
   const ROW = 3;           // Kacheln unter Neu bei Abos und Zuletzt geladen
+  const FEED_DAYS = 365;   // so weit zurück sucht Neu bei Abos seine Kacheln
   const SEEN_FROM_S = 5;   // ab dann zeigt eine Kachel den Stand
 
   let stats = $state(null);
   let watching = $state({ videos: [], total: 0 });
-  let feed = $state({ entries: [], total: 0 });
+  let feed = $state({ entries: [], fresh: 0 });
   let recent = $state([]);
   let showShortcuts = $state(false);
   let quickLoad;
@@ -51,12 +52,12 @@
     const [s, history, news, latest] = await Promise.all([
       api.getStats().catch(() => null),
       api.getHistory({ per_page: WATCHING, state: 'started' }).catch(() => null),
-      api.getFeedVideos({ perPage: ROW }).catch(() => null),
+      api.getFeedVideos({ days: FEED_DAYS }, { perPage: ROW }).catch(() => null),
       api.getVideos({ per_page: ROW, sort_by: 'download_date', sort_order: 'desc' }).catch(() => null),
     ]);
     if (s) stats = s;
     if (history) watching = { videos: history.videos || [], total: history.total || 0 };
-    if (news) feed = { entries: news.entries || [], total: news.total || 0 };
+    if (news) feed = { entries: news.entries || [], fresh: news.fresh || 0 };
     if (latest) recent = latest.videos || [];
   }
 
@@ -113,7 +114,7 @@
         <SavedSearches />
 
         {#if feed.entries.length}
-          <OverviewSection title="Neu bei Abos" count={feed.total} more={{ label: 'Zum Feed', path: '/feed' }}>
+          <OverviewSection title="Neu bei Abos" count={feed.fresh || null} more={{ label: 'Zum Feed', path: '/feed' }}>
             <div class="reihe">
               {#each feed.entries as e (e.id)}
                 <MediaTile image={api.rssThumbUrl(e.video_id)} title={e.title} subtitle={e.channel_name} duration={e.duration}

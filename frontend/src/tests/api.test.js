@@ -165,12 +165,11 @@ describe('Endpoint URLs', () => {
   });
 
   // Feed
-  it('getFeedVideos mit Kanal-Filter und Seite', async () => {
-    await api.getFeedVideos({ channelId: 'UC123', page: 2, perPage: 30 });
-    expect(lastUrl).toContain('/api/subscriptions/feed?');
-    expect(lastUrl).toContain('channel_id=UC123');
-    expect(lastUrl).toContain('page=2');
-    expect(lastUrl).toContain('per_page=30');
+  it('getFeedVideos mit Filter und Cursor', async () => {
+    await api.getFeedVideos({ channel_ids: 'UC123', languages: ['de', 'und'], days: 30, keywords: null }, { perPage: 30, after: 'abc' });
+    const url = new URL(lastUrl, 'http://t');
+    expect(url.pathname).toBe('/api/subscriptions/feed');
+    expect(Object.fromEntries(url.searchParams)).toEqual({ per_page: '30', channel_ids: 'UC123', language: 'de,und', days: '30', after: 'abc' });
   });
 
   // Favorites
@@ -306,7 +305,7 @@ describe('API Endpoint Vollständigkeit', () => {
     // Subscriptions
     'getSubscriptions', 'addSubscription', 'addSubscriptionsBatch',
     'updateSubscription', 'removeSubscription',
-    'getFeedVideos', 'dismissAllFeed',
+    'getFeedVideos', 'beginFeedVisit', 'moveFeed', 'undoFeedMove',
     'triggerRSSPoll', 'getRSSStats', 'channelAvatarUrl',
     // Channel Detail
     'getChannelDetail', 'getChannelVideos',

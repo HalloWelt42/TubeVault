@@ -43,9 +43,8 @@ async def test_own_videos_matches_page_semantics(test_db):
     assert await counts_service.own_videos() == 3
 
 
-async def test_feed_and_subs(test_db):
+async def test_subs(test_db):
     await _seed(test_db)
-    assert await counts_service.feed_new() == 1          # r1 (active), r2 ist 'later'
     assert await counts_service.subscriptions_enabled() == 1
     assert await counts_service.subscriptions_total() == 2
 

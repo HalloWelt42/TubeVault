@@ -36,7 +36,7 @@ export const routeDefinitions = {
     group: 'main',
     hasId: false,
     badge: 'new_feed',
-    queryParams: ['tab', 'types', 'channels', 'q', 'dmin', 'dmax'],
+    queryParams: ['tab', 'zeitraum', 'types', 'channels', 'tags', 'dmin', 'dmax', 'sprache'],
     description: 'RSS-Feed Einträge mit Filtern',
   },
   'subscriptions': {

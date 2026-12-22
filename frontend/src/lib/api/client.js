@@ -423,18 +423,20 @@ export const api = {
   updateVideoSuggest: (videoId, override) => request(`/api/videos/${videoId}`, { method: 'PUT', body: JSON.stringify({ suggest_override: override }) }),
   removeSubscription: (id, { deleteVideos = false } = {}) =>
     request(`/api/subscriptions/${id}${deleteVideos ? '?delete_videos=true' : ''}`, { method: 'DELETE' }),
-  getFeedVideos: (params = {}) => {
-    const { channelId, channelIds, videoType = 'all', videoTypes, keywords, durationMin, durationMax, feedTab = 'active', page = 1, perPage = 40, languages } = params;
-    const q = new URLSearchParams({ video_type: videoType, feed_tab: feedTab, page, per_page: perPage });
-    if (channelId) q.set('channel_id', channelId);
-    if (channelIds) q.set('channel_ids', channelIds);
-    if (videoTypes) q.set('video_types', videoTypes);
-    if (keywords) q.set('keywords', keywords);
-    if (durationMin != null) q.set('duration_min', durationMin);
-    if (durationMax != null) q.set('duration_max', durationMax);
-    if (languages) q.set('language', languages);   // kommagetrennt, "und" = ohne Sprache
+  // filter: Felder von FeedFilter (utils/feedView.js: feedQuery); after: next_cursor der vorigen Seite
+  getFeedVideos: (filter = {}, { perPage = 40, after = null } = {}) => {
+    const q = new URLSearchParams({ per_page: perPage });
+    for (const [key, value] of Object.entries(filter)) {
+      if (value === null || value === undefined || value === '') continue;
+      q.set(key === 'languages' ? 'language' : key, Array.isArray(value) ? value.join(',') : value);
+    }
+    if (after) q.set('after', after);
     return request(`/api/subscriptions/feed?${q}`);
   },
+  beginFeedVisit: () => request('/api/subscriptions/feed/visit', { method: 'POST' }),
+  moveFeed: (filter, to) =>
+    request('/api/subscriptions/feed/move', { method: 'POST', body: JSON.stringify({ filter, to }) }),
+  undoFeedMove: (moveId) => request(`/api/subscriptions/feed/move/${moveId}/undo`, { method: 'POST' }),
   getFeedTags: (feedTab = 'active') =>
     request(`/api/subscriptions/feed/tags?feed_tab=${feedTab}`),
   getFeedChannels: (feedTab = 'active') =>
@@ -450,14 +452,6 @@ export const api = {
     }),
   setVideoType: (videoId, videoType) =>
     request(`/api/subscriptions/feed/type-by-video?video_id=${encodeURIComponent(videoId)}&video_type=${videoType}`, { method: 'POST' }),
-  dismissAllFeed: (channelId) => {
-    const q = channelId ? `?channel_id=${encodeURIComponent(channelId)}` : '';
-    return request(`/api/subscriptions/feed/dismiss-all${q}`, { method: 'POST' });
-  },
-  moveAllFeedStatus: (from, to, channelId) =>
-    request('/api/subscriptions/feed/move-all', {
-      method: 'POST', body: JSON.stringify({ from, to, channel_id: channelId || undefined }),
-    }),
   triggerRSSPoll: () => request('/api/subscriptions/poll-now', { method: 'POST' }),
   checkChannelNow: (id) => request(`/api/subscriptions/${id}/check`, { method: 'POST' }),
   // (reclassifyAll entfernt v1.6.21)

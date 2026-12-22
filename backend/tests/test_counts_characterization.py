@@ -44,8 +44,8 @@ async def _seed(db):
 
     await db.execute("INSERT INTO subscriptions (channel_id, channel_name, enabled) VALUES ('c1','A',1)")
     await db.execute("INSERT INTO subscriptions (channel_id, channel_name, enabled) VALUES ('c2','B',0)")
-    await db.execute("INSERT INTO rss_entries (video_id, channel_id, status, feed_status) VALUES ('r1','c1','new','active')")
-    await db.execute("INSERT INTO rss_entries (video_id, channel_id, status, feed_status) VALUES ('r2','c1','new','later')")
+    await db.execute("INSERT INTO rss_entries (video_id, channel_id, status, feed_status, published) VALUES ('r1','c1','new','active',date('now'))")
+    await db.execute("INSERT INTO rss_entries (video_id, channel_id, status, feed_status, published) VALUES ('r2','c1','new','later',date('now'))")
 
 
 async def test_badges_frozen_semantics(test_db, make_test_app):
@@ -60,7 +60,7 @@ async def test_badges_frozen_semantics(test_db, make_test_app):
     assert b["videos"] == 6
     assert b["archives"] == 3        # ready & archived (arc1,arc2,ownArc)
     assert b["subscriptions"] == 1   # enabled=1
-    assert b["new_feed"] == 1        # new & feed_status active
+    assert b["new_feed"] == 1        # seit dem letzten Besuch dazugekommen, noch im Reiter Aktiv (feed_visit)
     # own_videos NACH Fix: = OwnVideos-Seite (file_size>0), ownZero fällt raus
     #   → own1, own2, ownArc = 3
     assert b["own_videos"] == 3

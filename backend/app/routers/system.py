@@ -323,6 +323,7 @@ BADGES_TTL_S = 8
 
 
 async def _badges() -> dict:
+    from app.services import feed_visit
     from app.services.counts_service import counts_service as cs
     active_dl = await db.fetch_val(
         "SELECT COUNT(*) FROM jobs WHERE type='download' AND status IN ('queued','active')") or 0
@@ -335,7 +336,7 @@ async def _badges() -> dict:
     return {
         "videos": await cs.library_videos(),
         "subscriptions": await cs.subscriptions_enabled(),
-        "new_feed": await cs.feed_new(),
+        "new_feed": await feed_visit.fresh_count(),   # seit dem letzten Besuch, nicht der ganze Bestand
         "active_downloads": active_dl,
         "favorites": await cs.favorites(),
         "playlists": await cs.playlists_global(),

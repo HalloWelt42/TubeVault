@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.services import channel_reference, channel_scanner, loadable, video_classifier
+from app.services import channel_reference, channel_scanner, feed_list, loadable, video_classifier
 from app.services.job_service import job_service
 from app.services.rate_limiter import rate_limiter
 from app.services.rss_service import ChannelNotFound, rss_service
@@ -462,7 +462,6 @@ async def test_abo_liste_zaehlt_je_kanal(feeds, test_db):
 # ─── Feed ─────────────────────────────────────────────────
 
 async def test_geladene_videos_zaehlen_im_feed_nicht_als_neu(feeds, test_db):
-    from app.services.counts_service import counts_service
     await subscribe(test_db, CH[0])
     for video_id in ("neu00000001", "neu00000002", "geladen0001"):
         await test_db.execute(
@@ -472,10 +471,9 @@ async def test_geladene_videos_zaehlen_im_feed_nicht_als_neu(feeds, test_db):
         "INSERT INTO videos (id, title, channel_id, status) VALUES ('geladen0001', 't', ?, 'ready')",
         (CH[0],))
 
-    feed = await rss_service.get_new_videos(feed_tab="active")
+    feed = await feed_list.page(feed_list.FeedFilter())
     assert sorted(entry["video_id"] for entry in feed["entries"]) == ["neu00000001", "neu00000002"]
     assert feed["total"] == 2 and feed["tab_counts"]["active"] == 2
-    assert await counts_service.feed_new() == 2
     assert (await rss_service.get_stats())["new_videos"] == 2
     listed = (await rss_service.get_subscriptions())["subscriptions"][0]
     assert (listed["rss_count"], listed["new_videos"]) == (3, 2)

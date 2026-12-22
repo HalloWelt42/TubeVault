@@ -6,13 +6,14 @@ Extrahiert aus subscriptions.py für bessere Modularität.
 """
 
 from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel
 from typing import Optional
 import logging
 
 logger = logging.getLogger(__name__)
 
 from app.database import db
-from app.services import feed_scope
+from app.services import feed_list, feed_scope, feed_visit, keyset
 from app.services.rss_service import rss_service
 
 router = APIRouter(prefix="/api/subscriptions", tags=["Feed"])
@@ -59,24 +60,54 @@ async def get_feed_tags(feed_tab: str = Query("active")):
 async def get_feed_videos(
     channel_id: Optional[str] = None,
     channel_ids: Optional[str] = None,
-    video_type: str = Query("all"),
     video_types: Optional[str] = None,
     keywords: Optional[str] = None,
     duration_min: Optional[int] = None,
     duration_max: Optional[int] = None,
-    feed_tab: str = Query("active"),
+    feed_tab: feed_list.Tab = Query("active"),
+    days: Optional[int] = Query(None, ge=1, description="Reiter Aktiv: höchstens so viele Tage alt"),
+    since_id: Optional[int] = Query(None, ge=0, description="Reiter Aktiv: seit diesem Besuch neu (/feed/visit)"),
     page: int = Query(1, ge=1),
     per_page: int = Query(50, ge=1, le=200),
+    after: Optional[str] = Query(None, description="next_cursor der vorigen Seite; die Antwort enthält dann keine Zähler"),
     language: Optional[list[str]] = Query(None, description="Sprachkürzel, mehrfach oder kommagetrennt; und = ohne Sprache"),
 ):
-    """Neue Videos aus RSS-Feeds - mit Mehrfach-Typ/Kanal/Tag/Dauer/Sprach-Filter, Feed-Tabs und Pagination.
-    language_counts in der Antwort: Zähler je Sprache mit allen Filtern außer der Sprache."""
+    """Einträge der Abos mit Mehrfachfiltern, Reitern und Zeitraum, seitenweise.
+    language_counts in der Antwort: Zähler je Sprache mit allen Filtern außer der Sprache;
+    fresh: neu seit dem letzten Besuch (wie der Zähler der Seitenleiste);
+    newest_id: jüngster Eintrag beim Laden, für until_id beim Verschieben."""
     from app.services import language as language_service
-    return await rss_service.get_new_videos(
-        channel_id, channel_ids, video_type, video_types, feed_tab, page, per_page,
-        keywords=keywords, duration_min=duration_min, duration_max=duration_max,
-        languages=language_service.parse_filter(language),
-    )
+    chosen = feed_list.FeedFilter(
+        feed_tab=feed_tab, channel_ids=channel_ids or channel_id, video_types=video_types, keywords=keywords,
+        duration_min=duration_min, duration_max=duration_max, languages=language_service.parse_filter(language),
+        days=days, since_id=since_id)
+    try:
+        return await feed_list.page(chosen, page, per_page, after)
+    except keyset.CursorError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+
+
+@router.post("/feed/visit")
+async def begin_visit() -> feed_visit.Visit:
+    """Der Feed wird geöffnet: der Zähler beginnt von vorn, since_id grenzt "Neu" ein."""
+    return await feed_visit.begin()
+
+
+class MoveRequest(BaseModel):
+    filter: feed_list.FeedFilter
+    to: feed_list.Status
+
+
+@router.post("/feed/move")
+async def move_shown(request: MoveRequest) -> feed_list.Move:
+    """Alles, was der Filter zeigt, in einen anderen Reiter legen (zurück mit /feed/move/{move_id}/undo)."""
+    return await feed_list.move(request.filter, request.to)
+
+
+@router.post("/feed/move/{move_id}/undo")
+async def undo_move(move_id: str):
+    """Den letzten Vorgang zurücknehmen."""
+    return {"restored": await feed_list.undo(move_id)}
 
 
 @router.post("/feed/{entry_id}/status")
@@ -158,25 +189,6 @@ async def restore_entry(entry_id: int):
     """Ausgeblendeten Eintrag wiederherstellen."""
     await rss_service.restore_entry(entry_id)
     return {"restored": True}
-
-
-@router.post("/feed/dismiss-all")
-async def dismiss_all(channel_id: Optional[str] = None):
-    """Alle aktiven Eintraege als gelesen markieren."""
-    await rss_service.dismiss_all(channel_id)
-    return {"dismissed": True}
-
-
-@router.post("/feed/move-all")
-async def move_all_status(body: dict):
-    """Alle Eintraege von einem Status zum anderen verschieben."""
-    from_status = body.get("from", "")
-    to_status = body.get("to", "")
-    ch = body.get("channel_id")
-    if not from_status or not to_status:
-        raise HTTPException(status_code=400, detail="from und to erforderlich")
-    await rss_service.set_all_status(from_status, to_status, ch)
-    return {"ok": True, "from": from_status, "to": to_status}
 
 
 @router.get("/feed-search")

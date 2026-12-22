@@ -19,7 +19,7 @@ import os
 from app.database import db
 from app.config import VIDEOS_DIR, DB_DIR
 
-from app.services import feed_scope, music_video_hiding, video_classifier
+from app.services import music_video_hiding, video_classifier
 
 logger = logging.getLogger(__name__)
 
@@ -62,20 +62,7 @@ class CountsService:
             "WHERE status='ready' AND COALESCE(is_archived,0)=0"
         ) or 0
 
-    # ─── Feed / Abos ──────────────────────────────────────────────
-    async def feed_new(self) -> int:
-        """Neue RSS-Einträge in aktiven Feeds – wie das Feed-Badge/-Tab.
-        Prüft ~100.000 Einträge (0,5 s auf dem Pi) und ändert sich nur mit
-        Kanalprüfung und Downloads: eine Minute lang gilt das letzte Ergebnis."""
-        from app.services import shared_cache
-
-        async def count() -> int:
-            return await db.fetch_val(
-                "SELECT COUNT(*) FROM rss_entries r WHERE " + feed_scope.new_entry("r")
-                + await video_classifier.without_shorts("r")
-            ) or 0
-        return await shared_cache.cached("feed_new", 60, count)
-
+    # ─── Abos ──────────────────────────────────────────────
     async def subscriptions_enabled(self) -> int:
         return await db.fetch_val(
             "SELECT COUNT(*) FROM subscriptions WHERE enabled=1"
