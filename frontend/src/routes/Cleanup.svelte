@@ -4,15 +4,19 @@
   lange nicht gesehene Videos. Klick wählt aus, Umschalt-Klick wählt einen
   Bereich, "Alle auswählen" nimmt die ganze Sicht über alle Seiten.
   Gelöscht wird restlos (Dateien, Datenbank, Suche); gelöschte Videos holt
-  der Auto-Download nicht von selbst zurück.
+  der Auto-Download nicht von selbst zurück. Der Reiter "Ausgeschlossen" zeigt,
+  was TubeVault nicht mehr lädt, und gibt es wieder frei (TV-4).
 -->
 <script>
+  import { onMount } from 'svelte';
   import { api } from '../lib/api/client.js';
   import { route, updateParams } from '../lib/router/router.js';
   import { toast } from '../lib/stores/notifications.js';
   import { formatDuration, formatSize, formatDateRelative } from '../lib/utils/format.js';
   import { createListLoader } from '../lib/utils/listLoader.svelte.js';
   import { infiniteScroll } from '../lib/utils/infiniteScroll.js';
+  import { exclusionLabel, releaseQuestion } from '../lib/utils/exclusionKinds.js';
+  import ExcludedFilters from '../lib/components/cleanup/ExcludedFilters.svelte';
   import ConfirmDialog from '../lib/components/common/ConfirmDialog.svelte';
 
   const VIEWS = [
@@ -22,13 +26,23 @@
       hint: 'Alle geladenen Videos eines Kanals.' },
     { id: 'big', label: 'Groß und selten gesehen', icon: 'fa-solid fa-hard-drive',
       hint: 'Größte Videos zuerst, mit letzter Wiedergabe.' },
+    { id: 'excluded', label: 'Ausgeschlossen', icon: 'fa-solid fa-ban',
+      hint: 'Diese Videos lädt TubeVault nicht mehr von selbst: gelöscht, oder die Quelle gibt sie nicht her. Freigegebene dürfen wieder geladen werden.' },
   ];
   const PAGE = 60;
   const DELETE_CHUNK = 100;
+  const RELEASE_CHUNK = 500;
 
   let confirmRef;
-  let view = $state(VIEWS.some(v => v.id === $route.params?.sicht) ? $route.params.sicht : 'shorts');
-  let channelId = $state($route.params?.kanal || null);
+  const startView = VIEWS.some(v => v.id === $route.params?.sicht) ? $route.params.sicht : 'shorts';
+  let view = $state(startView);
+  let excluded = $derived(view === 'excluded');
+  let channelId = $state(startView === 'excluded' ? null : $route.params?.kanal || null);
+  let excludedFilter = $state({
+    kind: $route.params?.grund || null,
+    channelId: startView === 'excluded' ? $route.params?.kanal || null : null,
+  });
+  let excludedOffer = $state({ kinds: [], channels: [] });
   let channelList = $state([]);
   let channelFilter = $state('');
   let totalBytes = $state(0);
@@ -74,8 +88,12 @@
   let busy = $state('');               // laufende Mengenaktion (Text)
 
   const list = createListLoader(async (page) => {
-    if (view === 'channel' && !channelId) return { items: [], total: 0 };
+    if (view === 'channel' && !channelId) { totalBytes = 0; return { items: [], total: 0 }; }
     const offset = page === 1 ? 0 : list.items.length;
+    if (excluded) {
+      const result = await api.getExcludedVideos({ ...excludedFilter, offset, limit: PAGE });
+      return { items: result.videos, total: result.total };
+    }
     const result = await api.cleanupVideos(view, { channelId, offset, limit: PAGE });
     totalBytes = result.total_bytes;
     return { items: result.videos, total: result.total };
@@ -99,16 +117,40 @@
   function chooseView(id) {
     view = id;
     resetSelection();
-    updateParams({ sicht: id, kanal: id === 'channel' ? channelId : null });
-    list.load(true);
+    writeParams();
+    reload();
+  }
+
+  function writeParams() {
+    updateParams({
+      sicht: view,
+      kanal: view === 'channel' ? channelId : excluded ? excludedFilter.channelId : null,
+      grund: excluded ? excludedFilter.kind : null,
+    });
+  }
+
+  async function reload() {
+    if (excluded) loadExcludedOffer();
+    try { await list.load(true); } catch (e) { toast.error(e.message); }
+  }
+
+  async function loadExcludedOffer() {
+    try { excludedOffer = await api.getExcludedFilters(excludedFilter); } catch { /* die Liste meldet den Fehler */ }
+  }
+
+  function chooseExcluded(filter) {
+    excludedFilter = filter;
+    resetSelection();
+    writeParams();
+    reload();
   }
 
   function chooseChannel(channel) {
     channelId = channel.channel_id;
     channelFilter = '';
     resetSelection();
-    updateParams({ sicht: 'channel', kanal: channelId });
-    list.load(true);
+    writeParams();
+    reload();
   }
 
   function toggle(video, event) {
@@ -135,7 +177,9 @@
 
   async function selectAll() {
     try {
-      selected = new Set(await api.cleanupIds(view, view === 'channel' ? channelId : null));
+      selected = new Set(excluded
+        ? await api.getExcludedIds(excludedFilter)
+        : await api.cleanupIds(view, view === 'channel' ? channelId : null));
       allSelected = true;
     } catch (e) { toast.error(e.message); }
   }
@@ -185,6 +229,26 @@
     if (view === 'channel') loadChannels();
   }
 
+  // Sperre aufheben, geladen wird dabei nichts
+  async function release(ids) {
+    if (!ids.length) return;
+    const question = releaseQuestion(ids.length);
+    if (!await confirmRef.ask(question.title, question.message, { confirmLabel: 'Freigeben', danger: false })) return;
+    let released = 0;
+    try {
+      for (let i = 0; i < ids.length; i += RELEASE_CHUNK) {
+        busy = `Gebe ${Math.min(i + RELEASE_CHUNK, ids.length)} von ${ids.length} frei…`;
+        released += (await api.releaseVideos(ids.slice(i, i + RELEASE_CHUNK))).released;
+      }
+      toast.success(released === 1 ? '1 Video freigegeben' : `${released.toLocaleString('de-DE')} Videos freigegeben`);
+    } catch (e) {
+      toast.error(`Nach ${released} freigegebenen abgebrochen: ${e.message}`);
+    }
+    busy = '';
+    resetSelection();
+    reload();
+  }
+
   function openVideo(video, event) {
     event.stopPropagation();
     window.open(`/watch/${video.id}`, '_blank', 'noopener');
@@ -199,7 +263,7 @@
     try { channelList = await api.cleanupChannels(); } catch { channelList = []; }
   }
 
-  $effect(() => { loadChannels(); loadExempt(); list.load(true); });
+  onMount(() => { loadChannels(); loadExempt(); reload(); });
 </script>
 
 <!-- Fester Kopf mit Sichten, Kanalwahl und Auswahlleiste; darunter rollen die Zeilen
@@ -244,19 +308,28 @@
     </div>
   {/if}
 
+  {#if excluded}
+    <ExcludedFilters {...excludedFilter} offer={excludedOffer} onchange={chooseExcluded} />
+  {/if}
+
   <div class="auswahl" class:aktiv={selectedCount > 0}>
     {#if selectedCount > 0}
       <i class="fa-solid fa-square-check"></i>
-      <span><span class="zahl">{selectedCount}</span> gewählt, <span class="zahl">{formatSize(selectedBytes)}</span></span>
+      <span><span class="zahl">{selectedCount.toLocaleString('de-DE')}</span> gewählt{#if !excluded}, <span class="zahl">{formatSize(selectedBytes)}</span>{/if}</span>
     {:else}
-      <span><span class="zahl">{list.total}</span> Videos, <span class="zahl">{formatSize(totalBytes)}</span></span>
+      <span><span class="zahl">{list.total.toLocaleString('de-DE')}</span> Videos{#if !excluded}, <span class="zahl">{formatSize(totalBytes)}</span>{/if}</span>
     {/if}
     <div class="rechts">
       {#if selectedCount > 0}<button class="tv-knopf ohne klein" onclick={resetSelection}>Auswahl aufheben</button>{/if}
-      <button class="tv-knopf ohne klein" onclick={selectLoaded} disabled={!list.items.length}>Geladene wählen</button>
-      <button class="tv-knopf klein" onclick={selectAll} disabled={!list.total}>Alle <span class="zahl">{list.total}</span> wählen</button>
-      <button class="tv-knopf klein gefahr" onclick={deleteSelected} disabled={!selectedCount || !!busy}>
-        <i class="fa-solid fa-trash-can"></i> {busy || 'Restlos löschen'}</button>
+      <button class="tv-knopf ohne klein" onclick={selectLoaded} disabled={!list.items.length}>{excluded ? 'Angezeigte' : 'Geladene'} wählen</button>
+      <button class="tv-knopf klein" onclick={selectAll} disabled={!list.total}>Alle <span class="zahl">{list.total.toLocaleString('de-DE')}</span> wählen</button>
+      {#if excluded}
+        <button class="tv-knopf klein" onclick={() => release([...selected])} disabled={!selectedCount || !!busy}>
+          <i class="fa-solid fa-lock-open"></i> {busy || 'Freigeben'}</button>
+      {:else}
+        <button class="tv-knopf klein gefahr" onclick={deleteSelected} disabled={!selectedCount || !!busy}>
+          <i class="fa-solid fa-trash-can"></i> {busy || 'Restlos löschen'}</button>
+      {/if}
     </div>
   </div>
  </div>
@@ -276,14 +349,20 @@
              onclick={(e) => toggle(video, e)} onkeydown={(e) => e.key === ' ' && (e.preventDefault(), toggle(video, e))}>
           <i class="fa-{isSelected ? 'solid fa-square-check' : 'regular fa-square'} haken"></i>
           <div class="bild">
-            <img src={api.thumbnailUrl(video.id)} alt="" loading="lazy" />
+            <img src={excluded ? api.rssThumbUrl(video.id) : api.thumbnailUrl(video.id)} alt="" loading="lazy"
+                 onerror={(e) => { if (excluded) e.currentTarget.style.display = 'none'; }} />
             {#if video.duration}<span class="dauer zahl">{formatDuration(video.duration)}</span>{/if}
           </div>
           <div class="text">
-            <div class="titel">{video.title || video.id}</div>
+            <div class="titel">{video.title || (excluded ? `Titel unbekannt (${video.id})` : video.id)}</div>
             <div class="angaben">
               <span>{video.channel_name || 'Unbekannt'}</span>
-              <span>{lastSeen(video)}</span>
+              {#if excluded}
+                <span class="grund" title={video.reason}>{exclusionLabel(video.kind)}</span>
+                <span>{formatDateRelative(video.excluded_at)}</span>
+              {:else}
+                <span>{lastSeen(video)}</span>
+              {/if}
               {#if video.is_archived}<span>Archiv</span>{/if}
               {#if view === 'shorts' && !video.type_verified}<span class="unsicher" title="Von der Quelle noch nicht bestätigt">ungeprüft</span>{/if}
             </div>
@@ -298,7 +377,12 @@
               </div>
             {/if}
           </div>
-          <span class="groesse zahl">{formatSize(video.file_size || 0)}</span>
+          {#if excluded}
+            <button class="tv-knopf ohne klein frei" disabled={!!busy} onclick={(e) => { e.stopPropagation(); release([video.id]); }}>
+              <i class="fa-solid fa-lock-open"></i> Freigeben</button>
+          {:else}
+            <span class="groesse zahl">{formatSize(video.file_size || 0)}</span>
+          {/if}
           <button class="tv-knopf ohne symbol klein" title="In neuem Tab ansehen" aria-label="In neuem Tab ansehen" onclick={(e) => openVideo(video, e)}>
             <i class="fa-solid fa-up-right-from-square"></i></button>
         </div>
@@ -343,12 +427,13 @@
   .titel { font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .angaben { display: flex; flex-wrap: wrap; gap: 2px var(--tv-a3); margin-top: 4px; font-size: var(--tv-gr-klein); color: var(--tv-text-3); }
   .unsicher { color: var(--tv-warnung); font-weight: 600; }
+  .grund { color: var(--tv-text-2); font-weight: 600; }
   .tun { display: flex; flex-wrap: wrap; gap: var(--tv-a1); margin-top: var(--tv-a1); }
   .groesse { font-weight: 600; text-align: right; min-width: 90px; }
   .tv-leer.klein { padding: var(--tv-a4); }
 
   @media (max-width: 700px) {
     .zeile { grid-template-columns: 26px 110px minmax(0, 1fr); }
-    .groesse { grid-column: 3; text-align: left; }
+    .groesse, .frei { grid-column: 3; justify-self: start; text-align: left; }
   }
 </style>

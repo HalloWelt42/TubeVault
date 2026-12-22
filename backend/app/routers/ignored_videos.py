@@ -5,10 +5,13 @@ Videos die dauerhaft nicht erneut geladen werden sollen
 © HalloWelt42 – Private Nutzung
 """
 
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from typing import Optional
+
+from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel, Field
 
 from app.database import db
+from app.services import excluded_videos
 
 router = APIRouter(prefix="/api/ignored-videos", tags=["IgnoredVideos"])
 
@@ -17,6 +20,41 @@ class IgnoreRequest(BaseModel):
     video_id: str
     channel_id: str | None = None
     reason: str | None = None
+
+
+# Je Aufruf freigegeben; größere Mengen schickt die Oberfläche in Teilen
+MAX_RELEASE_PER_CALL = 500
+
+
+class ReleaseRequest(BaseModel):
+    video_ids: list[str] = Field(min_length=1, max_length=MAX_RELEASE_PER_CALL)
+
+
+class ReleaseResult(BaseModel):
+    released: int
+
+
+@router.get("/page", response_model=excluded_videos.ExcludedPage)
+async def excluded_page(kind: Optional[excluded_videos.Kind] = None, channel_id: Optional[str] = None,
+                        offset: int = Query(0, ge=0), limit: int = Query(60, ge=1, le=200)):
+    """Ausgeschlossene Videos mit Titel, Kanal und Grund (Seite Aufräumen)."""
+    return await excluded_videos.list_videos(kind, channel_id, offset, limit)
+
+
+@router.get("/ids", response_model=list[str])
+async def excluded_ids(kind: Optional[excluded_videos.Kind] = None, channel_id: Optional[str] = None):
+    return await excluded_videos.all_ids(kind, channel_id)
+
+
+@router.get("/filters", response_model=excluded_videos.ExcludedFilters)
+async def excluded_filters(kind: Optional[excluded_videos.Kind] = None, channel_id: Optional[str] = None):
+    return await excluded_videos.filters(kind, channel_id)
+
+
+@router.post("/release", response_model=ReleaseResult)
+async def release_videos(request: ReleaseRequest):
+    """Sperre aufheben; geladen wird dabei nichts."""
+    return ReleaseResult(released=await excluded_videos.release(request.video_ids))
 
 
 @router.get("")

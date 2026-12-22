@@ -9,7 +9,7 @@
   Parameter:
     text      Beschriftung des Knopfs ("Alle Kanäle", "2 ausgewählt")
     wide      breitere Auswahl
-    children  Inhalt der Auswahl
+    children  Inhalt der Auswahl; bekommt close() für Listen mit nur einer Wahl
 -->
 <script>
   import { clickedInside } from '../../utils/clickOutside.js';
@@ -32,6 +32,7 @@
     return { destroy: () => window.removeEventListener('resize', place) };
   }
 
+  function close() { open = false; }
   function closeOutside(e) { if (open && !clickedInside(e, root)) open = false; }
   function closeOnEscape(e) {
     if (e.key !== 'Escape' || !open) return;
@@ -49,7 +50,7 @@
     <i class="fa-solid fa-chevron-down arrow" class:open></i>
   </button>
   {#if open}
-    <div class="panel" class:wide use:keepInWindow>{@render children()}</div>
+    <div class="panel" class:wide use:keepInWindow>{@render children(close)}</div>
   {/if}
 </div>
 

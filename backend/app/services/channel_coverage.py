@@ -27,7 +27,7 @@ BRONZE_SHARE = 0.80
 MIN_WANTED = 3            # darunter ist eine Bewertung nicht aussagekräftig
 
 # Gründe der Sperrliste, die dauerhaft gelten (Rest: vorübergehend, zählt mit)
-_PERMANENT_PREFIXES = ("manuell gelöscht", "Manuell ausgeschlossen", "members-only", "Members-Only",
+_PERMANENT_PREFIXES = ("manuell gelöscht", "Manuell ausgeschlossen", "Von Hand ausgeschlossen", "members-only", "Members-Only",
                        "private", "removed", "copyright", "age-gate")
 
 

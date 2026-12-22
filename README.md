@@ -44,6 +44,7 @@
 - **Warteschlange:** Die Wiedergabe-Warteschlange aus Playlist, Favoriten oder Kategorie übersteht auch ein Neuladen der Seite.
 - **Downloads aus der Wiedergabe:** Video und Ton lassen sich direkt aus der Wiedergabe laden.
 - **Einordnung nach Quelle:** Ob Video, Short oder Livestream, sagt die Quelle selbst. Shorts lassen sich überall ausblenden.
+- **Ausgeschlossene Videos:** Unter "Aufräumen" steht, was nicht mehr von selbst geladen wird und warum. Jedes Video lässt sich dort wieder freigeben.
 
 ### Musik und Hörbücher
 

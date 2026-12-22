@@ -68,6 +68,13 @@ async function request(path, options = {}) {
   }
 }
 
+function excludedQuery({ kind = null, channelId = null } = {}, more = {}) {
+  const query = new URLSearchParams(more);
+  if (kind) query.set('kind', kind);
+  if (channelId) query.set('channel_id', channelId);
+  return query;
+}
+
 export const api = {
   baseUrl: API_BASE,
   request,
@@ -382,6 +389,12 @@ export const api = {
   ignoreVideo: (video_id, channel_id = null, reason = null) =>
     request('/api/ignored-videos', { method: 'POST',
       body: JSON.stringify({ video_id, channel_id, reason }) }),
+  getExcludedVideos: ({ kind = null, channelId = null, offset = 0, limit = 60 } = {}) =>
+    request(`/api/ignored-videos/page?${excludedQuery({ kind, channelId }, { offset, limit })}`),
+  getExcludedIds: (filter = {}) => request(`/api/ignored-videos/ids?${excludedQuery(filter)}`),
+  getExcludedFilters: (filter = {}) => request(`/api/ignored-videos/filters?${excludedQuery(filter)}`),
+  releaseVideos: (video_ids) =>
+    request('/api/ignored-videos/release', { method: 'POST', body: JSON.stringify({ video_ids }) }),
   unignoreVideo: (video_id) =>
     request(`/api/ignored-videos/${video_id}`, { method: 'DELETE' }),
 
