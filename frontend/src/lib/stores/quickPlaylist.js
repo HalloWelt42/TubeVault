@@ -3,7 +3,7 @@
  * Speichert die "gepinnte" Playlist für One-Click-Hinzufügen.
  * © HalloWelt42 – Private Nutzung
  */
-import { writable, get } from 'svelte/store';
+import { writable } from 'svelte/store';
 
 const STORAGE_KEY = 'tv_quick_playlist';
 
@@ -32,8 +32,4 @@ export function pinPlaylist(id, name) {
 
 export function unpinPlaylist() {
   quickPlaylist.set(null);
-}
-
-export function getQuickPlaylist() {
-  return get(quickPlaylist);
 }

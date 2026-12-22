@@ -7,7 +7,6 @@
 <script>
   import { api } from '../../api/client.js';
   import { toast } from '../../stores/notifications.js';
-  import { formatSize } from '../../utils/format.js';
   import { withoutAds } from '../../utils/adSkip.js';
   import { scrollWithin } from '../../utils/scrollRoot.js';
 

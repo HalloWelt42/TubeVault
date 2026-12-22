@@ -5,7 +5,6 @@ Ruft Like/Dislike-Daten von returnyoutubedislikeapi.com ab und cached sie in der
 """
 
 import logging
-import asyncio
 from datetime import datetime, timedelta
 
 import httpx
@@ -92,20 +91,3 @@ async def fetch_votes(video_id: str, force: bool = False) -> dict | None:
         "viewCount": data.get("viewCount"),
         "cached": False,
     }
-
-
-async def fetch_votes_batch(video_ids: list[str], force: bool = False) -> dict:
-    """Batch: Like/Dislike-Daten für mehrere Videos.
-    Rate-Limit beachten: max 100/min.
-    Gibt dict {video_id: result} zurück.
-    """
-    results = {}
-    semaphore = asyncio.Semaphore(5)  # Max 5 gleichzeitig
-
-    async def _fetch(vid):
-        async with semaphore:
-            results[vid] = await fetch_votes(vid, force=force)
-            await asyncio.sleep(0.1)  # Rate-Limit schonen
-
-    await asyncio.gather(*[_fetch(vid) for vid in video_ids[:50]])  # Max 50 pro Batch
-    return results

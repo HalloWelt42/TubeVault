@@ -190,10 +190,6 @@ def flag(code: Optional[str]) -> Optional[str]:
     return "".join(chr(0x1F1E6 + ord(letter) - ord("A")) for letter in known.region)
 
 
-def source_label(source: Optional[str]) -> Optional[str]:
-    return SOURCE_LABELS.get(source or "")
-
-
 # ─── Vorrang ──────────────────────────────────────────────────────────
 
 

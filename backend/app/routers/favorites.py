@@ -18,32 +18,6 @@ class FavoriteMove(BaseModel):
     to_list: str = Field(min_length=1, max_length=80)
 
 
-@router.get("")
-async def get_favorites(list_name: str = None):
-    """Alle Favoriten abrufen (optional nach Liste filtern)."""
-    if list_name:
-        rows = await db.fetch_all(
-            """SELECT f.id as fav_id, f.video_id as id, f.list_name, f.position, f.added_at,
-                      v.title, v.channel_name, v.duration, v.thumbnail_path, v.status,
-                      v.file_size, v.view_count, v.download_date, v.upload_date
-               FROM favorites f
-               JOIN videos v ON f.video_id = v.id
-               WHERE f.list_name = ?
-               ORDER BY f.position ASC""",
-            (list_name,)
-        )
-    else:
-        rows = await db.fetch_all(
-            """SELECT f.id as fav_id, f.video_id as id, f.list_name, f.position, f.added_at,
-                      v.title, v.channel_name, v.duration, v.thumbnail_path, v.status,
-                      v.file_size, v.view_count, v.download_date, v.upload_date
-               FROM favorites f
-               JOIN videos v ON f.video_id = v.id
-               ORDER BY f.list_name, f.position ASC"""
-        )
-    return [dict(r) for r in rows]
-
-
 @router.get("/lists")
 async def get_favorite_lists():
     """Alle Favoritenlisten abrufen."""

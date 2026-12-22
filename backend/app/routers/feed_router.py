@@ -120,42 +120,11 @@ async def set_entry_status(entry_id: int, status: str = Query(...)):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.post("/feed/{entry_id}/type")
-async def set_entry_type(entry_id: int, video_type: str = Query(...)):
-    """Video-Typ von Hand ändern (video/short/live)."""
-    row = await db.fetch_one("SELECT video_id FROM rss_entries WHERE id = ?", (entry_id,))
-    if not row:
-        raise HTTPException(status_code=404, detail="Feed-Eintrag nicht gefunden")
-    await _set_type([row["video_id"]], video_type)
-    return {"ok": True, "video_type": video_type}
-
-
-@router.post("/feed/type-by-video")
-async def set_type_by_video_id(video_id: str = Query(...), video_type: str = Query(...)):
-    """Video-Typ per video_id ändern (für ChannelDetail)."""
-    await _set_type([video_id], video_type)
-    return {"ok": True, "video_id": video_id, "video_type": video_type}
-
-
 async def _set_type(video_ids: list[str], video_type: str) -> None:
     """Typ von Hand setzen - eine Stelle für Video und Feed (video_classifier)."""
     from app.services import video_classifier
     try:
         await video_classifier.set_manual(video_ids, video_type)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-
-@router.post("/feed/bulk-status")
-async def set_bulk_status(body: dict):
-    """Mehrere Feed-Eintraege auf Status setzen."""
-    entry_ids = body.get("entry_ids", [])
-    status = body.get("status", "")
-    if not entry_ids or not status:
-        raise HTTPException(status_code=400, detail="entry_ids und status erforderlich")
-    try:
-        await rss_service.set_feed_status_bulk(entry_ids, status)
-        return {"ok": True, "count": len(entry_ids), "status": status}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -175,20 +144,6 @@ async def set_bulk_type(body: dict):
     )
     await _set_type([row["video_id"] for row in rows], video_type)
     return {"ok": True, "count": len(entry_ids), "video_type": video_type}
-
-
-@router.post("/feed/{entry_id}/dismiss")
-async def dismiss_entry(entry_id: int):
-    """RSS-Eintrag als gelesen markieren."""
-    await rss_service.dismiss_entry(entry_id)
-    return {"dismissed": True}
-
-
-@router.post("/feed/{entry_id}/restore")
-async def restore_entry(entry_id: int):
-    """Ausgeblendeten Eintrag wiederherstellen."""
-    await rss_service.restore_entry(entry_id)
-    return {"restored": True}
 
 
 @router.get("/feed-search")
@@ -216,4 +171,3 @@ async def search_feed_entries(
             WHERE {" AND ".join(conditions)}
             ORDER BY r.published DESC LIMIT ?""", (*params, limit))
     return {"results": [dict(r) for r in rows], "count": len(rows)}
-

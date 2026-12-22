@@ -1219,26 +1219,6 @@ class RSSService:
             (status, 1 if status == "dismissed" else 0, entry_id)
         )
 
-    async def set_feed_status_bulk(self, entry_ids: list[int], status: str):
-        """Mehrere Feed-Eintraege auf Status setzen."""
-        if status not in ("active", "later", "archived", "dismissed"):
-            raise ValueError(f"Ungueltiger Feed-Status: {status}")
-        if not entry_ids:
-            return
-        placeholders = ",".join("?" * len(entry_ids))
-        await db.execute(
-            f"UPDATE rss_entries SET feed_status = ?, dismissed = ? WHERE id IN ({placeholders})",
-            (status, 1 if status == "dismissed" else 0, *entry_ids)
-        )
-
-    async def dismiss_entry(self, entry_id: int):
-        """Rueckwaertskompatibel: Eintrag ausblenden."""
-        await self.set_feed_status(entry_id, "dismissed")
-
-    async def restore_entry(self, entry_id: int):
-        """Ausgeblendeten Eintrag wiederherstellen (Undo)."""
-        await self.set_feed_status(entry_id, "active")
-
     async def trigger_poll_now(self) -> dict:
         """Alle aktiven Kanäle sofort prüfen (von Hand, unabhängig vom Intervall).
         Läuft schon eine Prüfung, startet keine zweite daneben."""
@@ -1425,9 +1405,6 @@ class RSSService:
     async def _get_setting(self, key: str) -> str:
         val = await db.fetch_val("SELECT value FROM settings WHERE key = ?", (key,))
         return val or ""
-
-    async def _total_subs(self) -> int:
-        return await db.fetch_val("SELECT COUNT(*) FROM subscriptions WHERE enabled = 1") or 0
 
 
 rss_service = RSSService()

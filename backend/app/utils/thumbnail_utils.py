@@ -142,24 +142,3 @@ def ffprobe_duration(video_path: Path) -> Optional[int]:
     except Exception:
         pass
     return None
-
-
-def find_companion_thumbnail(src_path: Path, video_id: str, dest_dir: Path) -> Optional[Path]:
-    """
-    Companion-Thumbnail (.jpg/.png neben dem Video) suchen und kopieren.
-
-    Returns:
-        Path zur kopierten Datei oder None
-    """
-    import shutil
-    base = src_path.with_suffix("")
-    for ext in [".jpg", ".jpeg", ".png", ".webp"]:
-        for suffix in ["", "-thumb", "-poster", "_thumb"]:
-            candidate = Path(str(base) + suffix + ext)
-            if candidate.exists() and candidate.stat().st_size > 500:
-                dest = dest_dir / f"{video_id}.jpg"
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(candidate, dest)
-                logger.info(f"[THUMB] Companion kopiert: {candidate.name}")
-                return dest
-    return None

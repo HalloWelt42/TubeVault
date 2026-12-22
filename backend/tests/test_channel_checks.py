@@ -250,7 +250,8 @@ async def test_ladbar_schliesst_ignorierte_geparkte_und_laufende_livestreams_aus
         """INSERT INTO jobs (type, title, status, metadata)
            VALUES ('download', 'x', 'parked', '{"video_id": "park0000001"}')""")
 
-    assert await loadable.count(CH[0]) == 2
+    assert await test_db.fetch_val(
+        f"SELECT COUNT(*) FROM rss_entries r WHERE r.channel_id = ? AND {await loadable.clause()}", (CH[0],)) == 2
     assert await loadable.is_loadable("ok000000001")
     assert not await loadable.is_loadable("park0000001")
     # Beendete Übertragung (Dauer bekannt) ist ladbar, laufende oder angekündigte nicht

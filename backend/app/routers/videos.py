@@ -74,12 +74,6 @@ async def list_videos(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get("/stats")
-async def get_video_stats():
-    """Video-Statistiken abrufen."""
-    return await metadata_service.get_stats()
-
-
 @router.get("/tags")
 async def get_all_tags(
     video_type: str = None,
@@ -415,14 +409,6 @@ async def get_video_likes(video_id: str, force: bool = False):
     if result is None:
         raise HTTPException(status_code=404, detail="Keine Like-Daten verfügbar")
     return result
-
-
-@router.post("/likes/batch")
-async def get_likes_batch(video_ids: list[str]):
-    """Batch: Like/Dislike-Daten für mehrere Videos."""
-    from app.services.ryd_service import fetch_votes_batch
-    results = await fetch_votes_batch(video_ids[:50])
-    return {"results": results}
 
 
 # ─── Archiv-Funktionen ───

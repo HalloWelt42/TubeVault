@@ -97,23 +97,6 @@ async def stream_video(video_id: str, request: Request):
     return range_response(resolved["path"], request, fallback_type="video/mp4")
 
 
-@router.get("/{video_id}/stream/{stream_id}")
-async def stream_specific(video_id: str, stream_id: int, request: Request):
-    """Spezifischen Stream (Audio oder Video) streamen."""
-    stream = await db.fetch_one(
-        "SELECT file_path, mime_type FROM streams WHERE id = ? AND video_id = ? AND downloaded = 1",
-        (stream_id, video_id)
-    )
-    if not stream:
-        raise HTTPException(status_code=404, detail="Stream nicht gefunden")
-
-    file_path = stream["file_path"]
-    if not file_path or not Path(file_path).exists():
-        raise HTTPException(status_code=404, detail="Stream-Datei nicht gefunden")
-
-    return range_response(file_path, request, media_type=stream["mime_type"] or None)
-
-
 @router.get("/{video_id}/thumbnail")
 async def get_thumbnail(video_id: str):
     """Thumbnail abrufen – mit Cache-Control für Browser/Nginx."""

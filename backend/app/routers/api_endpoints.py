@@ -18,17 +18,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/endpoints", tags=["API Endpoints"])
 
 
-class EndpointCreate(BaseModel):
-    name: str
-    label: str
-    url: str
-    category: str = "external"
-    enabled: bool = True
-    test_path: Optional[str] = None
-    description: Optional[str] = None
-    sort_order: int = 0
-
-
 class EndpointUpdate(BaseModel):
     label: Optional[str] = None
     url: Optional[str] = None
@@ -48,22 +37,6 @@ async def list_endpoints():
     return [dict(r) for r in rows]
 
 
-@router.post("")
-async def create_endpoint(ep: EndpointCreate):
-    """Neuen API-Endpunkt registrieren."""
-    try:
-        await db.execute(
-            """INSERT INTO api_endpoints (name, label, url, category, enabled, test_path, description, sort_order)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-            (ep.name, ep.label, ep.url, ep.category, ep.enabled, ep.test_path, ep.description, ep.sort_order)
-        )
-    except Exception as e:
-        if "UNIQUE" in str(e):
-            raise HTTPException(400, f"Endpunkt '{ep.name}' existiert bereits")
-        raise HTTPException(500, str(e))
-    return {"status": "ok", "name": ep.name}
-
-
 @router.put("/{ep_id}")
 async def update_endpoint(ep_id: int, ep: EndpointUpdate):
     """Endpunkt aktualisieren."""
@@ -73,13 +46,6 @@ async def update_endpoint(ep_id: int, ep: EndpointUpdate):
     set_clause = ", ".join(f"{k} = ?" for k in updates)
     values = list(updates.values()) + [ep_id]
     await db.execute(f"UPDATE api_endpoints SET {set_clause} WHERE id = ?", values)
-    return {"status": "ok"}
-
-
-@router.delete("/{ep_id}")
-async def delete_endpoint(ep_id: int):
-    """Endpunkt entfernen."""
-    await db.execute("DELETE FROM api_endpoints WHERE id = ?", (ep_id,))
     return {"status": "ok"}
 
 

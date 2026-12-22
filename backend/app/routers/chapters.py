@@ -139,14 +139,6 @@ async def delete_chapter(chapter_id: int):
     return {"deleted": True}
 
 
-@router.delete("/{video_id}/all")
-async def delete_all_chapters(video_id: str):
-    """Alle Kapitel eines Videos löschen."""
-    cursor = await db.execute("DELETE FROM chapters WHERE video_id = ?", (video_id,))
-    await _sync_chapters_file(video_id)
-    return {"deleted": cursor.rowcount}
-
-
 @router.post("/{video_id}/fetch")
 async def fetch_youtube_chapters(video_id: str):
     """Kapitel von YouTube nachladen (rate-limited).
@@ -279,62 +271,3 @@ async def get_chapter_thumbnail(video_id: str, chapter_id: int):
         return FileResponse(str(dest), media_type="image/jpeg",
                             headers={"Cache-Control": "public, max-age=604800"})
     raise HTTPException(status_code=404, detail="Chapter-Thumbnail nicht gefunden")
-
-
-@router.post("/regenerate-all-thumbnails")
-async def regenerate_all_chapter_thumbnails():
-    """Alle Kapitel-Vorschaubilder für alle Videos neu generieren."""
-    import subprocess
-    from pathlib import Path
-    from app.config import DATA_DIR
-
-    # Alle Videos mit Kapiteln finden
-    videos = await db.fetch_all(
-        """SELECT DISTINCT v.id, v.file_path FROM videos v
-           INNER JOIN chapters c ON c.video_id = v.id
-           WHERE v.status = 'ready' AND v.file_path IS NOT NULL"""
-    )
-
-    total_generated = 0
-    total_chapters = 0
-    videos_processed = 0
-
-    for vid in videos:
-        fp = Path(vid["file_path"])
-        if not fp.exists():
-            continue
-
-        chapters = await db.fetch_all(
-            "SELECT id, start_time FROM chapters WHERE video_id = ? ORDER BY start_time",
-            (vid["id"],))
-        if not chapters:
-            continue
-
-        thumb_dir = DATA_DIR / "chapter_thumbs" / vid["id"]
-        thumb_dir.mkdir(parents=True, exist_ok=True)
-
-        for ch in chapters:
-            total_chapters += 1
-            dest = thumb_dir / f"{ch['id']}.jpg"
-            seek = max(0, ch["start_time"] + 2)
-            try:
-                subprocess.run(
-                    ["ffmpeg", "-ss", str(seek), "-i", str(fp),
-                     "-vframes", "1", "-vf", "scale=1280:-1",
-                     "-q:v", "3", str(dest), "-y"],
-                    capture_output=True, timeout=15)
-                if dest.exists() and dest.stat().st_size > 0:
-                    await db.execute(
-                        "UPDATE chapters SET thumbnail_url = ? WHERE id = ?",
-                        (f"/api/chapters/thumb/{vid['id']}/{ch['id']}", ch["id"]))
-                    total_generated += 1
-            except Exception:
-                pass
-        videos_processed += 1
-
-    return {
-        "status": "ok",
-        "videos_processed": videos_processed,
-        "total_chapters": total_chapters,
-        "generated": total_generated,
-    }

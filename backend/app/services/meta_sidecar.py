@@ -125,11 +125,6 @@ def read_sidecar_file(path) -> dict | None:
         return None
 
 
-async def read_sidecar(video_id: str) -> dict | None:
-    path = sidecar_path(video_id)
-    return await asyncio.to_thread(read_sidecar_file, path)
-
-
 # ═══════════════════════════════════════════════════════════════
 # Vorgemerkte Begleitdateien nachschreiben (nach Änderungen am Bestand,
 # z.B. einer Migration, die viele Videos auf einmal ändert)

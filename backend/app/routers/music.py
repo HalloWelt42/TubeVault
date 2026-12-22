@@ -185,12 +185,6 @@ async def book_restart(key: str):
     return {"reset": True}
 
 
-@router.get("/files/status")
-async def files_status():
-    """Eigene Musiksammlung: eingehängt?, Anzahl, letztes Einlesen."""
-    return await music_files.status()
-
-
 @router.post("/files/scan", response_model=music_files.ScanResult)
 async def files_scan():
     """Sammlung jetzt einlesen (nur Neues und Geändertes wird gelesen)."""
@@ -402,4 +396,3 @@ async def export_zip(source: str = Query(..., min_length=3),
         raise HTTPException(status_code=404, detail=str(e))
     return FileResponse(str(archive), media_type="application/zip", filename=archive.name,
                         background=BackgroundTask(ad_free_export.remove, folder))
-

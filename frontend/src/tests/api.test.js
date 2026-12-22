@@ -172,18 +172,6 @@ describe('Endpoint URLs', () => {
     expect(Object.fromEntries(url.searchParams)).toEqual({ per_page: '30', channel_ids: 'UC123', language: 'de,und', days: '30', after: 'abc' });
   });
 
-  // Favorites
-  it('getFavorites mit Listenname', async () => {
-    await api.getFavorites('Meine Liste');
-    expect(lastUrl).toContain('list_name=');
-    expect(lastUrl).toContain(encodeURIComponent('Meine Liste'));
-  });
-
-  it('getFavorites ohne Parameter', async () => {
-    await api.getFavorites();
-    expect(lastUrl).toBe('/api/favorites');
-  });
-
   // Playlists
   it('addToPlaylist sendet POST mit video_id', async () => {
     await api.addToPlaylist(1, 42);
@@ -288,14 +276,14 @@ describe('API Endpoint Vollständigkeit', () => {
     // Exports
     'getExports', 'deleteExport', 'cleanupTemp',
     // Favorites
-    'getFavorites', 'getFavoriteLists', 'addFavorite',
+    'getFavoriteLists', 'addFavorite',
     'removeFavorite', 'checkFavorite',
     // Categories
-    'getCategories', 'getCategoriesFlat', 'getCategoryOverview', 'createCategory',
+    'getCategoriesFlat', 'getCategoryOverview', 'createCategory',
     'updateCategory', 'deleteCategory', 'saveCategoryRules', 'previewCategoryRules',
     'addToCategory', 'removeFromCategory', 'restoreToCategory', 'reorderCategory',
     'getCategoryChannels', 'getCategoryTopics', 'startCategoryTopics', 'acceptCategoryTopic',
-    'dismissCategoryTopic', 'assignVideoCategories', 'getVideoCategories',
+    'dismissCategoryTopic',
     // Settings
     'getSettings', 'updateSetting',
     // System 'getStats', 'getStatus', 'getStorage',

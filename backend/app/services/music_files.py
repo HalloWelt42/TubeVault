@@ -594,11 +594,3 @@ async def record_play(item_id: str) -> None:
 async def set_favorite(item_id: str, favorite: bool) -> bool:
     cursor = await db.execute("UPDATE music_files SET favorite = ? WHERE id = ?", (int(favorite), item_id))
     return cursor.rowcount > 0
-
-
-async def status() -> dict:
-    row = await db.fetch_one("SELECT * FROM music_files_scan WHERE id = 1")
-    return {"available": available(), "root": str(root()),
-            "files": await db.fetch_val("SELECT COUNT(*) FROM music_files") or 0,
-            "hidden": await db.fetch_val("SELECT COUNT(*) FROM music_files WHERE COALESCE(hidden, 0) = 1") or 0,
-            "last_scan": dict(row) if row else None}

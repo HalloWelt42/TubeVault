@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  RULE_KINDS, REASON_LABELS, arrangeCategories, categoryInfo, freeColors, kindOf, overviewInfo, ruleText,
+  RULE_KINDS, REASON_LABELS, arrangeCategories, freeColors, kindOf, overviewInfo, ruleText,
   rulesForSave, saveLabel,
 } from '../lib/utils/categoryRules.js';
 import { sortItems } from '../lib/utils/collection.js';
@@ -35,9 +35,7 @@ describe('Kategorien', () => {
     expect(arrangeCategories(cards, { sort: 'gefuellt' }).map((c) => c.id)).toEqual([2, 3, 1]);   // ohne Füllung zählt das Anlegen
   });
 
-  it('fasst Kennzahlen zusammen', () => {
-    expect(categoryInfo(cards[0])).toBe('214 Videos · 183:00 Std. · 12 gesehen');
-    expect(categoryInfo({ video_count: 1 })).toBe('1 Video');
+  it('fasst den Kopf der Übersicht zusammen', () => {
     expect(overviewInfo({ categories: cards, assigned: 255, unassigned: 32268 }))
       .toBe('3 Kategorien · 255 Videos eingeordnet · 32.268 ohne Kategorie');
   });

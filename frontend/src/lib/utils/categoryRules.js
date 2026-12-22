@@ -1,7 +1,6 @@
 // Kategorien: Regelarten, Anzeigetexte, Sortierung und Vorschau - reine
 // Funktionen für die Seite und ihre Tests. Ausgewertet werden die Regeln
 // allein im Backend (category_rules).
-import { totalTime } from './collection.js';
 
 /** Regelarten in der Reihenfolge der Auswahl. */
 export const RULE_KINDS = [
@@ -46,12 +45,6 @@ export function arrangeCategories(list, { search = '', sort = 'groesse' } = {}) 
 
 const num = (n) => (n || 0).toLocaleString('de-DE');
 const videos = (n) => `${num(n)} ${n === 1 ? 'Video' : 'Videos'}`;
-
-/** Kennzahlen einer Kategorie: "214 Videos · 3:03 Std. · 12 gesehen". */
-export function categoryInfo(card) {
-  return [videos(card.video_count), card.duration ? totalTime(card.duration) : null,
-    card.finished_count ? `${num(card.finished_count)} gesehen` : null].filter(Boolean).join(' · ');
-}
 
 /** Kopf der Übersicht: "3 Kategorien · 255 Videos eingeordnet · 32.268 ohne Kategorie". */
 export function overviewInfo(data) {

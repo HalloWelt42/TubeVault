@@ -282,19 +282,12 @@ export const api = {
   cleanupTemp: () => request('/api/system/cleanup-temp', { method: 'POST' }),
   resetRateLimit: (category) => request(`/api/system/rate-limit/reset${category ? '?category=' + category : ''}`, { method: 'POST' }),
   toggleRateLimit: () => request('/api/system/rate-limit/toggle', { method: 'POST' }),
-  cleanupGhosts: () => request('/api/system/cleanup-ghosts', { method: 'POST' }),
   cleanupFull: () => request('/api/system/cleanup-safe', { method: 'POST' }),
-  getLogStats: () => request('/api/system/logs/stats'),
-  getDockerLogs: (service = 'backend', n = 200) => request(`/api/system/logs/docker?service=${service}&n=${n}`),
   getMountpoints: () => request('/api/system/mountpoints'),
   // Neue Version des Projekts erschienen? (Backend prüft selbst, abschaltbar)
   getUpdateStatus: () => request('/api/system/update'),
 
   // Favorites
-  getFavorites: (listName) => {
-    const q = listName ? `?list_name=${encodeURIComponent(listName)}` : '';
-    return request(`/api/favorites${q}`);
-  },
   getFavoriteLists: () => request('/api/favorites/lists'),
   addFavorite: (data) => request('/api/favorites', { method: 'POST', body: JSON.stringify(data) }),
   // Ohne Liste: aus allen Favoritenlisten
@@ -307,7 +300,6 @@ export const api = {
   checkFavorite: (videoId) => request(`/api/favorites/check/${videoId}`),
 
   // Kategorien (Videos einer Kategorie: getCollection('category:<id>'))
-  getCategories: () => request('/api/categories'),
   getCategoriesFlat: () => request('/api/categories/flat'),
   getCategoryOverview: () => request('/api/categories/overview'),
   createCategory: (data) => request('/api/categories', { method: 'POST', body: JSON.stringify(data) }),
@@ -328,8 +320,6 @@ export const api = {
   startCategoryTopics: () => request('/api/categories/topics', { method: 'POST' }),
   acceptCategoryTopic: (id, changes = {}) => request(`/api/categories/topics/${id}/accept`, { method: 'POST', body: JSON.stringify(changes) }),
   dismissCategoryTopic: (id) => request(`/api/categories/topics/${id}`, { method: 'DELETE' }),
-  assignVideoCategories: (videoId, catIds) => request(`/api/categories/videos/${videoId}`, { method: 'POST', body: JSON.stringify(catIds) }),
-  getVideoCategories: (videoId) => request(`/api/categories/videos/${videoId}`),
 
   // Settings
   getSettings: () => request('/api/settings'),
@@ -384,8 +374,6 @@ export const api = {
     request(`/api/blocked-channels/${channel_id}`, { method: 'DELETE' }),
 
   // Ignored Videos (dauerhaft nicht erneut laden)
-  getIgnoredVideos: (channel_id = null) =>
-    request(`/api/ignored-videos${channel_id ? '?channel_id=' + channel_id : ''}`),
   ignoreVideo: (video_id, channel_id = null, reason = null) =>
     request('/api/ignored-videos', { method: 'POST',
       body: JSON.stringify({ video_id, channel_id, reason }) }),
@@ -395,8 +383,6 @@ export const api = {
   getExcludedFilters: (filter = {}) => request(`/api/ignored-videos/filters?${excludedQuery(filter)}`),
   releaseVideos: (video_ids) =>
     request('/api/ignored-videos/release', { method: 'POST', body: JSON.stringify({ video_ids }) }),
-  unignoreVideo: (video_id) =>
-    request(`/api/ignored-videos/${video_id}`, { method: 'DELETE' }),
 
   // Cookies (yt-dlp Login-Session, optional)
   getCookiesStatus: () => request('/api/cookies'),
@@ -461,14 +447,10 @@ export const api = {
   // Feed-Status-Aktionen
   setFeedEntryStatus: (id, status) =>
     request(`/api/subscriptions/feed/${id}/status?status=${status}`, { method: 'POST' }),
-  setFeedEntryType: (id, videoType) =>
-    request(`/api/subscriptions/feed/${id}/type?video_type=${videoType}`, { method: 'POST' }),
   setFeedBulkType: (entryIds, videoType) =>
     request('/api/subscriptions/feed/bulk-type', {
       method: 'POST', body: JSON.stringify({ entry_ids: entryIds, video_type: videoType }),
     }),
-  setVideoType: (videoId, videoType) =>
-    request(`/api/subscriptions/feed/type-by-video?video_id=${encodeURIComponent(videoId)}&video_type=${videoType}`, { method: 'POST' }),
   triggerRSSPoll: () => request('/api/subscriptions/poll-now', { method: 'POST' }),
   checkChannelNow: (id) => request(`/api/subscriptions/${id}/check`, { method: 'POST' }),
   // (reclassifyAll entfernt v1.6.21)
@@ -589,7 +571,6 @@ export const api = {
     if (q) params.set('q', q);
     return request(`/api/own-videos/folders/${folderId}/files?${params}`);
   },
-  ownFile: (id) => request(`/api/own-videos/files/${id}`),
   ownFileThumbUrl: (id) => `${API_BASE}/api/own-videos/files/${id}/thumbnail`,
   ownFileMediaUrl: (id) => `${API_BASE}/api/own-videos/files/${id}/media`,
   ownDelete: (id) => request(`/api/own-videos/files/${id}/delete`, { method: 'POST' }),
@@ -620,13 +601,10 @@ export const api = {
 
   // Like/Dislike (Return YouTube Dislike API)
   getVideoLikes: (videoId, force = false) => request(`/api/videos/${videoId}/likes?force=${force}`),
-  getLikesBatch: (videoIds) => request('/api/videos/likes/batch', { method: 'POST', body: JSON.stringify(videoIds) }),
 
   // API Endpoints
   getApiEndpoints: () => request('/api/endpoints'),
-  createApiEndpoint: (data) => request('/api/endpoints', { method: 'POST', body: JSON.stringify(data) }),
   updateApiEndpoint: (id, data) => request(`/api/endpoints/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-  deleteApiEndpoint: (id) => request(`/api/endpoints/${id}`, { method: 'DELETE' }),
   testApiEndpoint: (id) => request(`/api/endpoints/${id}/test`, { method: 'POST' }),
 
   // Backup

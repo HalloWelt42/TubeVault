@@ -6,7 +6,7 @@
 <script>
   import { api } from '../../api/client.js';
   import { toast } from '../../stores/notifications.js';
-  import { formatDuration, formatSize, formatDate } from '../../utils/format.js';
+  import { formatSize, formatDate } from '../../utils/format.js';
 
   let { video } = $props();
   let meta = $state(null);

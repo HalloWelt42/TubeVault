@@ -11,7 +11,6 @@
   import { route, navigate, updateParams } from '../lib/router/router.js';
   import { toast } from '../lib/stores/notifications.js';
   import { onMusicChange } from '../lib/utils/musicChanges.js';
-  import { getSettingNum, getSettingBool } from '../lib/stores/settings.js';
   import { formatDuration, formatSize, formatDate, formatViews, formatStreamSize, truncate, streamUnavailableLabel } from '../lib/utils/format.js';
   import { formatDescription, parseDescClick } from '../lib/utils/description.js';
   import { marked } from 'marked';
@@ -306,11 +305,6 @@
       toast.error(`Stream-Info: ${e.message}`);
       streamDialog = null;
     }
-  }
-
-  function goBack() {
-    // Zurück zum Feed als Standard-Rücksprung
-    navigate('/feed');
   }
 
   // YouTube-Video-ID aus URL extrahieren
@@ -1749,7 +1743,7 @@
   :global(.md-content img, .md-preview img) { max-width: 100%; border-radius: 6px; }
 
   .description { background: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: 10px; padding: 16px; }
-  .description p, .desc-body { margin: 0; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; white-space: pre-line; word-break: break-word; }
+  .desc-body { margin: 0; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; white-space: pre-line; word-break: break-word; }
 
   .btn-link { background: none; border: none; color: var(--accent-primary); cursor: pointer; font-size: 0.85rem; padding: 8px 0 0; }
 

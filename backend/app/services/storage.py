@@ -131,12 +131,6 @@ class Storage:
         Enthält alle Text-Dokumente (description, chapters, lyrics, ...)."""
         return self.texts_root / video_id
 
-    def ensure_video_dir(self, video_id: str) -> Path:
-        """Wie video_dir, aber legt Verzeichnis an falls nicht existiert."""
-        d = self.video_dir(video_id)
-        d.mkdir(parents=True, exist_ok=True)
-        return d
-
     def text_file(self, video_id: str, kind: str) -> Path:
         """Vollständiger Pfad zu einer Text-Datei. PURE – kein mkdir."""
         ext = _KIND_EXT.get(kind, "txt")

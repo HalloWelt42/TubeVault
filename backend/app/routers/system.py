@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field, field_validator
 
 logger = logging.getLogger(__name__)
 
-from fastapi import APIRouter, Body, WebSocket, WebSocketDisconnect, Query
+from fastapi import APIRouter, Body, WebSocket, WebSocketDisconnect
 from app.config import VERSION, APP_NAME, DATA_DIR, DB_PATH, DB_DIR, VIDEOS_DIR, THUMBNAILS_DIR
 from app.database import db
 from app.utils.file_utils import get_disk_usage, get_directory_size, human_size
@@ -176,12 +176,6 @@ class LogBuffer(logging.Handler):
         start = max(0, after + 1 - first)          # seq ist im Ring lückenlos
         return list(itertools.islice(self.buffer, start, start + limit)), gap
 
-    def get_history(self, n: int = 200, cat: str = None) -> list[dict]:
-        items = list(self.buffer)
-        if cat:
-            items = [e for e in items if e.get("cat") == cat]
-        return items[-n:]
-
 
 log_buffer = LogBuffer()
 log_buffer.setFormatter(logging.Formatter("%(message)s"))
@@ -201,45 +195,6 @@ for _noisy in ("uvicorn", "uvicorn.access", "uvicorn.error",
                "httpx", "httpcore", "asyncio", "aiosqlite",
                "watchfiles", "websockets", "multipart"):
     logging.getLogger(_noisy).setLevel(logging.WARNING)
-
-
-@router.get("/logs")
-async def get_logs(n: int = Query(500, ge=1, le=5000), cat: str = Query(None)):
-    """Letzte N Log-Einträge aus dem Ring-Buffer. Optional nach Kategorie filtern."""
-    return {"logs": log_buffer.get_history(n, cat)}
-
-
-def compute_log_stats(entries: list[dict], now: float = None) -> dict:
-    """Log-Statistiken über eine Eintragsliste (pure Funktion, testbar).
-
-    errors_last_hour zählt numerisch über das epoch-Feld. Der frühere
-    Vergleich von "%H:%M:%S"-Strings zählte nach Mitternacht falsch:
-    frische Einträge (z.B. "00:05:00") lagen lexikografisch UNTER dem
-    Cutoff (z.B. "23:30:00") und fielen raus, während alte von gestern
-    Abend fälschlich zählten.
-    """
-    now = now if now is not None else time.time()
-    cutoff = now - 3600
-    stats = {
-        "total": len(entries),
-        "by_category": {},
-        "by_level": {},
-        "errors_last_hour": 0,
-    }
-    for entry in entries:
-        cat = entry.get("cat", "unknown")
-        level = entry.get("level", "INFO")
-        stats["by_category"][cat] = stats["by_category"].get(cat, 0) + 1
-        stats["by_level"][level] = stats["by_level"].get(level, 0) + 1
-        if level in ("ERROR", "CRITICAL") and entry.get("epoch", 0) >= cutoff:
-            stats["errors_last_hour"] += 1
-    return stats
-
-
-@router.get("/logs/stats")
-async def get_log_stats():
-    """Log-Statistiken: echte Zähler pro Kategorie und Level."""
-    return compute_log_stats(list(log_buffer.buffer))
 
 
 class FrontendLogEntry(BaseModel):
@@ -377,11 +332,6 @@ async def delete_shorts():
     """Alle geladenen, als Short bestätigten Videos restlos löschen."""
     from app.services import video_classifier
     return {"deleted": await video_classifier.delete_shorts()}
-
-
-@router.get("/version")
-async def get_version():
-    return {"app": APP_NAME, "version": VERSION, "api_version": "v1"}
 
 
 @router.get("/update")
@@ -616,23 +566,6 @@ async def cleanup_temp():
     }
 
 
-@router.post("/cleanup-ghosts")
-async def cleanup_ghost_entries(force: bool = Query(False, description=(
-        "Auch markieren, wenn ungewöhnlich viel fehlt (nur nach dem Löschen vieler Dateien von Hand)"))):
-    """Ghost-Einträge finden und bereinigen: Videos mit status='ready' aber ohne Datei.
-
-    Markiert nur, wenn der Bestand erreichbar ist (ghost_videos, NETZ-28); sonst nennt blocked_reason den Grund."""
-    from app.services import ghost_videos
-    result = await ghost_videos.mark_ghosts(force=force)
-    return {
-        "ghosts_found": result.found,
-        "cleaned": result.marked,
-        "blocked_reason": result.blocked_reason,
-        "entries": [e.model_dump() for e in result.entries],
-    }
-
-
-@router.post("/cleanup-full")
 async def full_cleanup():
     """Umfassende Datenbankbereinigung mit detailliertem Protokoll."""
     from pathlib import Path
@@ -845,7 +778,7 @@ async def full_cleanup():
 
 @router.post("/cleanup-safe")
 async def cleanup_safe():
-    """Wrapper: cleanup-full mit globalem Error-Fang."""
+    """full_cleanup mit globalem Error-Fang."""
     try:
         return await full_cleanup()
     except Exception as e:

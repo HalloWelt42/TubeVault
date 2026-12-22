@@ -305,15 +305,6 @@ async def pending() -> int:
     return await db.fetch_val(f"SELECT COUNT(*) {_WAITING_SQL}") or 0
 
 
-async def counts() -> dict[str, int]:
-    rows = await db.fetch_all("SELECT status, COUNT(*) AS n FROM transcripts GROUP BY status")
-    result = {"ok": 0, "none": 0, "error": 0}
-    result.update({row["status"]: row["n"] for row in rows})
-    result["chunks"] = await db.fetch_val("SELECT COUNT(*) FROM transcript_chunks") or 0
-    result["pending"] = await pending()
-    return result
-
-
 # ─── KI-Transkripte ───────────────────────────────────────────────────
 
 class AiJob(BaseModel):

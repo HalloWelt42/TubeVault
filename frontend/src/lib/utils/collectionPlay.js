@@ -3,11 +3,10 @@
 // Seiten, damit "Alle abspielen", "Zufällig" und "Weiterschauen" überall
 // gleich arbeiten.
 import { navigate } from '../router/router.js';
-import { startQueue, queueNext, playlistQueue } from '../stores/playlistQueue.js';
+import { startQueue, queueNext } from '../stores/playlistQueue.js';
 import { musicPlayer } from '../stores/musicPlayer.svelte.js';
 import { toast } from '../stores/notifications.js';
 import { shuffled, continueIndex } from './collection.js';
-import { get } from 'svelte/store';
 
 /** Ab index abspielen. resume: an gemerkten Stellen fortsetzen. Noch nicht
  * geladene (vorgemerkte) Videos werden übersprungen. */
@@ -37,11 +36,6 @@ export function continueCollection(source, title, items, options = {}) {
 /** Ganz als Ton im Musikspieler (auch Videos, die keine Musik sind). */
 export function listenCollection(source, { shuffle = false } = {}) {
   musicPlayer.playSource(`sammlung:${source}`, { shuffle });
-}
-
-/** "Als Nächstes" gibt es nur, wenn gerade eine Warteschlange läuft. */
-export function queueIsActive() {
-  return get(playlistQueue).active;
 }
 
 export function playAfterCurrent(item) {

@@ -137,7 +137,7 @@ def test_websocket_ende_zu_ende(make_test_app, monkeypatch):
             handy.send_json({"typ": "befehl", "an": "fenster-rechner", "aktion": "sprung", "wert": 30})
             befehl = rechner.receive_json()
             assert (befehl["aktion"], befehl["wert"], befehl["von_name"]) == ("sprung", 30, "Handy")
-            assert [d["name"] for d in client.get("/api/remote/devices").json()] == ["Rechner", "Handy"]
+            assert [d.name for d in remote.hub.devices()] == ["Rechner", "Handy"]
         assert [d["id"] for d in rechner.receive_json()["geraete"]] == ["fenster-rechner"]
 
 

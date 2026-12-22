@@ -110,14 +110,6 @@
     afBusy = false;
   }
 
-  let currentQualityLabel = $derived(
-    currentVideoStream ? `${currentVideoStream.quality || '?'} ${currentVideoStream.codec || ''}`.trim() : 'Unbekannt'
-  );
-
-  let currentAudioLabel = $derived(
-    currentAudioStream ? `${currentAudioStream.quality || '?'} ${currentAudioStream.codec || ''}`.trim() : 'Kein Audio'
-  );
-
   // Erneutes Laden ist immer möglich - auch in derselben Qualität, etwa um
   // eine defekte Datei zu ersetzen.
   let canUpgrade = $derived(!!upgradeQuality && !upgrading);

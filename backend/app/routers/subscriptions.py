@@ -706,18 +706,6 @@ async def remove_subscription(sub_id: int, delete_videos: bool = False):
     return result
 
 
-@router.get("/{sub_id}/drip-status")
-async def get_drip_status(sub_id: int):
-    """Drip-Feed Status eines Kanals."""
-    sub = await db.fetch_one(
-        """SELECT channel_id, drip_enabled, drip_count, drip_auto_archive,
-                  drip_next_run, drip_completed_at
-           FROM subscriptions WHERE id = ?""", (sub_id,))
-    if not sub:
-        raise HTTPException(status_code=404, detail="Kanal nicht gefunden")
-    return {**dict(sub), "missing_count": await loadable.count(sub["channel_id"])}
-
-
 @router.post("/{sub_id}/reset-suggest-overrides")
 async def reset_suggest_overrides(sub_id: int):
     """Alle Video-Suggest-Overrides für diesen Kanal zurücksetzen."""
@@ -803,33 +791,11 @@ async def tick(max_feeds: int = 20):
     return result
 
 
-@router.post("/cron-poll")
-async def cron_poll_legacy(max_feeds: int = 20):
-    """Backward-kompatibel: Leitet an /tick weiter."""
-    return await tick(max_feeds=max_feeds)
-
-
 @router.post("/poll-now")
 async def trigger_poll():
     """Alle aktiven Kanäle sofort prüfen (unabhängig vom Intervall). Läuft im
     Hintergrund als Job; neue Videos meldet der Lauf selbst."""
     return await rss_service.trigger_poll_now()
-
-
-@router.post("/cleanup")
-async def cleanup_subscriptions():
-    """Ungültige Subscriptions finden und deaktivieren."""
-    all_subs = await db.fetch_all("SELECT id, channel_id, channel_name FROM subscriptions")
-    invalid = []
-    for sub in all_subs:
-        cid = sub["channel_id"]
-        if not cid or not cid.startswith("UC") or len(cid) != 24:
-            await db.execute(
-                "UPDATE subscriptions SET enabled = 0, last_error = ? WHERE id = ?",
-                (f"Ungültige channel_id: {cid[:100]}", sub["id"])
-            )
-            invalid.append({"id": sub["id"], "channel_id": cid[:80], "channel_name": sub["channel_name"]})
-    return {"cleaned": len(invalid), "invalid_subscriptions": invalid}
 
 
 @router.get("/stats")
@@ -907,64 +873,3 @@ async def get_channel_banner(channel_id: str):
             pass
 
     raise HTTPException(status_code=404, detail="Banner nicht verfügbar")
-
-
-@router.post("/cache-rss-thumbnails")
-async def cache_all_rss_thumbnails(background_tasks: BackgroundTasks):
-    """Alle fehlenden RSS-Thumbnails im Hintergrund cachen."""
-    async def _cache_missing():
-        rows = await db.fetch_all(
-            "SELECT video_id, thumbnail_url FROM rss_entries WHERE thumbnail_url IS NOT NULL")
-        cached = 0
-        for row in rows:
-            dest = RSS_THUMBS_DIR / f"{row['video_id']}.jpg"
-            if dest.exists() and dest.stat().st_size > 500:
-                continue
-            try:
-                await rss_service._cache_rss_thumbnail(row["video_id"], row["thumbnail_url"])
-                cached += 1
-            except Exception:
-                pass
-        logger.info(f"RSS-Thumb-Cache: {cached} neue Thumbnails gecacht")
-
-    background_tasks.add_task(_cache_missing)
-    return {"status": "started", "message": "Caching läuft im Hintergrund"}
-
-
-@router.post("/cache-banners")
-async def cache_all_banners(background_tasks: BackgroundTasks):
-    """Alle externen Kanal-Banner lokal cachen und DB-URLs umstellen."""
-    from app.config import BANNERS_DIR
-
-    async def _cache_banners():
-        BANNERS_DIR.mkdir(parents=True, exist_ok=True)
-        rows = await db.fetch_all(
-            "SELECT channel_id, banner_url FROM subscriptions WHERE banner_url IS NOT NULL AND banner_url NOT LIKE '/api/%'")
-        cached = 0
-        for row in rows:
-            dest = BANNERS_DIR / f"{row['channel_id']}.jpg"
-            if dest.exists() and dest.stat().st_size > 1000:
-                await db.execute(
-                    "UPDATE subscriptions SET banner_url = ? WHERE channel_id = ?",
-                    (f"/api/subscriptions/banner/{row['channel_id']}", row["channel_id"]))
-                cached += 1
-                continue
-            try:
-                async with httpx.AsyncClient(timeout=15) as client:
-                    resp = await client.get(row["banner_url"])
-                    if resp.status_code == 200 and len(resp.content) > 1000:
-                        dest.write_bytes(resp.content)
-                        await db.execute(
-                            "UPDATE subscriptions SET banner_url = ? WHERE channel_id = ?",
-                            (f"/api/subscriptions/banner/{row['channel_id']}", row["channel_id"]))
-                        cached += 1
-            except Exception as e:
-                logger.debug(f"Banner-Cache {row['channel_id']}: {e}")
-            import asyncio
-            await asyncio.sleep(0.5)
-        logger.info(f"Banner-Cache: {cached} Banner lokal gecacht")
-
-    background_tasks.add_task(_cache_banners)
-    return {"status": "started", "message": "Banner-Caching läuft im Hintergrund"}
-
-

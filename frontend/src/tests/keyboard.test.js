@@ -6,12 +6,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { get } from 'svelte/store';
 import { currentRoute } from '../lib/stores/app.js';
-import { initKeyboard, disableKeyboard, enableKeyboard, shortcuts } from '../lib/stores/keyboard.js';
+import { initKeyboard, shortcuts } from '../lib/stores/keyboard.js';
 
 describe('Keyboard Shortcuts', () => {
   beforeEach(() => {
     currentRoute.set('dashboard');
-    enableKeyboard();
     initKeyboard();
   });
 
@@ -112,21 +111,6 @@ describe('Keyboard Shortcuts', () => {
       });
       window.dispatchEvent(event);
       expect(get(currentRoute)).toBe('dashboard');
-    });
-  });
-
-  describe('Keyboard Enable/Disable', () => {
-    it('disableKeyboard verhindert Navigation', () => {
-      disableKeyboard();
-      pressKey('b', { altKey: true });
-      expect(get(currentRoute)).toBe('dashboard');
-    });
-
-    it('enableKeyboard reaktiviert Navigation', () => {
-      disableKeyboard();
-      enableKeyboard();
-      pressKey('b', { altKey: true });
-      expect(get(currentRoute)).toBe('library');
     });
   });
 });

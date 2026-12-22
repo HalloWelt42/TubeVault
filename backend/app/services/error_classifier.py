@@ -30,15 +30,6 @@ class ErrorClass:
         return not (self.members_only or self.unavailable or self.offline or self.bot
                     or self.throttle or self.temporary)
 
-    @property
-    def is_retryable(self) -> bool:
-        """Soll der Queue-Worker einen automatischen Retry versuchen?"""
-        return self.throttle or self.temporary or self.bot or self.members_only or self.offline
-
-    @property
-    def is_terminal(self) -> bool:
-        """Soll der Job sofort geparkt werden (kein sinnvoller Retry)?"""
-        return self.unavailable
 
 
 _MEMBERS_ONLY_KW = (

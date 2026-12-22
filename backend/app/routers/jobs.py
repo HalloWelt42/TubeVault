@@ -110,13 +110,6 @@ async def unpark_all_jobs():
     return {"unparked": count}
 
 
-@router.delete("/cleanup")
-async def cleanup_jobs(max_age_hours: int = 24):
-    """Alte abgeschlossene Jobs löschen."""
-    await job_service.cleanup(max_age_hours)
-    return {"cleaned": True}
-
-
 @router.delete("/cleanup-all")
 async def cleanup_all_jobs():
     """ALLE fertigen/fehlerhaften/abgebrochenen Jobs löschen."""

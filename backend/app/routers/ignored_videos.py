@@ -57,21 +57,6 @@ async def release_videos(request: ReleaseRequest):
     return ReleaseResult(released=await excluded_videos.release(request.video_ids))
 
 
-@router.get("")
-async def list_ignored(channel_id: str | None = None):
-    """Alle ignorierten Videos. Optional: nur für einen Channel."""
-    if channel_id:
-        rows = await db.fetch_all(
-            "SELECT * FROM ignored_videos WHERE channel_id = ? ORDER BY created_at DESC",
-            (channel_id,)
-        )
-    else:
-        rows = await db.fetch_all(
-            "SELECT * FROM ignored_videos ORDER BY created_at DESC"
-        )
-    return [dict(r) for r in rows]
-
-
 @router.post("")
 async def ignore_video(req: IgnoreRequest):
     """Video zur Ignore-Liste hinzufügen."""
@@ -92,16 +77,3 @@ async def ignore_video(req: IgnoreRequest):
         (req.video_id, channel_id, req.reason)
     )
     return {"video_id": req.video_id, "ignored": True}
-
-
-@router.delete("/{video_id}")
-async def unignore_video(video_id: str):
-    """Video wieder aufnehmen."""
-    await db.execute("DELETE FROM ignored_videos WHERE video_id = ?", (video_id,))
-    return {"video_id": video_id, "ignored": False}
-
-
-async def get_ignored_ids() -> set[str]:
-    """Set aller ignorierten video_ids – für Filter im RSS/Auto-Download."""
-    rows = await db.fetch_all("SELECT video_id FROM ignored_videos")
-    return {r["video_id"] for r in rows}

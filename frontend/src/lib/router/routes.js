@@ -274,15 +274,6 @@ export function getSystemRoutes() {
 }
 
 /**
- * Route-Definition anhand Key holen.
- * @param {string} key - Route-Key (z.B. 'library')
- * @returns {Object|null}
- */
-export function getRoute(key) {
-  return routeDefinitions[key] || null;
-}
-
-/**
  * Route-Key aus URL-Pfad ermitteln.
  * @param {string} pathname - z.B. '/library' oder '/watch/abc123'
  * @returns {string} - Route-Key oder 'dashboard'

@@ -49,17 +49,3 @@ class DownloadQueueResponse(BaseModel):
     queued_count: int
     completed_count: int
     error_count: int
-
-
-class DownloadProgress(BaseModel):
-    """WebSocket Nachricht für Echtzeit-Updates."""
-    queue_id: int
-    video_id: Optional[str] = None
-    title: Optional[str] = None
-    status: str
-    progress: float
-    stage: Optional[str] = None
-    stage_label: Optional[str] = None
-    speed: Optional[str] = None
-    eta: Optional[str] = None
-    error: Optional[str] = None

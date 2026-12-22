@@ -173,28 +173,3 @@ async def test_add_chapter_syncs_file(test_db, video_with_chapters, tmp_path, mo
     assert f.exists()
     data = json.loads(f.read_text())
     assert any(c["title"] == "Neu" for c in data)
-
-
-async def test_delete_all_chapters_removes_file(test_db, video_with_chapters, tmp_path, monkeypatch, make_test_app):
-    """DELETE /api/chapters/{video_id}/all → Datei wird gelöscht (kein leeres JSON)."""
-    from app.services import text_export as mod
-    monkeypatch.setattr(mod, "TEXTS_DIR", tmp_path)
-
-    # Erst exportieren, Datei muss da sein
-    await export_chapters(video_with_chapters)
-    f = tmp_path / video_with_chapters / "chapters.json"
-    assert f.exists()
-
-    from app.routers.chapters import router as chapters_router
-    app = make_test_app(chapters_router)
-    transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://testserver") as client:
-        r = await client.delete(f"/api/chapters/{video_with_chapters}/all")
-        assert r.status_code == 200
-
-    assert not f.exists(), "Delete-all muss die Datei entfernen"
-    reg = await test_db.fetch_one(
-        "SELECT * FROM text_files WHERE video_id=? AND kind='chapters'",
-        (video_with_chapters,),
-    )
-    assert reg is None

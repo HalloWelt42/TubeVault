@@ -452,7 +452,6 @@ async def api_overview():
                 "detail": "GET /api/videos/{id}",
                 "update": "PUT /api/videos/{id}",
                 "delete": "DELETE /api/videos/{id}",
-                "stats": "GET /api/videos/stats",
                 "tags": "GET /api/videos/tags",
                 "history": "GET /api/videos/history",
                 "position": "GET/POST /api/videos/{id}/position",
@@ -473,7 +472,6 @@ async def api_overview():
             },
             "player": {
                 "stream": "GET /api/player/{video_id}",
-                "stream_specific": "GET /api/player/{video_id}/stream/{stream_id}",
                 "thumbnail": "GET /api/player/{video_id}/thumbnail",
                 "subtitles": "GET /api/player/{video_id}/subtitles",
                 "subtitle_download": "POST /api/player/{video_id}/subtitles/download",
@@ -490,12 +488,7 @@ async def api_overview():
                 "source": "GET /api/search/youtube/full?q=... (Quelle, nur auf Wunsch)",
             },
             "import": {
-                "youtube_playlist": "POST /api/import/youtube-playlist",
-                "download_selected": "POST /api/import/youtube-playlist/download-selected",
-                "channel_videos": "GET /api/import/channel-videos/{channel_id}",
                 "url_list": "POST /api/import/url-list",
-                "local_video": "POST /api/import/local-video",
-                "scan_directory": "POST /api/import/scan-directory",
             },
             "playlists": {
                 "list": "GET /api/playlists",
@@ -540,8 +533,6 @@ async def api_overview():
             },
             "exports": {
                 "list": "GET /api/exports",
-                "backup": "POST /api/exports/backup",
-                "download_backup": "GET /api/exports/backup/download",
                 "videos_json": "GET /api/exports/videos/json",
                 "videos_csv": "GET /api/exports/videos/csv",
                 "subscriptions_csv": "GET /api/exports/subscriptions/csv",
@@ -555,7 +546,6 @@ async def api_overview():
             },
             "system": {
                 "health": "GET /api/system/health",
-                "version": "GET /api/system/version",
                 "stats": "GET /api/system/stats",
                 "storage": "GET /api/system/storage",
                 "cleanup": "POST /api/system/cleanup-temp",

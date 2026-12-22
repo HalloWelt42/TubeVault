@@ -1097,9 +1097,6 @@ class StreamQueryAdapter:
     def desc(self) -> "StreamQueryAdapter":
         return StreamQueryAdapter(list(reversed(self._streams)))
 
-    def asc(self) -> "StreamQueryAdapter":
-        return self
-
     def first(self) -> Optional[StreamAdapter]:
         return self._streams[0] if self._streams else None
 
@@ -1127,9 +1124,6 @@ class StreamQueryAdapter:
             return prog
         return self.filter(only_video=True).order_by("resolution").desc().first()
 
-    def get_lowest_resolution(self) -> Optional[StreamAdapter]:
-        return self.filter(progressive=True).order_by("resolution").asc().first()
-
 
 # ═══════════════════════════════════════════════════════════════════
 #  CHAPTER + CAPTION
@@ -1144,10 +1138,6 @@ class ChapterAdapter:
         self.title = title
         self.start_seconds = start_seconds
         self.duration = duration
-
-    @property
-    def end_seconds(self) -> int:
-        return self.start_seconds + self.duration
 
 
 class CaptionAdapter:

@@ -111,7 +111,6 @@
   .sub-item.active { border-color: var(--accent-primary); background: rgba(var(--accent-rgb, 59,130,246), 0.08); }
   .sub-name { font-weight: 500; flex: 1; }
   .sub-flag { font-size: 1rem; flex-shrink: 0; }
-  .sub-auto { font-size: 0.65rem; color: var(--text-tertiary); font-weight: 400; margin-left: 4px; }
   .sub-size { font-size: 0.72rem; color: var(--text-tertiary); }
   .sub-active { font-size: 0.7rem; font-weight: 600; color: var(--accent-primary); }
 </style>

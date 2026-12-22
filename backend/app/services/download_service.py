@@ -173,10 +173,6 @@ class DownloadService:
     def add_progress_callback(self, cb: Callable):
         self._progress_callbacks.append(cb)
 
-    def remove_progress_callback(self, cb: Callable):
-        if cb in self._progress_callbacks:
-            self._progress_callbacks.remove(cb)
-
     async def _ws_broadcast(self, data: dict):
         # Automatisch type-Feld setzen wenn nicht vorhanden
         if "type" not in data and "job_id" in data:
@@ -551,15 +547,6 @@ class DownloadService:
             "progress": 0.0, "stage": "queued", "stage_label": "In Warteschlange",
         })
         return {"job_id": job_id, "queue_id": job_id, "video_id": video_id, "status": "queued"}
-
-    async def add_batch_to_queue(self, urls: list[str], quality: str = None) -> list[dict]:
-        results = []
-        for u in urls:
-            try:
-                results.append(await self.add_to_queue(u, quality=quality))
-            except Exception as e:
-                results.append({"url": u, "status": "error", "error": str(e)})
-        return results
 
     # --- Worker ---
 

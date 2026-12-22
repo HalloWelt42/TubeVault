@@ -19,7 +19,6 @@
 
   let current = $derived(folders.find(f => f.id === selectedId) || null);
   let newCandidates = $derived(candidates.filter(c => !folders.some(f => f.path === c)));
-  let adding = $state('');
 
   const label = (f) => f.path || 'Ganze Sammlung';
   const running = (f) => f && (f.state === 'running' || f.state === 'queued');

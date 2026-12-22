@@ -17,8 +17,6 @@ const shortcuts = {
   'e': '/settings',
 };
 
-let enabled = true;
-
 // Tasten der gerade offenen Seite (z.B. utils/playerKeys.js), höchstens eine Seite zugleich
 let pageKeys = [];
 // Hat zuletzt die Maus gewählt? Dann gehört die Leertaste der Seite, nicht dem angeklickten Knopf
@@ -72,8 +70,6 @@ function swallowRelease(e) {
 
 function handleKey(e) {
   if (e.key === releasing) releasing = null;   // neu gedrückt: das alte Loslassen kam nie an
-  if (!enabled) return;
-
   // Ignore wenn in Input/Textarea/Select
   const tag = e.target?.tagName?.toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
@@ -108,6 +104,4 @@ function handleKey(e) {
   }
 }
 
-export function disableKeyboard() { enabled = false; }
-export function enableKeyboard() { enabled = true; }
 export { shortcuts };

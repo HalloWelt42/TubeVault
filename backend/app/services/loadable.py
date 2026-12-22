@@ -45,9 +45,3 @@ async def is_loadable(video_id: str) -> bool:
         f"SELECT 1 FROM rss_entries r WHERE r.video_id = ? AND {await clause()} LIMIT 1",
         (video_id,))
     return row is not None
-
-
-async def count(channel_id: str) -> int:
-    return await db.fetch_val(
-        f"SELECT COUNT(*) FROM rss_entries r WHERE r.channel_id = ? AND {await clause()}",
-        (channel_id,)) or 0

@@ -110,7 +110,7 @@ class TestReadUndBackfill:
         vid = await _insert_video(test_db)
         (videos_root / vid).mkdir()
         await meta_sidecar.write_sidecar(vid)
-        data = await meta_sidecar.read_sidecar(vid)
+        data = json.loads(meta_sidecar.sidecar_path(vid).read_text(encoding="utf-8"))
         assert data["id"] == vid and data["sidecar_version"] == 1
 
     def test_read_validiert_fremde_jsons(self, tmp_path):

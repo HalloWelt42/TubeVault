@@ -5,15 +5,9 @@ import json
 
 from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 
-from app.services.remote_hub import Device, Kind, hub
+from app.services.remote_hub import Kind, hub
 
 router = APIRouter(prefix="/api/remote", tags=["Fernsteuerung"])
-
-
-@router.get("/devices", response_model=list[Device])
-async def devices():
-    """Alle Geräte, auf denen TubeVault gerade offen ist, mit ihrem Wiedergabestand."""
-    return hub.devices()
 
 
 @router.websocket("/ws")

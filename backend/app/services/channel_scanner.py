@@ -191,19 +191,6 @@ async def refresh_type_counts(channel_id: str):
         (channel_id,))
 
 
-async def refresh_channel_meta(channel_id: str) -> dict:
-    """Nur die Grunddaten eines Kanals auffrischen (Name, Banner, Abonnenten,
-    Schlagworte) - ohne Videoliste."""
-    from app.utils.pytube_client import make_channel
-
-    def _fetch():
-        return _read_channel_meta(make_channel(f"https://www.youtube.com/channel/{channel_id}"))
-
-    channel_meta = await asyncio.get_event_loop().run_in_executor(_executor, _fetch)
-    await _store_channel_meta(channel_id, channel_meta)
-    return channel_meta
-
-
 async def fetch_all_channel_videos(channel_id: str, job_id: int = None) -> dict:
     """Alle Videos, Shorts und Livestreams eines Kanals laden. Nur auf
     ausdrücklichen Wunsch des Nutzers, nie automatisch."""

@@ -223,20 +223,6 @@ function buildUrl(path, params = {}) {
   return qs ? `${path}?${qs}` : path;
 }
 
-/**
- * URL für eine Route bauen (public API).
- * @param {string} routeKey - z.B. 'watch', 'library'
- * @param {string|null} id - ID für hasId-Routen
- * @param {Object} params - Query-Parameter
- * @returns {string}
- */
-export function buildRouteUrl(routeKey, id = null, params = {}) {
-  const def = routeDefinitions[routeKey];
-  if (!def) return '/';
-  const path = id ? `${def.path}/${id}` : def.path;
-  return buildUrl(path, params);
-}
-
 // ─── Browser Events ──────────────────────────────────────
 
 /** Back/Forward Buttons */

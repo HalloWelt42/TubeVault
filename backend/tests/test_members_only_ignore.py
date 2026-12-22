@@ -69,19 +69,3 @@ async def test_pre_check_lets_normal_jobs_pass(test_db, video_in_db, monkeypatch
         pass
     # Stage 1 (resolve) wurde gestartet → Pre-Check hat NICHT geblockt
     assert called["resolve"] is True
-
-
-async def test_ignored_videos_get_ids_helper(test_db):
-    """Helper aus ignored_videos.py liefert Set für RSS-Filter."""
-    from app.routers.ignored_videos import get_ignored_ids
-    await test_db.execute(
-        "INSERT INTO ignored_videos (video_id, reason) VALUES (?, ?)",
-        ("alpha111111", "members-only"),
-    )
-    await test_db.execute(
-        "INSERT INTO ignored_videos (video_id, reason) VALUES (?, ?)",
-        ("beta2222222", "members-only"),
-    )
-    ids = await get_ignored_ids()
-    assert "alpha111111" in ids
-    assert "beta2222222" in ids

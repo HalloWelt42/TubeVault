@@ -24,10 +24,8 @@ from app.services.error_classifier import classify, ErrorClass
 def test_members_only_detected(msg):
     result = classify(msg)
     assert result.members_only is True, f"Expected members_only=True for: {msg[:80]}"
-    assert result.is_retryable is True, "members_only muss retryable sein (1d/7d)"
-    assert result.is_terminal is False
-    # Exklusiv zu anderen Kategorien
     assert result.unavailable is False
+    # Exklusiv zu anderen Kategorien
     assert result.bot is False
 
 
@@ -45,8 +43,6 @@ def test_members_only_detected(msg):
 def test_unavailable_detected(msg):
     result = classify(msg)
     assert result.unavailable is True, f"Expected unavailable=True for: {msg}"
-    assert result.is_terminal is True
-    assert result.is_retryable is False
     assert result.members_only is False
 
 
@@ -93,7 +89,6 @@ def test_bot_detected(msg):
     # 'detected as a bot' + 'do not open an issue' sind die Keywords
     if "detected as a bot" in msg.lower() or "do not open an issue" in msg.lower():
         assert result.bot is True, f"Expected bot=True for: {msg}"
-        assert result.is_retryable is True
 
 
 # ─────────────────────── Throttle / Rate-Limit ───────────────────────
@@ -108,8 +103,7 @@ def test_bot_detected(msg):
 def test_throttle_detected(msg):
     result = classify(msg)
     assert result.throttle is True, f"Expected throttle=True for: {msg}"
-    assert result.is_retryable is True
-    assert result.is_terminal is False
+    assert result.unavailable is False
 
 
 # ─────────────────────── Temporary ───────────────────────
@@ -126,7 +120,6 @@ def test_throttle_detected(msg):
 def test_temporary_detected(msg):
     result = classify(msg)
     assert result.temporary is True, f"Expected temporary=True for: {msg}"
-    assert result.is_retryable is True
 
 
 # ─────────────────────── Edge-Cases ───────────────────────
@@ -134,8 +127,7 @@ def test_temporary_detected(msg):
 def test_empty_string_is_unknown():
     r = classify("")
     assert r.unknown is True
-    assert r.is_retryable is False
-    assert r.is_terminal is False
+    assert r.unavailable is False
 
 
 def test_none_input_is_unknown():
@@ -174,14 +166,14 @@ def test_flags_are_mutually_exclusive():
 
 
 def test_terminal_vs_retryable_exclusive():
-    """is_terminal und is_retryable duerfen NICHT beide True sein."""
+    """Dauerhaft nicht verfügbar und "später noch einmal" schließen sich aus."""
     samples = [
         "members-only", "video unavailable", "429", "503",
         "detected as a bot", "unknown error", "",
     ]
     for msg in samples:
         r = classify(msg)
-        assert not (r.is_terminal and r.is_retryable), (
+        assert not (r.unavailable and (r.throttle or r.temporary or r.bot or r.members_only or r.offline)), (
             f"Sowohl terminal als auch retryable fuer {msg!r}")
 
 
@@ -197,8 +189,6 @@ def test_offline_detected(msg):
     r = classify(msg)
     assert r.offline is True, f"Expected offline=True for: {msg[:80]}"
     # Offline ist NICHT permanent (VOD kann später kommen) → retryable, nicht terminal
-    assert r.is_retryable is True
-    assert r.is_terminal is False
     assert r.unavailable is False
 
 

@@ -55,12 +55,6 @@ async def test_classify_regeln(monkeypatch):
     assert (await vc.classify("abcdefghijk", duration=30)).model_dump() == {"video_type": "video", "verified": False}
 
 
-def test_live_aus_quellangaben():
-    assert vc.live_from_info({"was_live": True})
-    assert vc.live_from_info({"live_status": "is_upcoming"})
-    assert not vc.live_from_info({"live_status": "not_live"})
-
-
 async def _row(test_db, vid):
     return dict(await test_db.fetch_one("SELECT video_type, type_verified FROM videos WHERE id = ?", (vid,)))
 

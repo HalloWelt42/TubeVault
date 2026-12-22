@@ -101,14 +101,3 @@ export function queueNext(video) {
   });
 }
 
-/** Video ans Ende der Warteschlange stellen (nur bei aktiver Warteschlange). */
-export function queueAppend(video) {
-  playlistQueue.update(s => {
-    if (!s.active || s.videos.some(v => v.id === video.id)) return s;
-    return { ...s, videos: [...s.videos, video] };
-  });
-}
-
-export function setRepeat(repeat) {
-  playlistQueue.update(s => ({ ...s, repeat }));
-}

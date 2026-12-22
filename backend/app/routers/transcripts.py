@@ -25,12 +25,6 @@ class FailRequest(BaseModel):
     note: str
 
 
-@router.get("/status")
-async def transcript_status():
-    """Stand: Transkripte der Quelle und Warteliste der KI-Transkripte."""
-    return {"transcripts": await transcripts.counts(), "ai": await transcripts.ai_counts()}
-
-
 @router.post("/ai/claim")
 async def claim_ai(request: ClaimRequest):
     """Nächsten KI-Auftrag abholen; request = null, wenn nichts wartet."""

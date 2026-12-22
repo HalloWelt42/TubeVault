@@ -481,10 +481,6 @@ class JobService:
         """Einzelnen Job fortsetzen."""
         self._paused_jobs.discard(job_id)
 
-    def is_job_paused(self, job_id: int) -> bool:
-        """Prüfen ob Job pausiert ist."""
-        return job_id in self._paused_jobs
-
     # --- Abfragen ---
 
     async def get_active(self, limit: int = 50) -> list[dict]:
@@ -550,43 +546,6 @@ class JobService:
         # Alle Listener informieren (UI aktualisieren)
         await self.notify({"id": 0, "type": "cleanup", "status": "cleanup"})
         return count
-
-    # --- Exklusive Ausführung (max 1 Job gleichzeitig) ---
-
-    async def run_exclusive(self, job_id: int, coro_fn, *args, **kwargs):
-        """Job exklusiv ausführen – wartet bis kein anderer Job läuft.
-        coro_fn bekommt job_id als erstes Argument.
-        Setzt Status automatisch: queued → active → done/error."""
-        if not self._semaphore:
-            self._semaphore = asyncio.Semaphore(1)
-
-        # Warten bis frei
-        job = await self.get(job_id)
-        if job and job["status"] == "queued":
-            logger.info(f"Job #{job_id} wartet auf Semaphore…")
-
-        async with self._semaphore:
-            if self.is_cancelled(job_id):
-                self.clear_cancel(job_id)
-                return
-
-            await self.start(job_id, exclusive=False)
-            try:
-                result = await coro_fn(job_id, *args, **kwargs)
-                result_str = str(result)[:500] if result else None
-                await self.complete(job_id, result_str)
-                return result
-            except asyncio.CancelledError:
-                await self.cancel(job_id)
-            except Exception as e:
-                await self.fail(job_id, str(e)[:500])
-                logger.error(f"Job #{job_id} Fehler: {e}", exc_info=True)
-
-    def schedule_exclusive(self, job_id: int, coro_fn, *args, **kwargs) -> asyncio.Task:
-        """Job als Task schedulen mit exklusiver Ausführung."""
-        return asyncio.create_task(
-            self.run_exclusive(job_id, coro_fn, *args, **kwargs)
-        )
 
     def _row_to_dict(self, row) -> dict:
         d = dict(row)

@@ -111,21 +111,6 @@ def test_relative_text_path_lyrics(fresh_storage):
     assert rel == "v1/lyrics.txt"
 
 
-# ─────────────────────── ensure_video_dir() ───────────────────────
-
-def test_ensure_video_dir_creates_dir(fresh_storage, tmp_path):
-    d = fresh_storage.ensure_video_dir("newvid")
-    assert d.exists()
-    assert d.is_dir()
-    assert d == tmp_path / "texts" / "newvid"
-
-
-def test_ensure_video_dir_idempotent(fresh_storage, tmp_path):
-    d1 = fresh_storage.ensure_video_dir("idem")
-    d2 = fresh_storage.ensure_video_dir("idem")
-    assert d1 == d2  # kein Fehler wenn schon da
-
-
 # ─────────────────────── Override per DI ───────────────────────
 
 def test_storage_accepts_custom_roots(tmp_path):

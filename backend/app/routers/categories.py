@@ -33,12 +33,6 @@ def _bad_request(e: Exception) -> HTTPException:
 
 # ─── Lesen ────────────────────────────────────────────────────────────
 
-@router.get("", response_model=list[CategoryBrief])
-async def list_categories():
-    """Alle Kategorien kurz (Auswahl in Wiedergabe und Filtern)."""
-    return await categories.briefs()
-
-
 @router.get("/flat", response_model=list[CategoryBrief])
 async def list_categories_flat():
     """Wie GET /api/categories (älterer Name, von Filtern genutzt)."""
@@ -101,18 +95,6 @@ async def preview(request: PreviewRequest):
 
 
 # ─── Video in Kategorien (Wiedergabe, Bearbeiten) ─────────────────────
-
-@router.get("/videos/{video_id}", response_model=list[CategoryBrief])
-async def video_categories(video_id: str):
-    return await categories.video_categories(video_id)
-
-
-@router.post("/videos/{video_id}")
-async def set_video_categories(video_id: str, category_ids: list[int]):
-    """Kategorien eines Videos von Hand festlegen (Abgewähltes gilt als herausgenommen)."""
-    await category_rules.set_video_categories(video_id, category_ids)
-    return {"video_id": video_id, "categories": [c.id for c in await categories.video_categories(video_id)]}
-
 
 # ─── Eine Kategorie ───────────────────────────────────────────────────
 

@@ -93,14 +93,6 @@ async def list_files(folder_id: int, finding: Optional[str] = None, q: Optional[
     return FilePage(items=items, total=total)
 
 
-@router.get("/files/{file_id}", response_model=OwnFile)
-async def get_file(file_id: int):
-    try:
-        return await own_scan.file(file_id)
-    except LookupError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-
-
 @router.get("/files/{file_id}/thumbnail")
 async def file_thumbnail(file_id: int):
     path = await own_scan.thumbnail_path(file_id)

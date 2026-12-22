@@ -15,7 +15,6 @@ Pin-Punkte:
 """
 import logging
 import sys
-import time
 
 import pytest
 from fastapi import FastAPI
@@ -23,7 +22,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.routers import system
-from app.routers.system import FrontendLogEntry, LogBuffer, compute_log_stats
+from app.routers.system import FrontendLogEntry, LogBuffer
 
 
 def make_buffer() -> LogBuffer:
@@ -79,30 +78,6 @@ class TestTraceTrennung:
         lb = make_buffer()
         lb.emit(rec("nur eine zeile"))
         assert "trace" not in list(lb.buffer)[-1]
-
-
-class TestErrorsLastHour:
-    def test_zaehlt_ueber_mitternacht_korrekt(self):
-        # Simuliert die Mitternachts-Situation: der frische Fehler hat den
-        # lexikografisch KLEINEREN ts-String ("00:05" < Cutoff "23:30"), der
-        # alte den groesseren. Ein String-Vergleich zaehlt genau falsch herum;
-        # die epoch-Zaehlung muss den frischen zaehlen, den alten nicht.
-        now = time.time()
-        entries = [
-            {"level": "ERROR", "epoch": now - 60, "ts": "00:05:00", "cat": "backend"},
-            {"level": "ERROR", "epoch": now - 7200, "ts": "23:59:00", "cat": "backend"},
-            {"level": "INFO", "epoch": now - 30, "ts": "00:06:00", "cat": "api"},
-        ]
-        stats = compute_log_stats(entries, now=now)
-        assert stats["errors_last_hour"] == 1
-        assert stats["total"] == 3
-        assert stats["by_level"]["ERROR"] == 2
-        assert stats["by_category"]["backend"] == 2
-
-    def test_critical_zaehlt_auch(self):
-        now = time.time()
-        entries = [{"level": "CRITICAL", "epoch": now - 10, "ts": "x", "cat": "backend"}]
-        assert compute_log_stats(entries, now=now)["errors_last_hour"] == 1
 
 
 class TestLesezeiger:

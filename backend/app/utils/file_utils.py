@@ -82,18 +82,6 @@ def human_size(size_bytes: int) -> str:
     return f"{size_bytes:.1f} PB"
 
 
-def human_duration(seconds: int) -> str:
-    """Sekunden in lesbare Dauer konvertieren."""
-    if seconds < 0:
-        return "0:00"
-    hours = seconds // 3600
-    minutes = (seconds % 3600) // 60
-    secs = seconds % 60
-    if hours > 0:
-        return f"{hours}:{minutes:02d}:{secs:02d}"
-    return f"{minutes}:{secs:02d}"
-
-
 def get_disk_usage(path: str = "/") -> dict:
     """Festplatten-Nutzung abrufen."""
     try:

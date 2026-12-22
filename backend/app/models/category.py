@@ -34,32 +34,4 @@ class SettingUpdate(BaseModel):
     value: str
 
 
-class SettingResponse(BaseModel):
-    key: str
-    value: str
-    description: Optional[str] = None
-    category: str = "general"
-
-
-class SettingsGroupResponse(BaseModel):
-    category: str
-    settings: list[SettingResponse]
-
-
 # --- System ---
-
-class SystemStats(BaseModel):
-    version: str
-    video_count: int
-    total_size_bytes: int
-    total_size_human: str
-    disk_total_bytes: int
-    disk_used_bytes: int
-    disk_free_bytes: int
-    disk_usage_percent: float
-    download_queue_active: int
-    download_queue_pending: int
-    db_size_bytes: int
-    streams_count: int
-    categories_count: int
-    favorites_count: int

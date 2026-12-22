@@ -6,7 +6,7 @@
 -->
 <script>
   import { onMount } from 'svelte';
-  import { route, navigate } from '../../router/router.js';
+  import { navigate } from '../../router/router.js';
   import { sidebarOpen } from '../../stores/app.js';
   import { isPhone, openMobileView, watchPhone } from '../../utils/mobileView.js';
   import SearchBox from './SearchBox.svelte';

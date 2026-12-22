@@ -69,10 +69,6 @@ async def is_music_channel(channel_id: Optional[str]) -> bool:
         await db.fetch_val("SELECT 1 FROM music_channels WHERE channel_id = ?", (channel_id,)))
 
 
-async def music_channel_ids() -> set[str]:
-    return {r["channel_id"] for r in await db.fetch_all("SELECT channel_id FROM music_channels")}
-
-
 async def apply_auto(video_id: str, channel_id: Optional[str], channel_name: Optional[str],
                      description: Optional[str]) -> bool:
     """Nach dem Laden: Video eines Musikkanals oder eindeutige Musik

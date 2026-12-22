@@ -41,16 +41,3 @@ async def get_service_url(name: str) -> str | None:
     # Fallback
     default = _DEFAULTS.get(name)
     return default.rstrip("/") if default else None
-
-
-async def is_service_enabled(name: str) -> bool:
-    """Prüft ob ein Service aktiviert ist."""
-    try:
-        row = await db.fetch_one(
-            "SELECT enabled FROM api_endpoints WHERE name = ?", (name,)
-        )
-        if row:
-            return bool(row["enabled"])
-    except Exception:
-        pass
-    return True  # Default: aktiv

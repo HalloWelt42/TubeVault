@@ -244,7 +244,6 @@ async def test_ausblenden_statt_loeschen(test_db, sammlung, async_client_factory
     async with await async_client_factory(music.router) as client:
         assert (await client.put(f"/api/music/files/{children.id}/hidden", json={"hidden": True})).json() == {"hidden": True}
         assert [t["title"] for t in (await client.get("/api/music/hidden")).json()["tracks"]] == ["Children"]
-        assert (await client.get("/api/music/files/status")).json()["hidden"] == 1
     assert datei.exists()
     assert "Children" not in {t.title for t in await music_library.tracks()}
     assert (await music.overview()).sources.sammlung == 3

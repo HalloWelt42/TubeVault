@@ -185,11 +185,3 @@ async def delete(category_id: int) -> None:
     await db.conn.execute("DELETE FROM category_rules WHERE category_id = ?", (category_id,))
     await db.conn.execute("DELETE FROM categories WHERE id = ?", (category_id,))
     await db.conn.commit()
-
-
-async def video_categories(video_id: str) -> list[CategoryBrief]:
-    rows = await db.fetch_all(
-        """SELECT c.id, c.name, c.description, c.color, 0 AS video_count FROM categories c
-           JOIN video_categories vc ON vc.category_id = c.id WHERE vc.video_id = ? ORDER BY c.name COLLATE NOCASE""",
-        (video_id,))
-    return [CategoryBrief(**dict(row)) for row in rows]

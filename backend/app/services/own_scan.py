@@ -398,13 +398,6 @@ async def files(folder_id: int, finding: Optional[str] = None, query: Optional[s
     return [_to_model(r) for r in rows], total
 
 
-async def file(file_id: int) -> OwnFile:
-    row = await db.fetch_one("SELECT * FROM own_files WHERE id = ?", (file_id,))
-    if not row:
-        raise LookupError("Datei unbekannt")
-    return _to_model(row)
-
-
 def _to_model(row) -> OwnFile:
     rel = Path(row["rel_path"])
     return OwnFile(

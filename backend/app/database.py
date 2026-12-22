@@ -1393,13 +1393,6 @@ class Database:
         await search_index.mark_dirty(video_id)
         await search_index.flush()
 
-    async def fts_delete_video(self, video_id: str):
-        """Nach dem Löschen eines Videos den Indexeintrag entfernen.
-        (Der Lösch-Trigger merkt das Video ohnehin vor.)"""
-        from app.services import search_index
-        await search_index.mark_dirty(video_id)
-        await search_index.flush()
-
 
 # Singleton
 db = Database()

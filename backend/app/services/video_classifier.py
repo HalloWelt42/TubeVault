@@ -179,13 +179,6 @@ async def probe_short(video_id: str, client: Optional[httpx.AsyncClient] = None)
     return None   # Einwilligungsseite, Drosselung, Störung: nicht raten
 
 
-def live_from_info(info: dict) -> bool:
-    """Livestream laut Angaben der Quelle (läuft, lief oder ist angekündigt)."""
-    if info.get("is_live") or info.get("was_live"):
-        return True
-    return info.get("live_status") in ("is_live", "was_live", "post_live", "is_upcoming")
-
-
 async def classify(video_id: str, *, is_live: bool = False, duration: Optional[int] = None,
                    client: Optional[httpx.AsyncClient] = None) -> Classification:
     """Typ eines Videos bestimmen (siehe Regeln im Kopf)."""
