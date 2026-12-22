@@ -24,7 +24,6 @@
     rss_poll: ['fa-rss', 'Kanalprüfung'],
     import: ['fa-file-import', 'Import'],
     avatar_fetch: ['fa-image', 'Kanalbild'],
-    archive_scan: ['fa-box-archive', 'Archiv-Scan'],
     cleanup: ['fa-broom', 'Aufräumen'],
     deep_scan: ['fa-magnifying-glass', 'Tiefen-Scan'],
     enrich: ['fa-wand-magic-sparkles', 'Anreichern'],

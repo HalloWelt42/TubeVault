@@ -30,8 +30,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel
 
 from app.database import db
-from app.services import ffmpeg_runner
-from app.services.archive_service import archive_service
+from app.services import ffmpeg_runner, video_file
 from app.services.job_service import job_service
 
 logger = logging.getLogger(__name__)
@@ -181,8 +180,7 @@ async def _ffprobe(path: Path) -> MediaInfo:
 
 
 async def _original_path(video_id: str) -> Optional[Path]:
-    resolved = await archive_service.resolve_video_path(video_id)
-    return Path(resolved["path"]) if resolved.get("available") else None
+    return await video_file.path_of(video_id)
 
 
 async def probe(video_id: str, path: Path) -> MediaInfo:

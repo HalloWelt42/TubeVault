@@ -189,7 +189,7 @@ async def backup_stats():
     tables = {}
     for tbl in ["videos", "chapters", "rss_entries", "subscriptions",
                  "jobs", "categories", "settings", "streams",
-                 "video_links", "playlists", "video_archives"]:
+                 "video_links", "playlists"]:
         try:
             count = await db.fetch_val(f"SELECT COUNT(*) FROM {tbl}")
             tables[tbl] = count or 0

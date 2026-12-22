@@ -219,7 +219,6 @@ export const api = {
   searchComplete: (q) => request(`/api/search/complete?q=${encodeURIComponent(q)}`),
   savedSearches: () => request('/api/search/saved'),
   saveSearch: (body) => request('/api/search/saved', { method: 'POST', body: JSON.stringify(body) }),
-  renameSavedSearch: (id, name) => request(`/api/search/saved/${id}`, { method: 'PUT', body: JSON.stringify({ name }) }),
   seenSavedSearch: (id) => request(`/api/search/saved/${id}/seen`, { method: 'POST' }),
   deleteSavedSearch: (id) => request(`/api/search/saved/${id}`, { method: 'DELETE' }),
 
@@ -491,13 +490,6 @@ export const api = {
     request('/api/subscriptions/reset-errors', { method: 'POST' }),
   resetChannelError: (channelId) =>
     request(`/api/subscriptions/channel/${channelId}/reset-error`, { method: 'POST' }),
-
-  // Archive
-  getArchives: () => request('/api/archives'),
-  addArchive: (data) => request('/api/archives', { method: 'POST', body: JSON.stringify(data) }),
-  removeArchive: (id) => request(`/api/archives/${id}`, { method: 'DELETE' }),
-  scanArchive: (id) => request(`/api/archives/${id}/scan`, { method: 'POST' }),
-  checkMounts: () => request('/api/archives/check/mounts'),
 
   // ── Musik ──
   musicOverview: () => request('/api/music/overview'),

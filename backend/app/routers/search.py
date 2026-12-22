@@ -12,7 +12,6 @@ import time
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
 
 from app.database import db
 from app.services.rate_limiter import rate_limiter
@@ -491,17 +490,6 @@ async def saved_create(data: SavedSearchInput):
         return await saved_searches.create(data)
     except ValueError as e:
         raise HTTPException(400, str(e))
-
-
-class _Rename(BaseModel):
-    name: str
-
-
-@router.put("/saved/{saved_id}")
-async def saved_rename(saved_id: str, data: _Rename):
-    if not await saved_searches.rename(saved_id, data.name):
-        raise HTTPException(404, "Gemerkte Suche nicht gefunden")
-    return {"ok": True}
 
 
 @router.post("/saved/{saved_id}/seen")

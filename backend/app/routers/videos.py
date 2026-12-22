@@ -351,18 +351,10 @@ async def get_video_neighbors(video_id: str):
 
 @router.get("/{video_id}")
 async def get_video(video_id: str):
-    """Einzelnes Video abrufen – inkl. Archiv-Status."""
+    """Einzelnes Video abrufen."""
     video = await metadata_service.get_video(video_id)
     if not video:
         raise HTTPException(status_code=404, detail="Video nicht gefunden")
-
-    # Archiv-Verfügbarkeit prüfen
-    from app.services.archive_service import archive_service
-    resolved = await archive_service.resolve_video_path(video_id)
-    video["storage_available"] = resolved["available"]
-    video["storage_type"] = resolved.get("storage_type", video.get("storage_type", "local"))
-    video["archive_name"] = resolved.get("archive_name")
-    video["archive_mounted"] = resolved.get("archive_mounted", True)
 
     return video
 
@@ -582,16 +574,6 @@ async def create_video_link(video_id: str, body: dict):
         return {"ok": True, "video_id": video_id, "linked_video_id": linked_id}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-
-
-@router.delete("/{video_id}/links/{linked_video_id}")
-async def delete_video_link(video_id: str, linked_video_id: str):
-    """Verknüpfung entfernen."""
-    await db.execute(
-        "DELETE FROM video_links WHERE video_id = ? AND linked_video_id = ?",
-        (video_id, linked_video_id)
-    )
-    return {"ok": True, "deleted": True}
 
 
 @router.get("/{video_id}/metadata")

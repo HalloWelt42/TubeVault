@@ -27,7 +27,7 @@ from app.services.task_manager import task_manager
 from app.services import video_classifier
 from app.routers import (
     videos, downloads, player, favorites, categories, settings, system,
-    jobs, subscriptions, playlists, chapters, search, exports, imports,
+    jobs, subscriptions, playlists, chapters, search, exports,
     ad_markers, own_collection, music, video_repair, backup, api_endpoints, cleanup, transcripts as transcripts_router,
     feed_router, channel_playlists, lyrics, blocked_channels, ignored_videos,
     cookies, restore, dubbing, collections as collections_router, remote, languages, ffmpeg_source,
@@ -253,11 +253,6 @@ async def lifespan(app: FastAPI):
     from app.services import category_rules
     task_manager.register("category_rules", "Kategorien: neue Videos nach Regeln einordnen",
                           category_rules.worker, auto_restart=True, essential=False)
-    # Externe Archive: Erreichbarkeit überwachen, bei Rückkehr wahlweise
-    # scannen (archive.mount_check_interval) - wurde früher nie gestartet
-    from app.services.archive_service import archive_service
-    task_manager.register("archive_mounts", "Externe Archive überwachen",
-                          archive_service._mount_watcher_loop, auto_restart=True, essential=False)
     from app.services import ad_segments
     task_manager.register("ad_transcript_rebuild", "Transkripte ohne Werbestellen neu bilden",
                           ad_segments.background_rebuild, auto_restart=False, essential=False)
@@ -402,7 +397,6 @@ app.include_router(search.router)
 app.include_router(subscriptions.router)
 app.include_router(feed_router.router)
 app.include_router(channel_playlists.router)
-app.include_router(imports.router)
 app.include_router(own_collection.router)
 app.include_router(music.router)
 app.include_router(collections_router.router)
@@ -484,11 +478,8 @@ async def api_overview():
                 "section": "GET /api/search/section/{videos|gesagt|kapitel|abos|kanaele|playlists|musik|sinngemaess}",
                 "spots": "GET /api/search/spots/{video_id}?q=...",
                 "complete": "GET /api/search/complete?q=...",
-                "saved": "GET|POST /api/search/saved, PUT|DELETE /api/search/saved/{id}, POST .../seen",
+                "saved": "GET|POST /api/search/saved, DELETE /api/search/saved/{id}, POST .../seen",
                 "source": "GET /api/search/youtube/full?q=... (Quelle, nur auf Wunsch)",
-            },
-            "import": {
-                "url_list": "POST /api/import/url-list",
             },
             "playlists": {
                 "list": "GET /api/playlists",

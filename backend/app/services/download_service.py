@@ -481,21 +481,6 @@ class DownloadService:
         if existing and existing["status"] == "ready" and not force:
             raise ValueError(f"Video {video_id} ist bereits heruntergeladen")
 
-        # Duplikat-Check: in externem Archiv vorhanden?
-        if not force:
-            in_archive = await db.fetch_one(
-                """SELECT va.*, a.name as archive_name, a.mount_path
-                   FROM video_archives va JOIN archives a ON va.archive_id = a.id
-                   WHERE va.video_id = ?""",
-                (video_id,)
-            )
-            if in_archive:
-                archive_name = in_archive["archive_name"]
-                raise ValueError(
-                    f"Video {video_id} existiert bereits im Archiv '{archive_name}'. "
-                    f"Nutze force=true um trotzdem lokal herunterzuladen."
-                )
-
         # Queue-Duplikat-Check (in jobs statt download_queue)
         dup = await db.fetch_one(
             "SELECT id FROM jobs WHERE type = 'download' AND status IN ('queued','active') AND json_extract(metadata, '$.video_id') = ?",

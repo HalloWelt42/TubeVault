@@ -2,8 +2,8 @@
 TubeVault - Ladbare Videos
 
 Die EINE Definition, welche Videos noch geladen werden können: nicht schon
-geladen, nicht gesperrt (gelöscht, dauerhaft nicht verfügbar), nicht im
-externen Archiv, nicht schon in der Warteschlange oder dort gescheitert.
+geladen, nicht gesperrt (gelöscht, dauerhaft nicht verfügbar), nicht schon in
+der Warteschlange oder dort gescheitert.
 Drip (Kanäle und Playlists), Auto-Download, der Stapel "fehlende Videos" und
 die Zähler fragen alle hier - vorher hatte jede Stelle ihre eigene Auswahl,
 und Stapel wie Prognose griffen immer wieder dieselben nicht ladbaren Videos.
@@ -18,7 +18,6 @@ def condition(video_id_column: str) -> str:
     return f"""
     NOT EXISTS (SELECT 1 FROM videos lv WHERE lv.id = {c} AND lv.status = 'ready')
     AND NOT EXISTS (SELECT 1 FROM ignored_videos li WHERE li.video_id = {c})
-    AND NOT EXISTS (SELECT 1 FROM video_archives lva WHERE lva.video_id = {c})
     AND NOT EXISTS (
         SELECT 1 FROM jobs lj
         WHERE lj.type = 'download'

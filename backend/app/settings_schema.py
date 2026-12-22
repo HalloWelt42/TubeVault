@@ -250,9 +250,6 @@ SETTINGS: list[SettingDef] = [
                label="Verlauf pausiert",
                description="Solange an, schreibt TubeVault keinen Verlauf mit. Gemerkte Stellen "
                            "zum Weiterschauen werden weiter gespeichert."),
-    # ── System ────────────────────────────────────────────────────────
-    SettingDef(key="archive.mount_check_interval", default="30", kind="number", category="archive",
-               min=5, max=3600, unit="s", label="Prüfintervall für externe Archive"),
 ]
 
 BY_KEY: dict[str, SettingDef] = {d.key: d for d in SETTINGS}
@@ -260,6 +257,7 @@ BY_KEY: dict[str, SettingDef] = {d.key: d for d in SETTINGS}
 # Früher angelegte Einstellungen ohne Wirkung. Werden aus der Datenbank
 # entfernt, damit kein Regler etwas verspricht, das nicht passiert.
 REMOVED_KEYS = [
+    "archive.mount_check_interval", # Archivordner auf externen Platten sind entfernt
     "feed.auto_classify",          # Erkennung lief immer, Regler wurde nie gelesen
     "feed.auto_refresh",           # zugehöriger Hintergrundlauf wurde nie gestartet
     "feed.refresh_interval_days",

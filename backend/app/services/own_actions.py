@@ -237,12 +237,10 @@ async def replace(file_id: int) -> str:
     item = await _load(file_id)
     if not item.match or not item.match.in_library:
         raise ActionError("Kein Bibliotheksvideo zugeordnet")
-    video = await db.fetch_one("SELECT id, file_path, storage_type FROM videos WHERE id = ? AND status = 'ready'",
+    video = await db.fetch_one("SELECT id, file_path FROM videos WHERE id = ? AND status = 'ready'",
                                (item.match.video_id,))
     if not video:
         raise ActionError("Das Bibliotheksvideo gibt es nicht mehr")
-    if (video["storage_type"] or "local") != "local":
-        raise ActionError("Das Video liegt in einem externen Archiv und wird dort nicht verändert")
     source = own_scan.resolve(item.rel_path)
     previous = Path(video["file_path"]) if video["file_path"] else None
 

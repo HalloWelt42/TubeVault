@@ -77,7 +77,7 @@
     rss_cycle: 'fa-satellite-dish', rss_poll: 'fa-satellite-dish',
     playlist_fetch: 'fa-list-ul', playlist_videos: 'fa-list-ol', playlist_import: 'fa-file-import',
     import: 'fa-file-import', avatar_fetch: 'fa-image',
-    archive_scan: 'fa-box-archive', cleanup: 'fa-broom',
+    cleanup: 'fa-broom',
   };
 
   // Emoji-Strip (Lucide Icons statt Emojis)

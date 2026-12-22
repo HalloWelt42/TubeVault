@@ -312,7 +312,7 @@ CREATE TABLE IF NOT EXISTS jobs (
     FOREIGN KEY (parent_id) REFERENCES jobs(id) ON DELETE SET NULL
 );
 
--- Archive-Speicherorte
+-- Archive-Speicherorte (Funktion entfernt, leer; bleibt, weil videos.archive_id darauf verweist)
 CREATE TABLE IF NOT EXISTS archives (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -329,7 +329,7 @@ CREATE TABLE IF NOT EXISTS archives (
     created_at TEXT DEFAULT (datetime('now'))
 );
 
--- Video-Archiv-Zuordnung
+-- Video-Archiv-Zuordnung (Funktion entfernt, leer)
 CREATE TABLE IF NOT EXISTS video_archives (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     video_id TEXT NOT NULL,

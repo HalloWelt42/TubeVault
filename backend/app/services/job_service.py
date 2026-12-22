@@ -9,7 +9,6 @@ Job-Typen:
 - import:        Batch-Import Abos
 - avatar_fetch:  Avatar-Downloads (resume-fähig)
 - channel_scan:  Alle Videos eines Kanals (manuell, pytubefix!)
-- archive_scan:  Externes Archiv durchsuchen
 - cleanup:       Speicher-Bereinigung
 
 Status-Flow:

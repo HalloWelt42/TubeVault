@@ -202,15 +202,6 @@ describe('Endpoint URLs', () => {
     expect(url).toBe('/api/player/42/subtitle/de.vtt');
   });
 
-  // Archives
-  it('scanArchive sendet POST', async () => {
-    await api.scanArchive(3);
-    expect(fetch).toHaveBeenCalledWith(
-      '/api/archives/3/scan',
-      expect.objectContaining({ method: 'POST' })
-    );
-  });
-
   // Settings
   it('updateSetting sendet PUT mit Value', async () => {
     await api.updateSetting('download_quality', '1080p');
@@ -298,8 +289,6 @@ describe('API Endpoint Vollständigkeit', () => {
     // Channel Detail
     'getChannelDetail', 'getChannelVideos',
     'fetchAllChannelVideos', 'getChannelDiagnosis',
-    // Archives
-    'getArchives', 'addArchive', 'removeArchive', 'scanArchive', 'checkMounts',
   ];
 
   expectedMethods.forEach(method => {

@@ -49,7 +49,6 @@ _LOGGER_CAT_MAP = {
     "playlist_service": "playlist",
     "backup": "system",
     "system": "system",
-    "archive_service": "system",
     "ryd_service": "meta",
     "jobs": "queue",
 }

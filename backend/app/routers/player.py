@@ -15,7 +15,7 @@ from pydantic import BaseModel
 from app.database import db
 from app.config import THUMBNAILS_DIR
 from app.services import playback_media
-from app.services.archive_service import archive_service
+from app.services import video_file
 from app.utils.range_file import range_response
 from app.utils.video_ids import is_source_video
 
@@ -74,27 +74,14 @@ async def make_compatible(video_id: str):
 
 @router.get("/{video_id}")
 async def stream_video(video_id: str, request: Request):
-    """Video streamen – prüft lokale + Archiv-Pfade."""
-    video = await db.fetch_one(
-        "SELECT file_path, file_size, storage_type, status FROM videos WHERE id = ?",
-        (video_id,)
-    )
-    if not video:
+    """Video streamen."""
+    if not await db.fetch_val("SELECT 1 FROM videos WHERE id = ?", (video_id,)):
         raise HTTPException(status_code=404, detail="Video nicht gefunden")
-
-    # Pfad auflösen: lokal → Archiv → offline
-    resolved = await archive_service.resolve_video_path(video_id)
-
-    if not resolved["available"]:
-        if resolved.get("archive_name"):
-            raise HTTPException(
-                status_code=503,
-                detail=f"Externes Archiv '{resolved['archive_name']}' ist nicht verbunden. "
-                       f"Bitte Festplatte anschließen oder Video erneut herunterladen."
-            )
+    path = await video_file.path_of(video_id)
+    if not path:
         raise HTTPException(status_code=404, detail="Video-Datei nicht gefunden")
 
-    return range_response(resolved["path"], request, fallback_type="video/mp4")
+    return range_response(str(path), request, fallback_type="video/mp4")
 
 
 @router.get("/{video_id}/thumbnail")

@@ -77,14 +77,6 @@ async def create(data: SavedSearchInput) -> SavedSearch:
     return await _with_counts(await db.fetch_one("SELECT * FROM saved_searches WHERE id = ?", (saved_id,)))
 
 
-async def rename(saved_id: str, name: str) -> bool:
-    row = await db.fetch_one("SELECT query FROM saved_searches WHERE id = ?", (saved_id,))
-    if not row:
-        return False
-    await db.execute("UPDATE saved_searches SET name = ? WHERE id = ?", (_clean_name(name, row["query"]), saved_id))
-    return True
-
-
 async def mark_seen(saved_id: str) -> bool:
     cursor = await db.execute("UPDATE saved_searches SET seen_at = datetime('now') WHERE id = ?", (saved_id,))
     return cursor.rowcount == 1

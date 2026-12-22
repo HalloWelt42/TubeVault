@@ -337,17 +337,6 @@ async def test_ersetzen_tauscht_die_bibliotheksdatei(test_db, collection, librar
     assert not old.exists() and not (collection / "K" / "Tastatur.mp4").exists()
 
 
-async def test_archivvideos_werden_nicht_ersetzt(test_db, collection, library_dirs):
-    await test_db.execute(
-        """INSERT INTO videos (id, title, duration, file_size, file_path, status, storage_type)
-           VALUES ('archivVid01', 'Archiv', 50, 3, '/archiv/x.mp4', 'ready', 'archive')""")
-    _video(collection, "K/Archiv.mp4", title="Archiv", duration=50)
-    _, found = await _scanned(collection)
-    with pytest.raises(own_actions.ActionError):
-        await own_actions.replace(found["Archiv.mp4"].id)
-    assert (collection / "K" / "Archiv.mp4").exists()
-
-
 async def test_doppelte_auf_einmal_loeschen(test_db, collection, library_dirs):
     await test_db.execute(
         "INSERT INTO videos (id, title, duration, file_size, status) VALUES ('vorhanden01', 'Da', 100, 77, 'ready')")
