@@ -89,6 +89,8 @@ _REQUEST_TIMEOUT_S = 60
 _QUERY_TIMEOUT_S = 4            # die Suche wartet nicht lange auf die KI
 _AVAILABILITY_TTL_S = 60
 _IDLE_PAUSE_S = 300
+_START_DELAY_S = 45             # erst der Start, dann das Einbetten
+_PRELOAD_DELAY_S = 10
 # Welche Videos gelten als inhaltlich verwandt? Zwei Bedingungen, beide nötig:
 #   1. Mindest-Ähnlichkeit. An echten Titeln gemessen (bge-m3): passende
 #      Treffer ab etwa 0,50, Zufallstreffer bei sinnlosen Anfragen bis etwa 0,48.
@@ -121,6 +123,9 @@ SMALL_COLLECTION = 200   # darunter sagt die Streuung wenig
 _available: tuple[float, bool] = (0.0, False)
 # Wird gesetzt, wenn sich die KI-Einstellungen ändern
 _wake = asyncio.Event()
+# Vorladen und Suchen holen dieselben Daten nur einmal; getrennt, damit "Ähnliche Videos" nicht auf Abschnitte wartet
+_loading_videos = asyncio.Lock()
+_loading_passages = asyncio.Lock()
 _matrix = None                  # (ids, numpy-Matrix, Stempel)
 _query_cache: dict[tuple[str, str], list[float]] = {}
 
@@ -353,10 +358,34 @@ async def _passages_slice(cfg: tuple[str, str]) -> bool:
     return True
 
 
+async def preload() -> None:
+    """Alles in den Speicher holen, was eine Suche braucht. Im Betrieb dauert das eine halbe Minute; ohne Vorladen
+    wartete darauf, wer nach dem Start als Erster sucht (TV-6). Braucht den KI-Dienst nicht."""
+    from app.services import semantic_items
+    cfg = await config()
+    if not cfg:
+        return
+    model = cfg[1]
+    started = time.monotonic()
+    try:
+        await _load_matrix(model)
+        for kind in semantic_items.KINDS:
+            await semantic_items.loaded(kind, model)
+        await _chunk_codes.refresh(model)
+    except Exception as e:           # die Suche lädt dann selbst
+        logger.warning(f"[BEDEUTUNG] Vorladen abgebrochen: {e.__class__.__name__}: {e}")
+        return
+    seconds = time.monotonic() - started
+    if seconds >= 1:
+        logger.info(f"[BEDEUTUNG] Suchdaten geladen ({seconds:.1f} s)")
+
+
 async def background_index() -> None:
     """Hintergrundlauf: wartende Videos einbetten, solange der KI-Dienst
     erreichbar ist. Ist er aus, wird in Ruhe wieder nachgesehen."""
-    await asyncio.sleep(45)
+    await asyncio.sleep(_PRELOAD_DELAY_S)
+    await preload()
+    await asyncio.sleep(_START_DELAY_S - _PRELOAD_DELAY_S)
     while True:
         try:
             cfg = await config()
@@ -368,6 +397,7 @@ async def background_index() -> None:
                 from app.services import semantic_items
                 while await semantic_items.index_batch(*cfg):
                     await asyncio.sleep(0.05)
+                await preload()      # Neues gleich nachladen, nicht erst bei der nächsten Suche
                 # Abschnitte des Gesagten: viele, deshalb nur eine Weile je Runde -
                 # neue Videos und Feed-Einträge sollen nicht stundenlang warten
                 if await setting_values.is_on(PASSAGES_SWITCH) and await _passages_slice(cfg):
@@ -451,6 +481,10 @@ class _ChunkCodes:
         self.sampled_size = 0
 
     async def refresh(self, model: str) -> None:
+        async with _loading_passages:    # gleichzeitige Suchen hängten dieselben Schlüssel sonst doppelt an
+            await self._refresh(model)
+
+    async def _refresh(self, model: str) -> None:
         from app.services import vector_store
         if model != self.model:
             self.__init__()
@@ -459,7 +493,7 @@ class _ChunkCodes:
             """SELECT seq, chunk_id, code FROM chunk_embeddings
                WHERE model = ? AND seq > ? AND code IS NOT NULL ORDER BY seq""", (model, self.last_seq))
         if rows:
-            self.index.append([row["chunk_id"] for row in rows], vector_store.codes_from_bytes([row["code"] for row in rows]))
+            self.index.append(*await asyncio.to_thread(vector_store.keys_from_rows, rows, "chunk_id"))
             self.last_seq = rows[-1]["seq"]
         if len(self.index) and (self.sample is None or len(self.index) > self.sampled_size * 1.25):
             refs = [self.index.refs[i] for i in vector_store.sample_positions(len(self.index))]
@@ -583,6 +617,11 @@ async def search_passages(query: str, level: Precision) -> Optional[list[tuple[i
 
 async def _load_matrix(model: str):
     """Alle Vektoren als Matrix im Speicher (neu geladen, wenn sich der Bestand ändert)."""
+    async with _loading_videos:
+        return await _read_matrix(model)
+
+
+async def _read_matrix(model: str):
     global _matrix
     import numpy as np
     stamp = tuple(await db.search.fetch_one(

@@ -51,6 +51,11 @@ def codes_from_bytes(blobs: list[bytes]) -> np.ndarray:
     return np.frombuffer(b"".join(blobs), dtype=np.uint64).reshape(len(blobs), -1)
 
 
+def keys_from_rows(rows, name: str) -> tuple[list, np.ndarray]:
+    """Kennungen und Schlüssel aus Datenbankzeilen (Spalten name und code); bei Hunderttausenden im Nebenfaden aufrufen."""
+    return [row[name] for row in rows], codes_from_bytes([row["code"] for row in rows])
+
+
 def vectors_from_bytes(blobs: list[bytes]) -> np.ndarray:
     return np.frombuffer(b"".join(blobs), dtype=np.float32).reshape(len(blobs), -1)
 

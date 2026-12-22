@@ -189,6 +189,7 @@ class _Codes:
 
 
 _codes: dict[str, _Codes] = {}
+_loading = asyncio.Lock()
 
 
 async def _vectors_of(kind: str, refs: list[str]) -> dict[str, bytes]:
@@ -198,8 +199,13 @@ async def _vectors_of(kind: str, refs: list[str]) -> dict[str, bytes]:
     return {row["ref"]: row["vector"] for row in rows}
 
 
-async def _loaded(kind: str, model: str) -> Optional[_Codes]:
+async def loaded(kind: str, model: str) -> Optional[_Codes]:
     """Schlüssel einer Art, neu gelesen, wenn sich ihr Bestand geändert hat."""
+    async with _loading:             # Vorladen und Suchen holen dieselben Daten nur einmal
+        return await _read_codes(kind, model)
+
+
+async def _read_codes(kind: str, model: str) -> Optional[_Codes]:
     from app.services import vector_store
     stamp = tuple(await db.search.fetch_one(
         "SELECT COUNT(*), COALESCE(MAX(updated_at), '') FROM item_embeddings WHERE kind = ? AND model = ?", (kind, model)))
@@ -211,7 +217,7 @@ async def _loaded(kind: str, model: str) -> Optional[_Codes]:
     if not rows:
         return None
     index = vector_store.BinaryIndex()
-    index.append([row["ref"] for row in rows], vector_store.codes_from_bytes([row["code"] for row in rows]))
+    index.append(*await asyncio.to_thread(vector_store.keys_from_rows, rows, "ref"))
     sample_refs = [index.refs[i] for i in vector_store.sample_positions(len(index))]
     sample = vector_store.vectors_from_bytes(list((await _vectors_of(kind, sample_refs)).values()))
     _codes[kind] = _Codes((model, stamp), index, sample)
@@ -226,18 +232,18 @@ async def search(query: str, kind: str, level, limit: int = 12) -> list[tuple[st
     if not cfg or not query.strip() or not level or not await semantic_index.available():
         return []
     url, model = cfg
-    loaded = await _loaded(kind, model)
-    if loaded is None:
+    codes = await loaded(kind, model)
+    if codes is None:
         return []
     try:
         q = await semantic_index.query_vector(query, url, model)
     except Exception:
         semantic_index.reset_availability()
         return []
-    stats = vector_store.spread(loaded.sample, q)
-    if stats is None or loaded.sample.shape[1] != q.shape[0]:
+    stats = vector_store.spread(codes.sample, q)
+    if stats is None or codes.sample.shape[1] != q.shape[0]:
         return []
-    found = await _vectors_of(kind, loaded.index.candidates(q))
+    found = await _vectors_of(kind, codes.index.candidates(q))
     refs = list(found)
-    floor = semantic_index.floor_from(stats, level, len(loaded.index))
+    floor = semantic_index.floor_from(stats, level, len(codes.index))
     return vector_store.best(refs, vector_store.vectors_from_bytes([found[r] for r in refs]), q, floor, limit)

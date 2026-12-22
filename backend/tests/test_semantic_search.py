@@ -290,3 +290,58 @@ async def test_suche_wartet_auf_keine_hintergrundarbeit(ai, test_db):
     await test_db.background.conn.interrupt()
     with pytest.raises(sqlite3.OperationalError):
         await lang
+
+
+async def _bestand_mit_vektoren(db):
+    await db.execute("INSERT INTO videos (id, title, status) VALUES ('sternvideo1', 'Mond und Sterne', 'ready')")
+    await db.execute("INSERT INTO transcripts (video_id, language, status) VALUES ('sternvideo1', 'de', 'ok')")
+    await db.execute("INSERT INTO transcript_chunks (video_id, start, end, text) VALUES ('sternvideo1', 0, 1, 'Mond und Sterne')")
+    await db.execute("INSERT INTO subscriptions (channel_id, channel_name) VALUES ('UCstern', 'Mond und Sterne')")
+    cfg = await semantic_index.config()
+    await semantic_index.mark_missing()
+    for batch in (semantic_index.index_batch, semantic_items.index_batch, semantic_index.index_chunk_batch):
+        while await batch(*cfg):
+            pass
+    semantic_index._matrix = None                                          # wie nach einem Neustart
+    semantic_items._codes.clear()
+
+
+async def test_nach_dem_vorladen_liest_die_suche_keine_schluessel_mehr(ai, test_db, monkeypatch):
+    """Vorladen braucht den KI-Dienst nicht und nimmt der ersten Suche das Laden ab (TV-6)."""
+    monkeypatch.setattr(semantic_index, "_chunk_codes", semantic_index._ChunkCodes())
+    await _bestand_mit_vektoren(test_db)
+    ai["up"] = False
+    await semantic_index.preload()
+    ai["up"] = True
+    semantic_index.reset_availability()
+
+    gelesen = []
+    echt = test_db.search.fetch_all
+
+    async def mitschreiben(sql, params=None):
+        zeilen = await echt(sql, params)
+        gelesen.append((sql, len(zeilen)))
+        return zeilen
+    monkeypatch.setattr(test_db.search, "fetch_all", mitschreiben)
+    level = await semantic_index.precision()
+    assert await semantic_index.search("Mond", level)
+    assert await semantic_index.search_passages("Mond", level) is not None
+    assert await semantic_items.search("Mond", "channel", level)
+    ganze_bestaende = [sql for sql, zeilen in gelesen if zeilen and " IN (SELECT value" not in sql]
+    assert ganze_bestaende == []
+
+
+async def test_vorladen_ruht_ohne_bedeutungssuche(ai, test_db, set_setting):
+    await _bestand_mit_vektoren(test_db)
+    await set_setting("ai.enabled", "false")
+    await semantic_index.preload()
+    assert semantic_index._matrix is None and not semantic_items._codes
+
+
+async def test_gleichzeitiges_laden_haengt_nichts_doppelt_an(ai, test_db, monkeypatch):
+    schluessel = semantic_index._ChunkCodes()
+    monkeypatch.setattr(semantic_index, "_chunk_codes", schluessel)
+    await _bestand_mit_vektoren(test_db)
+    modell = (await semantic_index.config())[1]
+    await asyncio.gather(*(schluessel.refresh(modell) for _ in range(4)))
+    assert len(schluessel.index) == 1
