@@ -188,11 +188,13 @@ async def evaluate_entries(entry_ids: Iterable[int]) -> set[str]:
 async def channel_languages(channel_ids: Optional[list[str]] = None) -> dict[str, Optional[str]]:
     """Kanalsprache je Kanal aus Videos und Feed-Einträgen. Was selbst nur die
     Kanalsprache trägt, zählt nicht mit; ein Video zählt einmal (Angabe am
-    Video vor der am Feed-Eintrag). channel_ids None = alle Kanäle."""
+    Video vor der am Feed-Eintrag). channel_ids None = alle Kanäle; das dauert
+    und liest deshalb über die Verbindung der Hintergrundarbeiten."""
+    reader = db.background if channel_ids is None else db
     counts: dict[str, dict[str, int]] = {}
 
     async def collect(where: str, params: list) -> None:
-        rows = await db.fetch_all(
+        rows = await reader.fetch_all(
             f"""WITH known AS (
                     SELECT v.id AS video_id, v.channel_id, v.language FROM videos v
                     WHERE v.language IS NOT NULL AND COALESCE(v.language_source, '') <> '{language.KANAL}'
@@ -217,7 +219,7 @@ async def channel_languages(channel_ids: Optional[list[str]] = None) -> dict[str
 
 
 async def _all_channel_ids() -> list[str]:
-    rows = await db.fetch_all(
+    rows = await db.background.fetch_all(
         """SELECT channel_id FROM subscriptions
            UNION SELECT channel_id FROM videos WHERE COALESCE(channel_id, '') <> ''
            UNION SELECT channel_id FROM rss_entries""")

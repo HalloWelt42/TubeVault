@@ -3,8 +3,9 @@ TubeVault - Wächter der Datenbank
 
 Messbefund 16.10.2026: Mehrere Endpunkte brauchten in derselben Sekunde 2,5
 bis 5,5 s, ohne dass die Ereignisschleife hing (loop_watch meldete nichts).
-Verdacht: Es gibt EINE Verbindung zur Datenbank (aiosqlite); alle Abfragen
-laufen nacheinander in ihrem Faden, eine lange lässt alle anderen warten.
+Ursache: Alle Abfragen einer Verbindung (aiosqlite) laufen nacheinander in
+ihrem Faden, eine lange lässt alle anderen warten. Lange Abfragen der
+Hintergrundarbeiten haben deshalb seit TV-5 ihre eigene (db.background).
 
 Gemessen wird dort, wo die Arbeit wirklich geschieht: an der Warteschlange
 von aiosqlite (_execute). Je Schritt (Abfrage ausführen, Ergebnis lesen,
@@ -66,9 +67,10 @@ def _describe(fn, args) -> tuple[str, Optional[str]]:
     return name, None
 
 
-def _note(kind: str, sql: Optional[str], caller: str, run_s: float, wait_s: float) -> None:
+def _note(kind: str, sql: Optional[str], caller: str, run_s: float, wait_s: float,
+          name: str = "Datenbank", count_waits: bool = True) -> None:
     now = time.monotonic()
-    if wait_s >= SLOW_WAIT_S:
+    if count_waits and wait_s >= SLOW_WAIT_S:
         _waits["count"] += 1
         _waits["longest"] = max(_waits["longest"], wait_s)
     if now - _waits["since"] >= SUMMARY_S:
@@ -87,11 +89,12 @@ def _note(kind: str, sql: Optional[str], caller: str, run_s: float, wait_s: floa
         for stale in [k for k, t in _last_report.items() if t < cutoff]:
             del _last_report[stale]
     text = (sql or "")[:SQL_CHARS] + ("..." if sql and len(sql) > SQL_CHARS else "")
-    logger.warning(f"Datenbank: {kind} lief {run_s:.1f} s (wartete {wait_s:.1f} s) - {caller}\n{text}")
+    logger.warning(f"{name}: {kind} lief {run_s:.1f} s (wartete {wait_s:.1f} s) - {caller}\n{text}")
 
 
-def install(connection) -> None:
-    """Die Warteschlange einer aiosqlite-Verbindung vermessen (einmal je Verbindung)."""
+def install(connection, name: str = "Datenbank", count_waits: bool = True) -> None:
+    """Die Warteschlange einer aiosqlite-Verbindung vermessen (einmal je Verbindung).
+    count_waits: ob Wartende in die Zusammenfassung zählen; im Hintergrund stört Warten niemanden."""
     if getattr(connection, "_db_watch", False):
         return
     original = connection._execute
@@ -122,7 +125,7 @@ def install(connection) -> None:
         finally:
             if "start" in marks:
                 try:
-                    _note(kind, sql, caller, marks["end"] - marks["start"], marks["start"] - queued)
+                    _note(kind, sql, caller, marks["end"] - marks["start"], marks["start"] - queued, name, count_waits)
                 except Exception:
                     pass
 

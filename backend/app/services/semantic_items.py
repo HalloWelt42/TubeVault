@@ -76,7 +76,7 @@ def _tags(raw) -> str:
 # ─── Texte je Art ─────────────────────────────────────────────────────
 
 async def _channels(model: str, limit: int) -> list[tuple[str, str]]:
-    rows = await db.fetch_all("SELECT channel_id, channel_name, channel_description, channel_tags FROM subscriptions")
+    rows = await db.background.fetch_all("SELECT channel_id, channel_name, channel_description, channel_tags FROM subscriptions")
     return [(r["channel_id"], "\n".join(p for p in (
         f"Kanal: {(r['channel_name'] or '').strip()}",
         f"Stichworte: {_tags(r['channel_tags'])}" if r["channel_tags"] else "",
@@ -84,7 +84,7 @@ async def _channels(model: str, limit: int) -> list[tuple[str, str]]:
 
 
 async def _playlists(model: str, limit: int) -> list[tuple[str, str]]:
-    rows = await db.fetch_all(
+    rows = await db.background.fetch_all(
         """SELECT p.id, p.name, p.description,
                   (SELECT GROUP_CONCAT(title, ' | ') FROM (SELECT v.title FROM playlist_videos pv
                      JOIN videos v ON v.id = pv.video_id WHERE pv.playlist_id = p.id ORDER BY pv.position LIMIT 20)) AS titles
@@ -96,7 +96,7 @@ async def _playlists(model: str, limit: int) -> list[tuple[str, str]]:
 
 async def _lyrics(model: str, limit: int) -> list[tuple[str, str]]:
     from app.services import lyrics_service
-    rows = await db.fetch_all(
+    rows = await db.background.fetch_all(
         "SELECT id, title, music_artist, music_title FROM videos WHERE status = 'ready' AND COALESCE(has_lyrics, 0) = 1")
 
     def read() -> list[tuple[str, str]]:   # Dateien lesen, nicht im Ereignisstrang
@@ -120,12 +120,12 @@ async def _feed(model: str, limit: int) -> list[tuple[str, str]]:
     """Nur noch nicht gerechnete Einträge (Feed-Texte ändern sich nicht)."""
     if _feed_done["model"] != model:
         _feed_done.update(model=model, upto=0)
-    newest = await db.fetch_val("SELECT MAX(id) FROM rss_entries") or 0
+    newest = await db.background.fetch_val("SELECT MAX(id) FROM rss_entries") or 0
     if newest < _feed_done["upto"]:
         _feed_done["upto"] = 0           # andere Datenbank (zurückgespielt): von vorn
     if newest <= _feed_done["upto"]:
         return []
-    rows = await db.fetch_all(
+    rows = await db.background.fetch_all(
         """SELECT r.video_id, r.title, r.description, s.channel_name FROM rss_entries r
            LEFT JOIN subscriptions s ON s.channel_id = r.channel_id
            LEFT JOIN item_embeddings e ON e.kind = 'feed' AND e.ref = r.video_id AND e.model = ?
@@ -146,7 +146,7 @@ _SOURCES: dict[str, Callable[[str, int], Awaitable[list[tuple[str, str]]]]] = {
 # ─── Rechnen ──────────────────────────────────────────────────────────
 
 async def _stored_hashes(kind: str, model: str) -> dict[str, str]:
-    rows = await db.fetch_all("SELECT ref, text_hash FROM item_embeddings WHERE kind = ? AND model = ?", (kind, model))
+    rows = await db.background.fetch_all("SELECT ref, text_hash FROM item_embeddings WHERE kind = ? AND model = ?", (kind, model))
     return {r["ref"]: r["text_hash"] for r in rows}
 
 
@@ -174,7 +174,7 @@ async def index_batch(url: str, model: str) -> int:
 
 
 async def overview(model: Optional[str]) -> dict[str, int]:
-    rows = await db.fetch_all("SELECT kind, COUNT(*) AS n FROM item_embeddings WHERE model = ? GROUP BY kind", (model or "",))
+    rows = await db.background.fetch_all("SELECT kind, COUNT(*) AS n FROM item_embeddings WHERE model = ? GROUP BY kind", (model or "",))
     counts = {r["kind"]: r["n"] for r in rows}
     return {kind: counts.get(kind, 0) for kind in KINDS}
 
@@ -192,7 +192,7 @@ _codes: dict[str, _Codes] = {}
 
 
 async def _vectors_of(kind: str, refs: list[str]) -> dict[str, bytes]:
-    rows = await db.fetch_all(
+    rows = await db.background.fetch_all(
         "SELECT ref, vector FROM item_embeddings WHERE kind = ? AND ref IN (SELECT value FROM json_each(?))",
         (kind, json.dumps(refs)))
     return {row["ref"]: row["vector"] for row in rows}
@@ -201,12 +201,12 @@ async def _vectors_of(kind: str, refs: list[str]) -> dict[str, bytes]:
 async def _loaded(kind: str, model: str) -> Optional[_Codes]:
     """Schlüssel einer Art, neu gelesen, wenn sich ihr Bestand geändert hat."""
     from app.services import vector_store
-    stamp = tuple(await db.fetch_one(
+    stamp = tuple(await db.background.fetch_one(
         "SELECT COUNT(*), COALESCE(MAX(updated_at), '') FROM item_embeddings WHERE kind = ? AND model = ?", (kind, model)))
     cached = _codes.get(kind)
     if cached and cached.stamp == (model, stamp):
         return cached
-    rows = await db.fetch_all(
+    rows = await db.background.fetch_all(
         "SELECT ref, code FROM item_embeddings WHERE kind = ? AND model = ? AND code IS NOT NULL", (kind, model))
     if not rows:
         return None

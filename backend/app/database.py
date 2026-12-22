@@ -4,10 +4,13 @@ TubeVault Backend – Datenbank v1.5.1
 """
 
 import aiosqlite
+import asyncio
 import itertools
 import logging
 import os
+import sqlite3
 import time
+from contextlib import closing
 from pathlib import Path
 from app.config import DB_PATH
 
@@ -415,14 +418,60 @@ DEFAULT_SETTINGS = _default_setting_rows()
 _CONNECTIONS = itertools.count(1)
 
 
-class Database:
+class _Reading:
+    """Lesen über eine Verbindung; alle Abfragen darüber laufen nacheinander."""
+
+    _connection: aiosqlite.Connection | None = None
+
+    @property
+    def conn(self) -> aiosqlite.Connection:
+        if not self._connection:
+            raise RuntimeError("Datenbank nicht verbunden")
+        return self._connection
+
+    async def fetch_one(self, sql: str, params=None):
+        cursor = await self.conn.execute(sql, params or ())
+        return await cursor.fetchone()
+
+    async def fetch_all(self, sql: str, params=None):
+        cursor = await self.conn.execute(sql, params or ())
+        return await cursor.fetchall()
+
+    async def fetch_val(self, sql: str, params=None):
+        row = await self.fetch_one(sql, params)
+        return row[0] if row else None
+
+
+class BackgroundReader(_Reading):
+    """Zweite Verbindung, nur zum Lesen, für lange Abfragen der Hintergrundarbeiten (db.background).
+
+    Über die Hauptverbindung läuft alles nacheinander: eine Abfrage von 40 s ließ jede Seite 40 s warten (TV-5). Hier
+    wartet nur, wer selbst im Hintergrund liest. Zwei Regeln:
+      - Nur für Arbeiten, auf die keine Seite wartet; was eine Seite zeigt, liest über db.
+      - Zu sehen ist nur Festgeschriebenes. Wer eigene Schreibungen lesen will, schreibt sie vorher fest."""
+
+    async def connect(self, db_path: Path) -> None:
+        from app.services import db_watch
+        self._connection = await aiosqlite.connect(str(db_path))
+        self._connection.row_factory = aiosqlite.Row
+        db_watch.install(self._connection, name="Datenbank (Hintergrund)", count_waits=False)
+        await self._connection.execute("PRAGMA query_only=ON")
+
+    async def disconnect(self) -> None:
+        if self._connection:
+            await self._connection.interrupt()    # nicht auf eine lange Abfrage warten
+            await self._connection.close()
+            self._connection = None
+
+
+class Database(_Reading):
     """Async SQLite Database Manager."""
 
     def __init__(self, db_path: Path = DB_PATH, allow_create: bool = False):
         self.db_path = db_path
         self.allow_create = allow_create
-        self._connection: aiosqlite.Connection | None = None
         self._generation = 0
+        self.background = BackgroundReader()
 
     def _ensure_may_open(self) -> None:
         """Nie still eine neue, leere Datenbank anlegen (NETZ-28).
@@ -455,6 +504,7 @@ class Database:
         await self._connection.execute("PRAGMA journal_mode=WAL")
         await self._connection.execute("PRAGMA foreign_keys=ON")
         await self._init_schema()
+        await self.background.connect(self.db_path)
         (self.db_path.parent / NEU_EINRICHTEN_MARKE).unlink(missing_ok=True)
         logger.info(f"Datenbank verbunden: {self.db_path}")
 
@@ -482,6 +532,7 @@ class Database:
         }
 
     async def disconnect(self):
+        await self.background.disconnect()
         if self._connection:
             await self._connection.close()
             self._connection = None
@@ -1350,28 +1401,23 @@ class Database:
         await self._connection.commit()
         logger.info(f"Schema v{SCHEMA_VERSION} initialisiert")
 
-    @property
-    def conn(self) -> aiosqlite.Connection:
-        if not self._connection:
-            raise RuntimeError("Datenbank nicht verbunden")
-        return self._connection
-
     async def execute(self, sql: str, params=None):
         cursor = await self.conn.execute(sql, params or ())
         await self.conn.commit()
         return cursor
 
-    async def fetch_one(self, sql: str, params=None):
-        cursor = await self.conn.execute(sql, params or ())
-        return await cursor.fetchone()
+    async def copy_to(self, target: Path) -> None:
+        """Vollständige, in sich stimmige Kopie der laufenden Datenbank (VACUUM INTO) über eine eigene Verbindung:
+        bei mehreren GB dauert das Minuten, und so lange laufen Lesen und Schreiben normal weiter."""
+        def copy() -> None:
+            with closing(sqlite3.connect(str(self.db_path), timeout=30)) as connection:
+                connection.execute("VACUUM INTO ?", (str(target),))
+        await asyncio.to_thread(copy)
 
-    async def fetch_all(self, sql: str, params=None):
-        cursor = await self.conn.execute(sql, params or ())
-        return await cursor.fetchall()
-
-    async def fetch_val(self, sql: str, params=None):
-        row = await self.fetch_one(sql, params)
-        return row[0] if row else None
+    @property
+    def generation(self) -> int:
+        """Nummer der Verbindung; neu nach jedem Verbinden, also auch nach dem Zurückspielen einer Sicherung."""
+        return self._generation
 
     async def data_version(self) -> tuple[int, int, int]:
         """Datenstand: ändert sich mit jeder Schreibung über diese Verbindung

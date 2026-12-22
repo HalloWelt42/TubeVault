@@ -46,7 +46,7 @@ async def ai(test_db, set_setting, monkeypatch):
     from app.services import semantic_items
     semantic_items._feed_done.update(model="", upto=0)
     monkeypatch.setattr(semantic_index, "_chunk_cursor", 0)
-    monkeypatch.setattr(semantic_index, "_chunk_cursor_model", "")
+    monkeypatch.setattr(semantic_index, "_chunk_cursor_for", (0, ""))
     semantic_index.reset_availability()
     semantic_index._matrix = None
     semantic_index._query_cache.clear()
@@ -228,4 +228,36 @@ async def test_abschnitte_beginnen_nicht_jede_runde_vorn(ai, test_db, monkeypatc
     await semantic_index._passages_slice((url, model))
     assert semantic_index._chunk_cursor == cursor            # früher wieder 0
     await semantic_index.index_chunk_batch(url, "anderes-modell")
-    assert semantic_index._chunk_cursor_model == "anderes-modell"
+    assert semantic_index._chunk_cursor_for == (test_db.generation, "anderes-modell")
+
+
+async def test_abschnitte_ohne_neues_gehen_nicht_den_ganzen_bestand_durch(ai, test_db, monkeypatch):
+    """Fehlt keiner oder antwortet der KI-Dienst nicht, bleibt der Zeiger trotzdem stehen, wo der Bestand gerechnet ist
+    (vorher begann jede Runde wieder vorn, 43 s bei 594.000 Abschnitten)."""
+    async def abschnitt(n):
+        await test_db.execute("INSERT INTO transcript_chunks (video_id, start, end, text) "
+                              "VALUES ('abschn00001', ?, ?, 'Mond und Sterne')", (n, n + 1))
+    await test_db.execute("INSERT INTO videos (id, title, status) VALUES ('abschn00001', 'T', 'ready')")
+    await test_db.execute("INSERT INTO transcripts (video_id, language, status) VALUES ('abschn00001', 'de', 'ok')")
+    url, model = await semantic_index.config()
+    for n in range(3):
+        await abschnitt(n)
+    while await semantic_index.index_chunk_batch(url, model):
+        pass
+    monkeypatch.setattr(semantic_index, "_chunk_cursor_for", (0, ""))      # Neustart, nichts fehlt
+    assert await semantic_index.index_chunk_batch(url, model) == 0
+    assert semantic_index._chunk_cursor == 3
+
+    await abschnitt(3)
+    echt = semantic_index.embed_texts
+
+    async def stumm(*args, **kwargs):
+        raise ConnectionError("KI-Dienst aus")
+    monkeypatch.setattr(semantic_index, "embed_texts", stumm)
+    with pytest.raises(ConnectionError):
+        await semantic_index.index_chunk_batch(url, model)
+    assert semantic_index._chunk_cursor == 3                               # steht vor dem fehlenden
+    assert await semantic_index.pending_chunks(model) == 1
+    monkeypatch.setattr(semantic_index, "embed_texts", echt)
+    assert await semantic_index.index_chunk_batch(url, model) == 1         # und holt ihn nach
+    assert await semantic_index.pending_chunks(model) == 0

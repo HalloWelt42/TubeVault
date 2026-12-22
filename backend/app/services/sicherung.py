@@ -33,8 +33,8 @@ logger = logging.getLogger(__name__)
 MUSTER = "tubevault_backup_*.db"
 TEIL_MUSTER = f".{MUSTER}.teil"
 
-# Ein Lauf zur Zeit: Zeitplan, Ausrollen und Knopf können sich treffen
-_lauf = asyncio.Lock()
+# Eine Sicherung oder ein Zurückspielen zur Zeit: Zeitplan, Ausrollen und Knopf können sich treffen
+sperre = asyncio.Lock()
 
 
 def staende(ordner: Path) -> list[Path]:
@@ -90,10 +90,10 @@ def _dateiname(frontend_version: str | None) -> str:
     return f"tubevault_backup_{zeit}_be{be}_fe{fe}.db"
 
 
-async def _kopieren(ziel: Path) -> None:
+async def kopieren(ziel: Path) -> None:
     """Konsistente Kopie der laufenden Datenbank (VACUUM INTO), ersatzweise die Datei nach einem Checkpoint."""
     try:
-        await db.execute(f'VACUUM INTO "{ziel}"')
+        await db.copy_to(ziel)
     except Exception as e:
         logger.warning(f"[SICHERUNG] VACUUM INTO fehlgeschlagen: {e}, nutze Dateikopie")
         ziel.unlink(missing_ok=True)
@@ -111,7 +111,7 @@ async def _anlegen(ordner: Path, frontend_version: str | None) -> Path:
     fertig = ordner / name
     beginn = time.time()
     try:
-        await _kopieren(teil)
+        await kopieren(teil)
         teil.rename(fertig)
     except Exception:
         teil.unlink(missing_ok=True)
@@ -127,7 +127,7 @@ def _zeit(zeitstempel: float) -> str:
 
 async def sichern(anlass: Anlass, ordner: Path, frontend_version: str | None = None) -> SicherungsLauf:
     """Ein Lauf nach der Sicherungsregel: neue Sicherung, falls fällig und geändert; danach aufräumen."""
-    async with _lauf:
+    async with sperre:
         ordner.mkdir(parents=True, exist_ok=True)
         _reste_entfernen(ordner)
         vorhanden = staende(ordner)

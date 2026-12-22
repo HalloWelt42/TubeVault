@@ -329,10 +329,13 @@ async def mark_missing() -> None:
     cfg = await config()
     if not cfg:
         return
-    await db.execute(
-        """INSERT OR IGNORE INTO semantic_dirty (video_id)
-           SELECT v.id FROM videos v LEFT JOIN video_embeddings e ON e.video_id = v.id
+    missing = await db.background.fetch_all(
+        """SELECT v.id FROM videos v LEFT JOIN video_embeddings e ON e.video_id = v.id
            WHERE v.status = 'ready' AND (e.video_id IS NULL OR e.model <> ?)""", (cfg[1],))
+    if missing:
+        await db.conn.executemany("INSERT OR IGNORE INTO semantic_dirty (video_id) VALUES (?)",
+                                  [(row["id"],) for row in missing])
+        await db.conn.commit()
 
 
 PASSAGE_SLICE_S = 120
@@ -381,20 +384,23 @@ async def background_index() -> None:
 
 # ─── Transkript-Abschnitte ────────────────────────────────────────────
 
-# Abschnitte ohne Vektor: der Lauf merkt sich, bis wohin er gekommen ist
-# (neue Abschnitte bekommen immer größere Nummern), statt bei jedem Stapel
-# alle schon gerechneten zu überspringen. Von vorn beginnt er nur beim
-# Programmstart und bei einem anderen Modell - früher jede Runde (alle 2 Min.),
-# dann überging die erste Abfrage alle schon gerechneten Abschnitte und hielt
-# die Datenbank mit wachsendem Bestand immer länger auf (gemessen 0,7 s bei
-# 55.000, Ziel 416.000).
+# Abschnitte ohne Vektor: der Lauf merkt sich, bis wohin er gekommen ist (neue
+# Abschnitte bekommen immer größere Nummern), statt bei jedem Stapel alle schon
+# gerechneten zu überspringen. Von vorn beginnt er nur beim Programmstart, nach
+# dem Zurückspielen einer Sicherung und bei einem anderen Modell.
 _chunk_cursor = 0
-_chunk_cursor_model = ""
+_chunk_cursor_for: tuple[int, str] = (0, "")     # (Verbindung, Modell), für die der Zeiger gilt
 # Schalter: Abschnitte des Gesagten einbetten (lange Arbeit auf dem KI-Dienst)
 PASSAGES_SWITCH = "ai.passages_enabled"
 
 
 async def pending_chunks(model: str) -> int:
+    """Wie viele Abschnitte noch fehlen; sobald der Lauf den Bestand kennt, zählt nur, was hinter dem Zeiger liegt."""
+    if _chunk_cursor and _chunk_cursor_for == (db.generation, model):
+        return await db.fetch_val(
+            """SELECT COUNT(*) FROM transcript_chunks c
+               WHERE c.id > ? AND NOT EXISTS (SELECT 1 FROM chunk_embeddings e WHERE e.chunk_id = c.id AND e.model = ?)""",
+            (_chunk_cursor, model)) or 0
     chunks = await db.fetch_val("SELECT COUNT(*) FROM transcript_chunks") or 0
     embedded = await db.fetch_val("SELECT COUNT(*) FROM chunk_embeddings WHERE model = ?", (model,)) or 0
     return max(0, chunks - embedded)
@@ -402,13 +408,17 @@ async def pending_chunks(model: str) -> int:
 
 async def index_chunk_batch(url: str, model: str) -> int:
     """Einen Stapel Transkript-Abschnitte einbetten. Gibt die Zahl zurück."""
-    global _chunk_cursor, _chunk_cursor_model
-    if model != _chunk_cursor_model:
-        _chunk_cursor, _chunk_cursor_model = 0, model
-    rows = await db.fetch_all(
+    global _chunk_cursor, _chunk_cursor_for
+    if _chunk_cursor_for != (db.generation, model):
+        _chunk_cursor, _chunk_cursor_for = 0, (db.generation, model)
+    newest = await db.background.fetch_val("SELECT MAX(id) FROM transcript_chunks") or 0
+    rows = await db.background.fetch_all(
         """SELECT c.id, c.text FROM transcript_chunks c
            WHERE c.id > ? AND NOT EXISTS (SELECT 1 FROM chunk_embeddings e WHERE e.chunk_id = c.id AND e.model = ?)
            ORDER BY c.id LIMIT ?""", (_chunk_cursor, model, _BATCH))
+    # Vor dem ersten fehlenden Abschnitt ist alles gerechnet. Das gilt auch, wenn keiner fehlt oder der KI-Dienst gleich
+    # nicht antwortet; sonst ginge die nächste Runde wieder den ganzen Bestand durch (43 s bei 594.000, TV-5)
+    _chunk_cursor = rows[0]["id"] - 1 if rows else max(_chunk_cursor, newest)
     if not rows:
         return 0
     vectors = await embed_texts([row["text"] for row in rows], url, model, timeout=_REQUEST_TIMEOUT_S,

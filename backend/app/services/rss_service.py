@@ -833,7 +833,7 @@ class RSSService:
         import asyncio
         await asyncio.sleep(15)  # Warte bis System bereit
         try:
-            rows = await db.fetch_all(
+            rows = await db.background.fetch_all(
                 "SELECT video_id, thumbnail_url FROM rss_entries WHERE thumbnail_url IS NOT NULL")
             cached = 0
             for row in rows:

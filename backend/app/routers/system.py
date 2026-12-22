@@ -443,9 +443,6 @@ async def get_full_status():
     # Cooldown
     cooldown_state = download_service.get_cooldown_state()
 
-    # RSS
-    rss_stats = await rss_service.get_stats()
-
     # Downloads
     active_dl = await db.fetch_val("SELECT COUNT(*) FROM jobs WHERE type='download' AND status = 'active'") or 0
     pending_dl = await db.fetch_val("SELECT COUNT(*) FROM jobs WHERE type='download' AND status = 'queued'") or 0
@@ -482,10 +479,8 @@ async def get_full_status():
                 "last_check": ryd_status["last_tested"] if ryd_status else None,
             },
         },
-        "rss": {
-            **rss_stats,
-            "worker_running": rss_service._running,
-        },
+        # Ohne Zahlen zum Feed: jede offene Seite fragt alle 10 s, das Zählen dauert bei Hunderttausenden Sekunden
+        "rss": {"worker_running": rss_service._running},
         "downloads": {
             "active": active_dl,
             "pending": pending_dl,

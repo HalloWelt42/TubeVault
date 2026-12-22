@@ -7,6 +7,7 @@ DB-Backup erstellen, herunterladen, wiederherstellen.
 import shutil
 import logging
 from datetime import datetime
+from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, UploadFile, File
 from fastapi.responses import FileResponse
@@ -92,6 +93,11 @@ async def restore_backup(filename: str):
     if not backup_path.exists():
         raise HTTPException(status_code=404, detail="Backup nicht gefunden")
 
+    async with sicherung.sperre:      # nie die Datei tauschen, aus der gerade eine Sicherung entsteht
+        return await _restore(backup_path)
+
+
+async def _restore(backup_path: Path) -> dict:
     db_path = DB_DIR / "tubevault.db"
 
     # Sicherheits-Backup der aktuellen DB
@@ -101,7 +107,7 @@ async def restore_backup(filename: str):
 
     try:
         # 1. Aktuellen Zustand sichern
-        await db.execute(f'VACUUM INTO "{str(safety_path)}"')
+        await db.copy_to(safety_path)
         logger.info(f"[RESTORE] Sicherheits-Backup: {safety_name}")
     except Exception:
         # Fallback
@@ -130,10 +136,10 @@ async def restore_backup(filename: str):
         await db.connect()
         await db._init_schema()
 
-        logger.info(f"[RESTORE] Wiederhergestellt aus: {filename}")
+        logger.info(f"[RESTORE] Wiederhergestellt aus: {backup_path.name}")
         return {
             "status": "ok",
-            "restored_from": filename,
+            "restored_from": backup_path.name,
             "safety_backup": safety_name,
         }
     except Exception as e:
