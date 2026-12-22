@@ -29,3 +29,13 @@ export function durationChoice(min, max) {
   if (range) return { ...none, ranges: [range.id] };
   return { ranges: [], from: min ? min / 60 : '', to: max != null ? max / 60 : '', custom: true };
 }
+
+/** Grenzen in Sekunden als kurzer Text ("5-20 Min", "ab 90 Min", "bis 10 Min"); ohne Grenze leer. */
+export function durationText({ durationMin: min, durationMax: max }) {
+  if (!min && max == null) return '';
+  const range = DURATION_RANGES.find((r) => r.min === (min ?? 0) && r.max === max);
+  if (range) return range.label;
+  const minutes = (s) => (s / 60).toLocaleString('de-DE', { maximumFractionDigits: 1 });
+  if (max == null) return `ab ${minutes(min)} Min`;
+  return min ? `${minutes(min)}-${minutes(max)} Min` : `bis ${minutes(max)} Min`;
+}

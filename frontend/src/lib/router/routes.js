@@ -56,7 +56,7 @@ export const routeDefinitions = {
     group: 'main',
     hasId: false,
     badge: 'videos',
-    queryParams: ['sort', 'order', 'types', 'channels', 'categories', 'tags', 'q', 'music'],
+    queryParams: ['sort', 'order', 'types', 'channels', 'categories', 'tags', 'q', 'music', 'ton', 'sprache', 'dmin', 'dmax', 'stand'],
     description: 'Heruntergeladene Videos mit Filtern',
   },
   'music': {
@@ -130,7 +130,7 @@ export const routeDefinitions = {
     group: 'main',
     hasId: false,
     badge: 'archives',
-    queryParams: ['sort', 'order', 'types', 'channels', 'categories', 'tags', 'q'],
+    queryParams: ['sort', 'order', 'types', 'channels', 'categories', 'tags', 'q', 'music', 'ton', 'sprache', 'dmin', 'dmax', 'stand'],
     description: 'Archivierte Videos',
   },
   'dubbing': {

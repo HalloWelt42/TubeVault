@@ -43,6 +43,12 @@ def state_sql(alias: str = "v") -> str:
             f"WHEN {position} >= {duration} * {FINISHED_SHARE} THEN 'finished' ELSE 'started' END)")
 
 
+def filter_sql(states: Iterable[str], alias: str = "v") -> tuple[str, list[str]]:
+    """Bedingung "Stand ist einer von states" samt Werten."""
+    chosen = list(states)
+    return f"{state_sql(alias)} IN ({','.join('?' * len(chosen))})", chosen
+
+
 async def set_watched(video_ids: Iterable[str], watched: bool) -> int:
     """Als gesehen (Stelle ans Ende) oder als neu (Stelle auf den Anfang) markieren."""
     ids = list(dict.fromkeys(video_ids))

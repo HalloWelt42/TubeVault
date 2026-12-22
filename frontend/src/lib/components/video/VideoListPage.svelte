@@ -144,7 +144,7 @@
   {/if}
 
   <MultiFilter bind:this={filterRef} showSearch={true} showTypes={true} showChannels={true} showCategories={true}
-               {showMusic} showLanguages={true} {languageCounts}
+               {showMusic} showDuration={true} durationAsMenu={true} showWatchStates={true} showLanguages={true} {languageCounts}
                initial={filters.multi} onchange={filters.setMulti} />
 
   <div class="tv-filter">

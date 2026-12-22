@@ -190,6 +190,9 @@ export const api = {
     if (filters.search) p.set('search', filters.search);
     if (filters.is_music) p.set('is_music', 'true');
     if (filters.has_extra_audio) p.set('has_extra_audio', 'true');
+    if (filters.duration_min) p.set('duration_min', filters.duration_min);
+    if (filters.duration_max) p.set('duration_max', filters.duration_max);
+    if (filters.watch_states) p.set('watch_states', filters.watch_states);
     if (filters.archived) p.set('archived', 'true');
     const qs = p.toString();
     return request(`/api/videos/tags${qs ? '?' + qs : ''}`);

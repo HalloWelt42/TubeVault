@@ -61,6 +61,9 @@ class MetadataService:
         is_archived: bool | None = None,
         is_music: bool | None = None,
         has_extra_audio: bool | None = None,
+        duration_min: int | None = None,
+        duration_max: int | None = None,
+        watch_states: str | None = None,
         languages: list[str] | None = None,
         with_language_counts: bool = False,
         after: str | None = None,
@@ -72,13 +75,16 @@ class MetadataService:
         verloren und nichts kommt doppelt (keyset.py).
         Mehrfachfilter: category_ids, channel_ids, video_types als Komma-getrennte Werte.
         is_archived: True=nur archivierte, False=nur nicht-archivierte, None=alle.
+        duration_min, duration_max: Dauer in Sekunden, Grenzen eingeschlossen.
+        watch_states: Sehstand, kommagetrennt (watch_state.STATES).
         languages: Sprachkürzel (language.parse_filter), "und" = ohne Sprache.
         with_language_counts: Zähler je Sprache mit allen Filtern außer der Sprache.
         """
         conditions, params = await self._filters(
             status=status, search=search, category_id=category_id, category_ids=category_ids,
             channel_id=channel_id, channel_ids=channel_ids, tag=tag, tags=tags, video_type=video_type,
-            video_types=video_types, is_archived=is_archived, is_music=is_music, has_extra_audio=has_extra_audio)
+            video_types=video_types, is_archived=is_archived, is_music=is_music, has_extra_audio=has_extra_audio,
+            duration_min=duration_min, duration_max=duration_max, watch_states=watch_states)
 
         # Zähler je Sprache: alle Filter außer der Sprache selbst
         language_counts = None
@@ -179,6 +185,9 @@ class MetadataService:
         is_archived: bool | None = None,
         is_music: bool | None = None,
         has_extra_audio: bool | None = None,
+        duration_min: int | None = None,
+        duration_max: int | None = None,
+        watch_states: str | None = None,
     ) -> tuple[list[str], list]:
         """Bedingungen der Videoliste auf videos v (ohne Sprache): die eine
         Wahrheit für die Liste (get_videos) und ihre Schlagwortleiste (get_all_tags)."""
@@ -252,6 +261,22 @@ class MetadataService:
         # Nur Videos mit zusätzlicher Tonspur (z.B. nachvertont)
         if has_extra_audio:
             conditions.append("EXISTS (SELECT 1 FROM audio_tracks a WHERE a.video_id = v.id)")
+
+        # Dauer in Sekunden (unbekannte Dauer fällt heraus, sobald eine Grenze gilt)
+        if duration_min is not None:
+            conditions.append("v.duration >= ?")
+            params.append(duration_min)
+        if duration_max is not None:
+            conditions.append("v.duration <= ?")
+            params.append(duration_max)
+
+        # Sehstand: ungesehen, angefangen, gesehen (eine Regel, siehe watch_state)
+        states = self._parse_multi_str(watch_states) if watch_states else []
+        if states:
+            from app.services import watch_state
+            state_sql, state_params = watch_state.filter_sql(states, "v")
+            conditions.append(state_sql)
+            params.extend(state_params)
 
         return conditions, params
 
@@ -604,6 +629,9 @@ class MetadataService:
         search: str | None = None,
         is_music: bool | None = None,
         has_extra_audio: bool | None = None,
+        duration_min: int | None = None,
+        duration_max: int | None = None,
+        watch_states: str | None = None,
     ) -> list[dict]:
         """Schlagwörter der Videos, die die Liste mit denselben Filtern zeigt
         (gleicher Filteraufbau wie get_videos, ohne Schlagwortfilter), mit
@@ -618,13 +646,14 @@ class MetadataService:
           category_ids: komma-getrennte category_id-Liste (M2M über video_categories)
           is_archived:  True → nur archivierte, False → nur nicht-archivierte
           languages:    Sprachkürzel (language.parse_filter), "und" = ohne Sprache
-          search, is_music, has_extra_audio: wie in der Liste
+          search, is_music, has_extra_audio, duration_min, duration_max, watch_states: wie in der Liste
         """
         if video_type == "music":
             video_type, is_music = None, True
         conditions, params = await self._filters(
             search=search, category_ids=category_ids, channel_ids=channel_ids, video_type=video_type,
-            video_types=video_types, is_archived=bool(is_archived), is_music=is_music, has_extra_audio=has_extra_audio)
+            video_types=video_types, is_archived=bool(is_archived), is_music=is_music, has_extra_audio=has_extra_audio,
+            duration_min=duration_min, duration_max=duration_max, watch_states=watch_states)
         if languages:
             from app.services import language
             language_sql, language_params = language.filter_sql("v.language", languages)

@@ -8,9 +8,10 @@
   import { api } from '../../api/client.js';
   import { settings } from '../../stores/settings.js';
   import { languageCatalog, languageChoices, languageInfo, loadLanguages, parseLanguageList } from '../../utils/language.js';
-  import { clickedInside } from '../../utils/clickOutside.js';
   import { sameTag, tagKey } from '../../utils/tagKey.js';
-  import { DURATION_RANGES, durationBounds, durationChoice } from '../../utils/durationRanges.js';
+  import { DURATION_RANGES, durationBounds, durationChoice, durationText } from '../../utils/durationRanges.js';
+  import { WATCH_STATES, parseWatchStates } from '../../utils/watchStates.js';
+  import FilterDropdown from './FilterDropdown.svelte';
 
   // Props
   let {
@@ -20,6 +21,8 @@
     showTags = false,
     showSearch = false,
     showDuration = false,
+    durationAsMenu = false,     // Dauer als Aufklappliste statt als Reihe von Knöpfen
+    showWatchStates = false,    // Sehstand: ungesehen, angefangen, gesehen
     showMusic = false,
     // Sprache: Zähler je Sprache liefert die Seite ([{ code, count }], vom
     // Backend passend zu allen übrigen Filtern), die Auswahl kommt als
@@ -28,8 +31,9 @@
     languageCounts = [],
     feedTab = 'active',
     // Startauswahl im Format von onchange ({ types, channels, categories,
-    // keywords, search, durationMin, durationMax, is_music, languages }). Damit zeigt die Leiste von Anfang an
-    // genau das, was die Seite filtert (z.B. gespeicherte Auswahl, Verweis).
+    // keywords, search, durationMin, durationMax, watchStates, is_music,
+    // languages }). Damit zeigt die Leiste von Anfang an genau das, was die
+    // Seite filtert (z.B. gespeicherte Auswahl, Verweis).
     initial = null,
     onchange = () => {},
   } = $props();
@@ -44,6 +48,7 @@
   let selectedLanguages = $state(parseLanguageList(initial?.languages));
   const startDuration = durationChoice(initial?.durationMin, initial?.durationMax);
   let selectedDurations = $state(startDuration.ranges);
+  let selectedStates = $state(parseWatchStates(initial?.watchStates));
   let musicOnly = $state(!!initial?.is_music);
   let extraAudioOnly = $state(!!initial?.extra_audio);
   let customDurMin = $state(startDuration.from);
@@ -56,12 +61,6 @@
   let channels = $state([]);
   let categories = $state([]);
   let tags = $state([]);
-
-  // Dropdown-Visibility
-  let showChannelDD = $state(false);
-  let showCategoryDD = $state(false);
-  let showTagDD = $state(false);
-  let showLanguageDD = $state(false);
 
   // Suchfelder in Dropdowns
   let channelSearch = $state('');
@@ -79,13 +78,10 @@
     { id: 'live', label: 'Live', icon: 'fa-solid fa-tower-broadcast' },
   ];
 
-  // Einmalig laden - KEIN $effect (verhindert Reset bei Parent-Rerender).
-  // onMount bleibt synchron, sonst ginge die Abmeldung des Klick-Lauschers verloren
+  // Einmalig laden - KEIN $effect (verhindert Reset bei Parent-Rerender)
   onMount(() => {
-    document.addEventListener('click', onClickOutside);
     loadChoices();
     if (showLanguages) loadLanguages();
-    return () => document.removeEventListener('click', onClickOutside);
   });
 
   async function loadChoices() {
@@ -114,26 +110,24 @@
     }
   }
 
+  // Ein geleertes Zahlenfeld liefert null, ein unberührtes ''
+  const customSeconds = (v) => (v === '' || v == null || isNaN(v) ? null : Number(v) * 60);
+
+  // Gewählte Dauer in Sekunden: eigene Werte (Minuten) oder die Spanne der Stufen
+  let duration = $derived.by(() => {
+    if (!customDurActive) return durationBounds(selectedDurations);
+    return { durationMin: customSeconds(customDurMin), durationMax: customSeconds(customDurMax) };
+  });
+
   function emitChange() {
-    let durationMin = null;
-    let durationMax = null;
-
-    if (customDurActive) {
-      // Custom-Werte in Minuten → Sekunden
-      if (customDurMin !== '' && !isNaN(customDurMin)) durationMin = Number(customDurMin) * 60;
-      if (customDurMax !== '' && !isNaN(customDurMax)) durationMax = Number(customDurMax) * 60;
-    } else if (selectedDurations.length > 0) {
-      ({ durationMin, durationMax } = durationBounds(selectedDurations));
-    }
-
     onchange({
       types: selectedTypes.length > 0 ? selectedTypes.join(',') : null,
       channels: selectedChannels.length > 0 ? selectedChannels.join(',') : null,
       categories: selectedCategories.length > 0 ? selectedCategories.join(',') : null,
       keywords: selectedTags.length > 0 ? selectedTags.join(',') : null,
       search: searchText.trim() || null,
-      durationMin,
-      durationMax,
+      ...duration,
+      watchStates: selectedStates.length > 0 ? selectedStates.join(',') : null,
       is_music: musicOnly || null,
       extra_audio: extraAudioOnly || null,
       languages: selectedLanguages.length > 0 ? selectedLanguages.join(',') : null,
@@ -177,6 +171,13 @@
     emitChange();
   }
 
+  function toggleState(id) {
+    selectedStates = selectedStates.includes(id)
+      ? selectedStates.filter(s => s !== id)
+      : [...selectedStates, id];
+    emitChange();
+  }
+
   function toggleDuration(id) {
     customDurActive = false;
     selectedDurations = selectedDurations.includes(id)
@@ -186,7 +187,7 @@
   }
 
   function applyCustomDuration() {
-    if (customDurMin === '' && customDurMax === '') {
+    if (customSeconds(customDurMin) == null && customSeconds(customDurMax) == null) {
       customDurActive = false;
     } else {
       customDurActive = true;
@@ -195,7 +196,8 @@
     emitChange();
   }
 
-  function clearCustomDuration() {
+  function clearDuration() {
+    selectedDurations = [];
     customDurMin = '';
     customDurMax = '';
     customDurActive = false;
@@ -209,6 +211,7 @@
     selectedTags = [];
     selectedLanguages = [];
     selectedDurations = [];
+    selectedStates = [];
     customDurMin = '';
     customDurMax = '';
     customDurActive = false;
@@ -227,25 +230,11 @@
     searchTimer = setTimeout(() => emitChange(), 300);
   }
 
-  function closeAllDropdowns() {
-    showChannelDD = false;
-    showCategoryDD = false;
-    showTagDD = false;
-    showLanguageDD = false;
-  }
-
-  function onClickOutside(e) {
-    if (showChannelDD && !clickedInside(e, '.filter-dropdown-wrap.channel')) showChannelDD = false;
-    if (showCategoryDD && !clickedInside(e, '.filter-dropdown-wrap.category')) showCategoryDD = false;
-    if (showTagDD && !clickedInside(e, '.filter-dropdown-wrap.tag')) showTagDD = false;
-    if (showLanguageDD && !clickedInside(e, '.filter-dropdown-wrap.language')) showLanguageDD = false;
-  }
-
   let hasActive = $derived(
     selectedTypes.length > 0 || selectedChannels.length > 0 ||
     selectedCategories.length > 0 || selectedTags.length > 0 || selectedLanguages.length > 0 ||
     selectedDurations.length > 0 || customDurActive || searchText.trim().length > 0 ||
-    musicOnly || extraAudioOnly
+    selectedStates.length > 0 || musicOnly || extraAudioOnly
   );
 
   let filteredChannels = $derived(
@@ -270,8 +259,28 @@
   // Sprachen mit Zählern (gewählte bleiben sichtbar, auch ohne Treffer)
   let languageOptions = $derived(languageChoices($languageCatalog, languageCounts, selectedLanguages));
 
+  const stateLabels = (ids) => WATCH_STATES.filter((s) => ids.includes(s.id)).map((s) => s.label).join(', ');
+
   export function reset() { clearAll(); }
 </script>
+
+{#snippet customDuration()}
+  <div class="dur-custom" class:active={customDurActive}>
+    <input type="number" class="dur-input" placeholder="von" min="0"
+           bind:value={customDurMin}
+           onchange={applyCustomDuration} title="Min. Dauer (Minuten)" />
+    <span class="dur-sep">-</span>
+    <input type="number" class="dur-input" placeholder="bis" min="0"
+           bind:value={customDurMax}
+           onchange={applyCustomDuration} title="Max. Dauer (Minuten)" />
+    <span class="dur-unit">Min</span>
+    {#if customDurActive}
+      <button class="dur-clear" onclick={clearDuration} title="Eigene Dauer löschen">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    {/if}
+  </div>
+{/snippet}
 
 <div class="multi-filter">
   {#if showSearch}
@@ -313,8 +322,8 @@
     </div>
   {/if}
 
-  <!-- Dauer-Chips + Custom -->
-  {#if showDuration}
+  <!-- Dauer: Reihe von Knöpfen -->
+  {#if showDuration && !durationAsMenu}
     <div class="filter-group dur-group">
       <span class="filter-label">Dauer</span>
       <div class="chip-row">
@@ -325,21 +334,7 @@
           </button>
         {/each}
       </div>
-      <div class="dur-custom" class:active={customDurActive}>
-        <input type="number" class="dur-input" placeholder="von" min="0"
-               bind:value={customDurMin}
-               onchange={applyCustomDuration} title="Min. Dauer (Minuten)" />
-        <span class="dur-sep">-</span>
-        <input type="number" class="dur-input" placeholder="bis" min="0"
-               bind:value={customDurMax}
-               onchange={applyCustomDuration} title="Max. Dauer (Minuten)" />
-        <span class="dur-unit">Min</span>
-        {#if customDurActive}
-          <button class="dur-clear" onclick={clearCustomDuration} title="Eigene Dauer löschen">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        {/if}
-      </div>
+      {@render customDuration()}
     </div>
   {/if}
 
@@ -347,33 +342,25 @@
   {#if showChannels && channels.length > 0}
     <div class="filter-group">
       <span class="filter-label">Kanal</span>
-      <div class="filter-dropdown-wrap channel">
-        <button class="dropdown-trigger" onclick={(e) => { e.stopPropagation(); showChannelDD = !showChannelDD; showCategoryDD = false; showTagDD = false; }}>
-          {selectedChannels.length === 0 ? 'Alle Kanäle' : `${selectedChannels.length} ausgewählt`}
-          <i class="fa-solid fa-chevron-down dd-arrow" class:open={showChannelDD}></i>
-        </button>
-        {#if showChannelDD}
-          <div class="dropdown-panel" onclick={(e) => e.stopPropagation()}>
-            {#if channels.length > 6}
-              <input class="dd-search" type="text" placeholder="Kanal suchen…"
-                     value={channelSearch} oninput={(e) => channelSearch = e.target.value} />
-            {/if}
-            <div class="dd-list">
-              {#each filteredChannels as ch (ch.channel_id)}
-                <div class="dd-option" class:selected={selectedChannels.includes(ch.channel_id)}
-                     onclick={() => toggleChannel(ch.channel_id)} role="option" tabindex="-1">
-                  <input type="checkbox" checked={selectedChannels.includes(ch.channel_id)} tabindex="-1" />
-                  <span class="dd-name">{ch.channel_name || ch.channel_id}</span>
-                  <span class="dd-count">{(ch.count ?? 0).toLocaleString('de-DE')}</span>
-                </div>
-              {/each}
-              {#if filteredChannels.length === 0}
-                <span class="dd-empty">Kein Kanal gefunden</span>
-              {/if}
-            </div>
-          </div>
+      <FilterDropdown text={selectedChannels.length === 0 ? 'Alle Kanäle' : `${selectedChannels.length} ausgewählt`}>
+        {#if channels.length > 6}
+          <input class="dd-search" type="text" placeholder="Kanal suchen…"
+                 value={channelSearch} oninput={(e) => channelSearch = e.target.value} />
         {/if}
-      </div>
+        <div class="dd-list">
+          {#each filteredChannels as ch (ch.channel_id)}
+            <div class="dd-option" class:selected={selectedChannels.includes(ch.channel_id)}
+                 onclick={() => toggleChannel(ch.channel_id)} role="option" tabindex="-1">
+              <input type="checkbox" checked={selectedChannels.includes(ch.channel_id)} tabindex="-1" />
+              <span class="dd-name">{ch.channel_name || ch.channel_id}</span>
+              <span class="dd-count">{(ch.count ?? 0).toLocaleString('de-DE')}</span>
+            </div>
+          {/each}
+          {#if filteredChannels.length === 0}
+            <span class="dd-empty">Kein Kanal gefunden</span>
+          {/if}
+        </div>
+      </FilterDropdown>
     </div>
   {/if}
 
@@ -381,33 +368,25 @@
   {#if showCategories && categories.length > 0}
     <div class="filter-group">
       <span class="filter-label">Kategorie</span>
-      <div class="filter-dropdown-wrap category">
-        <button class="dropdown-trigger" onclick={(e) => { e.stopPropagation(); showCategoryDD = !showCategoryDD; showChannelDD = false; showTagDD = false; }}>
-          {selectedCategories.length === 0 ? 'Alle Kategorien' : `${selectedCategories.length} ausgewählt`}
-          <i class="fa-solid fa-chevron-down dd-arrow" class:open={showCategoryDD}></i>
-        </button>
-        {#if showCategoryDD}
-          <div class="dropdown-panel" onclick={(e) => e.stopPropagation()}>
-            {#if categories.length > 6}
-              <input class="dd-search" type="text" placeholder="Kategorie suchen…"
-                     value={categorySearch} oninput={(e) => categorySearch = e.target.value} />
-            {/if}
-            <div class="dd-list">
-              {#each filteredCategories as cat (cat.id)}
-                <div class="dd-option" class:selected={selectedCategories.includes(String(cat.id))}
-                     onclick={() => toggleCategory(String(cat.id))} role="option" tabindex="-1">
-                  <input type="checkbox" checked={selectedCategories.includes(String(cat.id))} tabindex="-1" />
-                  <span class="dd-name">{cat.name}</span>
-                  {#if cat.video_count}<span class="dd-count">{cat.video_count}</span>{/if}
-                </div>
-              {/each}
-              {#if filteredCategories.length === 0}
-                <span class="dd-empty">Keine Kategorie gefunden</span>
-              {/if}
-            </div>
-          </div>
+      <FilterDropdown text={selectedCategories.length === 0 ? 'Alle Kategorien' : `${selectedCategories.length} ausgewählt`}>
+        {#if categories.length > 6}
+          <input class="dd-search" type="text" placeholder="Kategorie suchen…"
+                 value={categorySearch} oninput={(e) => categorySearch = e.target.value} />
         {/if}
-      </div>
+        <div class="dd-list">
+          {#each filteredCategories as cat (cat.id)}
+            <div class="dd-option" class:selected={selectedCategories.includes(String(cat.id))}
+                 onclick={() => toggleCategory(String(cat.id))} role="option" tabindex="-1">
+              <input type="checkbox" checked={selectedCategories.includes(String(cat.id))} tabindex="-1" />
+              <span class="dd-name">{cat.name}</span>
+              {#if cat.video_count}<span class="dd-count">{cat.video_count}</span>{/if}
+            </div>
+          {/each}
+          {#if filteredCategories.length === 0}
+            <span class="dd-empty">Keine Kategorie gefunden</span>
+          {/if}
+        </div>
+      </FilterDropdown>
     </div>
   {/if}
 
@@ -415,34 +394,26 @@
   {#if showTags && tags.length > 0}
     <div class="filter-group">
       <span class="filter-label">Schlagwörter</span>
-      <div class="filter-dropdown-wrap tag">
-        <button class="dropdown-trigger" onclick={(e) => { e.stopPropagation(); showTagDD = !showTagDD; showChannelDD = false; showCategoryDD = false; }}>
-          {selectedTags.length === 0 ? 'Alle Tags' : `${selectedTags.length} ausgewählt`}
-          <i class="fa-solid fa-chevron-down dd-arrow" class:open={showTagDD}></i>
-        </button>
-        {#if showTagDD}
-          <div class="dropdown-panel dropdown-wide" onclick={(e) => e.stopPropagation()}>
-            <input class="dd-search" type="text" placeholder="Tag suchen… ({tags.length} gesamt)"
-                   value={tagSearch} oninput={(e) => tagSearch = e.target.value} />
-            <div class="dd-list">
-              {#each filteredTags as t (t.key ?? t.tag)}
-                <div class="dd-option" class:selected={selectedTagKeys.has(tagKey(t.key ?? t.tag))}
-                     onclick={() => toggleTag(t.tag)} role="option" tabindex="-1">
-                  <input type="checkbox" checked={selectedTagKeys.has(tagKey(t.key ?? t.tag))} tabindex="-1" />
-                  <span class="dd-name">{t.tag}</span>
-                  <span class="dd-count">{(t.count ?? 0).toLocaleString('de-DE')}</span>
-                </div>
-              {/each}
-              {#if filteredTags.length === 0}
-                <span class="dd-empty">Kein Tag gefunden</span>
-              {/if}
-              {#if !tagSearch && tags.length > 50}
-                <span class="dd-hint">Suche zeigt alle {tags.length} Tags</span>
-              {/if}
+      <FilterDropdown text={selectedTags.length === 0 ? 'Alle Tags' : `${selectedTags.length} ausgewählt`} wide={true}>
+        <input class="dd-search" type="text" placeholder="Tag suchen… ({tags.length} gesamt)"
+               value={tagSearch} oninput={(e) => tagSearch = e.target.value} />
+        <div class="dd-list">
+          {#each filteredTags as t (t.key ?? t.tag)}
+            <div class="dd-option" class:selected={selectedTagKeys.has(tagKey(t.key ?? t.tag))}
+                 onclick={() => toggleTag(t.tag)} role="option" tabindex="-1">
+              <input type="checkbox" checked={selectedTagKeys.has(tagKey(t.key ?? t.tag))} tabindex="-1" />
+              <span class="dd-name">{t.tag}</span>
+              <span class="dd-count">{(t.count ?? 0).toLocaleString('de-DE')}</span>
             </div>
-          </div>
-        {/if}
-      </div>
+          {/each}
+          {#if filteredTags.length === 0}
+            <span class="dd-empty">Kein Tag gefunden</span>
+          {/if}
+          {#if !tagSearch && tags.length > 50}
+            <span class="dd-hint">Suche zeigt alle {tags.length} Tags</span>
+          {/if}
+        </div>
+      </FilterDropdown>
     </div>
   {/if}
 
@@ -450,28 +421,56 @@
   {#if showLanguages && languageOptions.length > 0}
     <div class="filter-group">
       <span class="filter-label">Sprache</span>
-      <div class="filter-dropdown-wrap language">
-        <button class="dropdown-trigger" onclick={(e) => { e.stopPropagation(); showLanguageDD = !showLanguageDD; showChannelDD = false; showCategoryDD = false; showTagDD = false; }}>
-          {selectedLanguages.length === 0 ? 'Alle Sprachen' : selectedLanguages.length === 1
-            ? languageInfo($languageCatalog, selectedLanguages[0]).name : `${selectedLanguages.length} ausgewählt`}
-          <i class="fa-solid fa-chevron-down dd-arrow" class:open={showLanguageDD}></i>
-        </button>
-        {#if showLanguageDD}
-          <div class="dropdown-panel" onclick={(e) => e.stopPropagation()}>
-            <div class="dd-list">
-              {#each languageOptions as lang (lang.code)}
-                <div class="dd-option" class:selected={selectedLanguages.includes(lang.code)}
-                     onclick={() => toggleLanguage(lang.code)} role="option" tabindex="-1">
-                  <input type="checkbox" checked={selectedLanguages.includes(lang.code)} tabindex="-1" />
-                  <span class="dd-flagge" aria-hidden="true">{lang.flag || ''}</span>
-                  <span class="dd-name">{lang.name}</span>
-                  <span class="dd-count">{(lang.count ?? 0).toLocaleString('de-DE')}</span>
-                </div>
-              {/each}
+      <FilterDropdown text={selectedLanguages.length === 0 ? 'Alle Sprachen' : selectedLanguages.length === 1 ? languageInfo($languageCatalog, selectedLanguages[0]).name : `${selectedLanguages.length} ausgewählt`}>
+        <div class="dd-list">
+          {#each languageOptions as lang (lang.code)}
+            <div class="dd-option" class:selected={selectedLanguages.includes(lang.code)}
+                 onclick={() => toggleLanguage(lang.code)} role="option" tabindex="-1">
+              <input type="checkbox" checked={selectedLanguages.includes(lang.code)} tabindex="-1" />
+              <span class="dd-flagge" aria-hidden="true">{lang.flag || ''}</span>
+              <span class="dd-name">{lang.name}</span>
+              <span class="dd-count">{(lang.count ?? 0).toLocaleString('de-DE')}</span>
             </div>
-          </div>
-        {/if}
-      </div>
+          {/each}
+        </div>
+      </FilterDropdown>
+    </div>
+  {/if}
+
+  <!-- Dauer: Aufklappliste -->
+  {#if showDuration && durationAsMenu}
+    <div class="filter-group">
+      <span class="filter-label">Dauer</span>
+      <FilterDropdown text={durationText(duration) || 'Jede Dauer'}>
+        <div class="dd-list">
+          {#each DURATION_RANGES as dr}
+            {@const chosen = !customDurActive && selectedDurations.includes(dr.id)}
+            <div class="dd-option" class:selected={chosen} onclick={() => toggleDuration(dr.id)} role="option" tabindex="-1">
+              <input type="checkbox" checked={chosen} tabindex="-1" />
+              <span class="dd-name">{dr.label}</span>
+            </div>
+          {/each}
+        </div>
+        {@render customDuration()}
+      </FilterDropdown>
+    </div>
+  {/if}
+
+  <!-- Sehstand -->
+  {#if showWatchStates}
+    <div class="filter-group">
+      <span class="filter-label">Sehstand</span>
+      <FilterDropdown text={selectedStates.length === 0 ? 'Alle' : stateLabels(selectedStates)}>
+        <div class="dd-list">
+          {#each WATCH_STATES as ws}
+            <div class="dd-option" class:selected={selectedStates.includes(ws.id)}
+                 onclick={() => toggleState(ws.id)} role="option" tabindex="-1">
+              <input type="checkbox" checked={selectedStates.includes(ws.id)} tabindex="-1" />
+              <span class="dd-name">{ws.label}</span>
+            </div>
+          {/each}
+        </div>
+      </FilterDropdown>
     </div>
   {/if}
 
@@ -505,9 +504,19 @@
         <i class="fa-solid fa-tag"></i> {tag} <i class="fa-solid fa-xmark"></i>
       </button>
     {/each}
+    {#if durationAsMenu && durationText(duration)}
+      <button class="fbadge neutral" onclick={clearDuration}>
+        {durationText(duration)} <i class="fa-solid fa-xmark"></i>
+      </button>
+    {/if}
+    {#each selectedStates as id}
+      <button class="fbadge neutral" onclick={() => toggleState(id)}>
+        {stateLabels([id])} <i class="fa-solid fa-xmark"></i>
+      </button>
+    {/each}
     {#each selectedLanguages as code}
       {@const lang = languageInfo($languageCatalog, code)}
-      <button class="fbadge sprache" onclick={() => toggleLanguage(code)}>
+      <button class="fbadge neutral" onclick={() => toggleLanguage(code)}>
         {#if lang.flag}<span aria-hidden="true">{lang.flag}</span>{/if} {lang.name} <i class="fa-solid fa-xmark"></i>
       </button>
     {/each}
@@ -543,29 +552,20 @@
   .search-clear:hover { color: var(--tv-text); }
 
   .chip-row { display: flex; flex-wrap: wrap; gap: var(--tv-a2); }
-  .filter-chip, .dropdown-trigger {
+  .filter-chip {
     display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 var(--tv-a3);
     background: var(--tv-karte); border: 1px solid var(--tv-rand); border-radius: var(--tv-ecke);
     color: var(--tv-text-2); font: inherit; font-size: var(--tv-gr-klein); font-weight: 500;
     cursor: pointer; white-space: nowrap;
     transition: color var(--tv-schnell), border-color var(--tv-schnell), background var(--tv-schnell);
   }
-  .filter-chip:hover, .dropdown-trigger:hover { color: var(--tv-text); border-color: var(--tv-rand-stark); }
+  .filter-chip:hover { color: var(--tv-text); border-color: var(--tv-rand-stark); }
   .filter-chip.active {
     background: rgba(var(--tv-akzent-rgb), 0.12); border-color: rgba(var(--tv-akzent-rgb), 0.55); color: var(--tv-akzent);
   }
   .filter-chip.music-chip:first-of-type { margin-left: var(--tv-a2); }
 
-  .filter-dropdown-wrap { position: relative; }
-  .dd-arrow { font-size: 12px; transition: transform var(--tv-schnell); }
-  .dd-arrow.open { transform: rotate(180deg); }
-  .dropdown-panel {
-    position: absolute; top: calc(100% + 4px); left: 0; z-index: 100;
-    min-width: 260px; max-width: 360px; padding: var(--tv-a2);
-    background: var(--tv-karte); border: 1px solid var(--tv-rand-stark);
-    border-radius: var(--tv-ecke); box-shadow: var(--tv-schatten);
-  }
-  .dropdown-wide { min-width: 300px; max-width: 420px; }
+  /* Inhalt der Aufklapplisten (Knopf und Fläche: FilterDropdown) */
   .dd-search {
     width: 100%; height: 36px; padding: 0 var(--tv-a3); margin-bottom: var(--tv-a1);
     background: var(--tv-flaeche); border: 1px solid var(--tv-rand); border-radius: var(--tv-ecke);
@@ -607,7 +607,7 @@
   .fbadge.channel { background: rgba(192, 132, 252, 0.14); color: var(--tv-art-musik); }
   .fbadge.category { background: rgba(var(--tv-warnung-rgb), 0.14); color: var(--tv-warnung); }
   .fbadge.tag { background: rgba(var(--tv-erfolg-rgb), 0.14); color: var(--tv-erfolg); }
-  .fbadge.sprache { background: var(--tv-karte-2); color: var(--tv-text); }
+  .fbadge.neutral { background: var(--tv-karte-2); color: var(--tv-text); }
   .dd-flagge { width: 20px; flex-shrink: 0; text-align: center; font-size: 15px; }
   .fbadge:hover { border-color: currentColor; }
 
@@ -617,6 +617,7 @@
     background: var(--tv-karte); border: 1px solid var(--tv-rand); border-radius: var(--tv-ecke);
   }
   .dur-custom.active { border-color: rgba(var(--tv-akzent-rgb), 0.55); }
+  .dd-list + .dur-custom { margin-top: var(--tv-a2); }
   .dur-input {
     width: 52px; border: none; background: none; outline: none; text-align: center;
     color: var(--tv-text); font-family: var(--tv-schrift-zahl); font-size: var(--tv-gr-klein);

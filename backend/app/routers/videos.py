@@ -11,6 +11,7 @@ import logging
 from app.models.video import VideoCreate, VideoUpdate, VideoResponse, VideoListResponse, VideoInfo
 from app.models.language import LanguageBatchRequest, LanguageBatchResult
 from app.services.download_service import download_service
+from app.services import watch_state
 from app.services.metadata_service import metadata_service
 from app.database import db
 from app.utils.file_utils import now_sqlite
@@ -18,6 +19,9 @@ from app.utils.video_ids import is_source_video
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/videos", tags=["Videos"])
+
+# Einer oder mehrere Sehstände, kommagetrennt
+WATCH_STATES_PATTERN = "^({0})(,({0}))*$".format("|".join(watch_state.STATES))
 
 
 @router.get("", response_model=VideoListResponse)
@@ -39,6 +43,10 @@ async def list_videos(
     is_archived: Optional[bool] = None,
     is_music: Optional[bool] = None,
     has_extra_audio: Optional[bool] = None,
+    duration_min: Optional[int] = Query(None, ge=0, description="Dauer in Sekunden, mindestens"),
+    duration_max: Optional[int] = Query(None, ge=0, description="Dauer in Sekunden, höchstens"),
+    watch_states: Optional[str] = Query(None, pattern=WATCH_STATES_PATTERN,
+                                        description="Sehstand, kommagetrennt: new, started, finished"),
     language: Optional[list[str]] = Query(None, description="Sprachkürzel, mehrfach oder kommagetrennt; und = ohne Sprache"),
     with_language_counts: bool = False,
     after: Optional[str] = Query(None, description="Cursor (next_cursor der vorigen Seite): Seite direkt dahinter"),
@@ -58,6 +66,7 @@ async def list_videos(
             channel_id=channel_id, channel_ids=channel_ids,
             tag=tag, tags=tags, video_type=video_type, video_types=video_types,
             is_archived=is_archived, is_music=is_music, has_extra_audio=has_extra_audio,
+            duration_min=duration_min, duration_max=duration_max, watch_states=watch_states,
             languages=language_service.parse_filter(language), with_language_counts=with_language_counts,
             after=after,
         )
@@ -82,6 +91,10 @@ async def get_all_tags(
     search: Optional[str] = None,
     is_music: Optional[bool] = None,
     has_extra_audio: Optional[bool] = None,
+    duration_min: Optional[int] = Query(None, ge=0, description="Dauer in Sekunden, mindestens"),
+    duration_max: Optional[int] = Query(None, ge=0, description="Dauer in Sekunden, höchstens"),
+    watch_states: Optional[str] = Query(None, pattern=WATCH_STATES_PATTERN,
+                                        description="Sehstand, kommagetrennt: new, started, finished"),
 ):
     """Schlagwörter mit Anzahl ({tag, key, count}) — identische Filter wie
     /api/videos, damit die Leiste nur die Schlagwörter der angezeigten Videos
@@ -97,6 +110,9 @@ async def get_all_tags(
         search=search,
         is_music=is_music,
         has_extra_audio=has_extra_audio,
+        duration_min=duration_min,
+        duration_max=duration_max,
+        watch_states=watch_states,
     )
 
 
