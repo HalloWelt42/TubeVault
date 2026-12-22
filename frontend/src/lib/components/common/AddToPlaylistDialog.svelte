@@ -87,7 +87,7 @@
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="atpl-overlay" onclick={close} onkeydown={(e) => e.key === 'Escape' && close()}>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="atpl-dialog" onclick={(e) => e.stopPropagation()}>
+    <div class="atpl-dialog" role="dialog" aria-label="Zur Playlist hinzufügen" tabindex="-1" onclick={(e) => e.stopPropagation()}>
       <div class="atpl-header">
         <h3><i class="fa-solid fa-list-ul"></i> Zur Playlist hinzufügen</h3>
         <button class="atpl-close" onclick={close}><i class="fa-solid fa-xmark"></i></button>

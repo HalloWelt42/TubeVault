@@ -40,7 +40,7 @@
 
 ### Ansehen
 
-- **Wiedergabe:** Kapitel und Untertitel, mitlaufendes Transkript und Notizen in Markdown. Bekannte Werbestellen werden übersprungen.
+- **Wiedergabe:** Kapitel und Untertitel, mitlaufendes Transkript und Notizen in Markdown. Bekannte Werbestellen werden übersprungen. Tasten steuern Abspielen, Sprünge, Tempo, Kapitel, Vollbild und das nächste Video; `?` zeigt die Übersicht.
 - **Warteschlange:** Die Wiedergabe-Warteschlange aus Playlist, Favoriten oder Kategorie übersteht auch ein Neuladen der Seite.
 - **Downloads aus der Wiedergabe:** Video und Ton lassen sich direkt aus der Wiedergabe laden.
 - **Einordnung nach Quelle:** Ob Video, Short oder Livestream, sagt die Quelle selbst. Shorts lassen sich überall ausblenden.

@@ -39,6 +39,10 @@
   import { playlistIdOf, removeFromPlaylist } from '../lib/utils/playlistRemoval.js';
   import DeviceButton from '../lib/components/remote/DeviceButton.svelte';
   import CompatibleNotice from '../lib/components/watch/CompatibleNotice.svelte';
+  import PlayerHint from '../lib/components/watch/PlayerHint.svelte';
+  import ShortcutsCard from '../lib/components/overview/ShortcutsCard.svelte';
+  import { usePageKeys } from '../lib/stores/keyboard.js';
+  import { playerKeys } from '../lib/utils/playerKeys.js';
   import { PlayableSource } from '../lib/utils/playableSource.svelte.js';
 
   marked.setOptions({ breaks: true, gfm: true });
@@ -547,6 +551,26 @@
     if (neighbors.prev) navigate(`/watch/${neighbors.prev.id}`);
   }
 
+  // Tasten dieser Seite (utils/playerKeys.js); "?" zeigt sie unter dem Bild
+  let hintRef = $state(null);
+  let shortcutsEl = $state(null);
+  let showShortcuts = $state(false);
+  const keys = playerKeys({
+    el: () => videoEl,
+    chapters: () => chapters,
+    skipRanges: () => skipRanges,
+    next: () => skipNext(),
+    prev: () => skipPrev(),
+    hint: (icon, text) => hintRef?.show(videoEl, icon, text),
+  });
+  $effect(() => usePageKeys(keys));
+  $effect(() => {
+    const toggle = () => { showShortcuts = !showShortcuts; };
+    window.addEventListener('tubevault:show-shortcuts', toggle);
+    return () => window.removeEventListener('tubevault:show-shortcuts', toggle);
+  });
+  $effect(() => { shortcutsEl?.scrollIntoView({ block: 'nearest' }); });
+
   function playFromSidebar(index) {
     const id = playAtIndex(index);
     if (id) navigate(`/watch/${id}`);
@@ -842,6 +866,13 @@
       </div>
     {/if}
   </div>
+
+  <PlayerHint bind:this={hintRef} />
+  {#if showShortcuts}
+    <div bind:this={shortcutsEl}>
+      <ShortcutsCard pageKeys={videoEl ? keys : keys.filter((k) => k.always)} pageTitle="Wiedergabe" onclose={() => showShortcuts = false} />
+    </div>
+  {/if}
 
   <!-- Video-Details: immer gleiche Struktur -->
   <div class="video-details">

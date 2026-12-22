@@ -43,7 +43,7 @@
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="cd-overlay" onclick={cancel} onkeydown={onKeydown}>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="cd-dialog" onclick={(e) => e.stopPropagation()}>
+    <div class="cd-dialog" role="dialog" aria-label={title} tabindex="-1" onclick={(e) => e.stopPropagation()}>
       <div class="cd-icon" class:cd-danger={danger}>
         <i class="fa-solid {danger ? 'fa-triangle-exclamation' : 'fa-circle-question'}"></i>
       </div>

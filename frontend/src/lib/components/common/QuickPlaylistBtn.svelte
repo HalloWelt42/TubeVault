@@ -157,7 +157,7 @@
 
   {#if showPicker}
     <div class="qpl-picker-overlay" onclick={closePicker}></div>
-    <div class="qpl-picker" style="top:{pickerPos.top}px;left:{pickerPos.left}px">
+    <div class="qpl-picker" role="dialog" aria-label="Quick-Playlist wählen" style="top:{pickerPos.top}px;left:{pickerPos.left}px">
       <div class="qpl-picker-head">
         <span>Quick-Playlist wählen</span>
         <button class="qpl-picker-close" onclick={closePicker}><i class="fa-solid fa-xmark"></i></button>
