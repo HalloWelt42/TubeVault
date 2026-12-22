@@ -368,3 +368,14 @@ def test_bei_gleicher_groesse_entscheidet_der_titel():
     b = own_matching.KnownVideo("bbbbbbbbbbb", "Sauerteig Folge 176", None, None, 416, 500, in_library=True)
     index = own_matching.MatchIndex([a, b], [], [])
     assert own_matching.match(_facts("Sauerteig Folge 176", 415, 500), index).video_id == "bbbbbbbbbbb"
+
+
+async def test_ordner_entfernen_laesst_dateien_und_stand(test_db, collection, async_client_factory):
+    """Knopf "Ordner entfernen": nur der Eintrag geht, die Dateien und ihr Stand bleiben."""
+    datei = _video(collection, "K/Bleibt.mp4", title="Bleibt", duration=10)
+    folder_id, _ = await _scanned(collection)
+    async with await async_client_factory(own_collection.router) as client:
+        assert (await client.delete(f"/api/own-videos/folders/{folder_id}")).status_code == 200
+        assert folder_id not in [f["id"] for f in (await client.get("/api/own-videos/collection")).json()["folders"]]
+    assert datei.exists()
+    assert await test_db.fetch_val("SELECT COUNT(*) FROM own_files WHERE present = 1") == 1

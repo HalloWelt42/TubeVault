@@ -153,6 +153,19 @@
     try { await api.ownPauseFolder(id); await loadCollection(); } catch (e) { toast.error(e.message); }
   }
 
+  async function forget(target) {
+    const ok = await confirmRef.ask(`Ordner "${target.path || 'Ganze Sammlung'}" entfernen?`,
+      'Er verschwindet aus der Liste. Die Dateien und alles schon Eingeordnete bleiben, und du kannst ihn wieder einlesen.',
+      { confirmLabel: 'Entfernen' });
+    if (!ok) return;
+    try {
+      await api.ownForgetFolder(target.id);
+      toast.success('Ordner entfernt');
+      await loadCollection();
+      chooseFolder(folderId);      // loadCollection hat den nächsten gewählt
+    } catch (e) { toast.error(e.message); }
+  }
+
   function chooseFinding(id) {
     finding = finding === id ? '' : id;
     selectedId = null;
@@ -248,7 +261,7 @@
 
     {#if tab === 'einordnen' && collection?.folders.length}
       <FolderBar folders={collection.folders} candidates={collection.candidates} selectedId={folderId}
-                 onSelect={chooseFolder} onAdd={addFolder} onScan={scan} onPause={pause} />
+                 onSelect={chooseFolder} onAdd={addFolder} onScan={scan} onPause={pause} onForget={forget} busy={Boolean(collection.bulk)} />
       <div class="befunde">
         {#each FINDINGS as f (f.id)}
           {#if openCounts[f.id] || finding === f.id}

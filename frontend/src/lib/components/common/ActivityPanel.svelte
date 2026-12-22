@@ -226,6 +226,15 @@
     } catch {}
   }
 
+  async function unparkAll() {
+    try {
+      const { unparked } = await api.unparkAllJobs();
+      toast.success(unparked === 1 ? '1 Download wieder in der Warteschlange'
+        : `${unparked.toLocaleString('de-DE')} Downloads wieder in der Warteschlange`);
+      await loadJobs();
+    } catch (e) { toast.error(e.message); }
+  }
+
   async function cleanupDone() {
     try {
       await api.cleanupAllJobs();
@@ -622,6 +631,8 @@
         <span class="ubar-led lit" style="--c:var(--status-warning)">
           <i class="fa-solid fa-circle-pause"></i> {stats.parked}
         </span>
+        <button class="ubar-btn" onclick={unparkAll} title="Alle geparkten Downloads fortsetzen"
+                aria-label="Alle geparkten Downloads fortsetzen"><i class="fa-solid fa-rotate-left"></i></button>
       {/if}
 
       <span class="ubar-sep"></span>

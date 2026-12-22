@@ -3,13 +3,16 @@
   Zeigt sich nur, wenn ein Video zusätzliche Tonspuren hat. Umschalten
   zwischen Original und z.B. der deutschen Nachvertonung, ohne dass das
   Video doppelt gespeichert ist. Die Wahl gilt als Vorliebe für alle Videos.
+  Die gewählte Zusatzspur lässt sich löschen; ask stellt die Rückfrage (ConfirmDialog),
+  ondeleted kommt danach, weil ihre Untertitel mitgehen.
 -->
 <script>
   import { api } from '../../api/client.js';
+  import { toast } from '../../stores/notifications.js';
   import { followVideo, preferredLanguage, rememberLanguage } from '../../utils/audioTrackSync.js';
   import { videoSession } from '../../stores/videoSession.svelte.js';
 
-  let { videoId, videoEl, originalLanguage = null, mediaKey = 0 } = $props();
+  let { videoId, videoEl, originalLanguage = null, mediaKey = 0, ask, ondeleted = () => {} } = $props();
 
   const LANGUAGE_NAMES = { de: 'Deutsch', en: 'Englisch', fr: 'Französisch', es: 'Spanisch', it: 'Italienisch' };
 
@@ -34,6 +37,19 @@
   function choose(track) {
     activeId = track ? track.id : null;
     rememberLanguage(track ? track.language : '');
+  }
+
+  async function remove(track) {
+    const ok = await ask(`Tonspur "${track.label}" löschen?`,
+      'Die Tonspur und ihre Untertitel werden endgültig gelöscht. Das Video und sein Original-Ton bleiben.');
+    if (!ok) return;
+    try {
+      await api.deleteAudioTrack(videoId, track.id);
+      if (activeId === track.id) activeId = null;     // zurück zum Original, die Vorliebe bleibt
+      tracks = tracks.filter((t) => t.id !== track.id);
+      toast.success(`Tonspur gelöscht: ${track.label}`);
+      ondeleted();
+    } catch (e) { toast.error(e.message); }
   }
 
   // Video oder Datei gewechselt → Spuren neu lesen
@@ -64,6 +80,10 @@
         {track.label}
       </button>
     {/each}
+    {#if activeTrack}
+      <button class="track weg" onclick={() => remove(activeTrack)} title={`Tonspur "${activeTrack.label}" löschen`}
+              aria-label="Tonspur löschen"><i class="fa-solid fa-trash-can"></i></button>
+    {/if}
   </div>
   {#if activeTrack}
     <audio bind:this={audioEl} src={api.audioTrackUrl(videoId, activeTrack.id)} preload="auto"></audio>
@@ -82,5 +102,6 @@
     color: var(--text-secondary); font-size: 0.8rem; font-weight: 600; cursor: pointer;
   }
   .track:hover { color: var(--text-primary); }
+  .track.weg:hover { color: var(--status-error); }
   .track.on { background: var(--accent-primary); color: var(--accent-text); }
 </style>

@@ -12,6 +12,7 @@
   import { createListLoader } from '../../utils/listLoader.svelte.js';
   import { infiniteScroll } from '../../utils/infiniteScroll.js';
   import ConfirmDialog from '../common/ConfirmDialog.svelte';
+  import BlockedChannels from './BlockedChannels.svelte';
   import QuickPlaylistBtn from '../common/QuickPlaylistBtn.svelte';
   import StreamDialog from '../common/StreamDialog.svelte';
   import Marked from './Marked.svelte';
@@ -25,6 +26,7 @@
   let busy = $state(new Set());
   let streamDialog = $state(null);
   let confirmRef;
+  let blockedRef;
 
   const source = createListLoader(async (page) => {
     const result = await api.searchYouTubePaged(q, page, PER_PAGE);
@@ -101,9 +103,12 @@
       await api.blockChannel(video.channel_id, video.channel_name);
       source.items = source.items.filter((v) => v.channel_id !== video.channel_id);
       toast.success(`Gesperrt: ${video.channel_name}`);
+      blockedRef.refresh();
     } catch (e) { toast.error(e.message); }
   }
 </script>
+
+<BlockedChannels bind:this={blockedRef} onrelease={() => source.load(true)} />
 
 {#if channels.length}
   <div class="kanaele">

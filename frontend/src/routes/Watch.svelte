@@ -888,7 +888,8 @@
     <h1 class="video-title">{video.title || video.id}</h1>
 
     {#if !previewMode}
-      <AudioTrackSwitch videoId={video.id} {videoEl} originalLanguage={video.language} {mediaKey} />
+      <AudioTrackSwitch videoId={video.id} {videoEl} originalLanguage={video.language} {mediaKey}
+                        ask={(...frage) => confirmRef.ask(...frage)} ondeleted={() => loadSubtitles(video.id)} />
     {/if}
 
     <div class="video-meta-row">

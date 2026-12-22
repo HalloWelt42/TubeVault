@@ -15,6 +15,7 @@
     onAdd = () => {},         // (path) - neuen Ordner einlesen
     onScan = () => {},        // (folderId)
     onPause = () => {},       // (folderId)
+    onForget = () => {},      // (folder) - aus der Liste nehmen
   } = $props();
 
   let current = $derived(folders.find(f => f.id === selectedId) || null);
@@ -59,6 +60,9 @@
               title="Neue und geänderte Dateien einlesen, alle offenen neu abgleichen">
         <i class="fa-solid fa-rotate"></i> Neu einlesen</button>
     {/if}
+    <button class="tv-knopf" onclick={() => onForget(current)} disabled={busy}
+            title="Aus der Liste nehmen, die Dateien bleiben">
+      <i class="fa-solid fa-folder-minus"></i> Ordner entfernen</button>
 
     <span class="stand tv-klein">
       {#if !current.present}
