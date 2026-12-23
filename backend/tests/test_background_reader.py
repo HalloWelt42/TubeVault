@@ -77,3 +77,34 @@ async def test_getrennte_suche_laesst_keinen_helfer_offen(test_db):
     assert all(helfer._connection is None for helfer in test_db.search._helpers)
     await test_db.connect()
     assert all([await helfer.fetch_val("SELECT 1") for helfer in test_db.search._helpers])
+
+
+@pytest.mark.parametrize("schreiben", ["ueber_execute", "ueber_conn"])
+async def test_sperre_von_aussen_hinterlaesst_keine_alte_sicht(test_db, schreiben):
+    """Schreibt ein anderes Programm in die Datenbank, scheitert höchstens dieses eine Schreiben. Danach sieht TubeVault
+    den neuen Stand und schreibt weiter, ohne Neustart (HELF-288)."""
+    await test_db.conn.execute("PRAGMA busy_timeout=50")
+    neu = "INSERT INTO videos (id, title, status) VALUES (?, 'x', 'ready')"
+    aussen = sqlite3.connect(test_db.db_path, isolation_level=None)
+    try:
+        aussen.execute("BEGIN IMMEDIATE")
+        aussen.execute(neu, ("aussen",))
+        with pytest.raises(sqlite3.OperationalError, match="locked"):
+            await (test_db.execute if schreiben == "ueber_execute" else test_db.conn.execute)(neu, ("verloren",))
+        assert await test_db.fetch_val("SELECT COUNT(*) FROM videos") == 0
+        aussen.execute("COMMIT")
+        assert await test_db.fetch_val("SELECT id FROM videos") == "aussen"
+        await test_db.execute(neu, ("danach",))
+        assert aussen.execute("SELECT COUNT(*) FROM videos").fetchone()[0] == 2
+    finally:
+        aussen.close()
+
+
+async def test_fehler_ohne_sperre_verwirft_nichts(test_db):
+    """Ein doppelter Schlüssel ist keine Sperre: bereits Geschriebenes derselben Transaktion bleibt."""
+    neu = "INSERT INTO videos (id, title, status) VALUES (?, 'x', 'ready')"
+    await test_db.conn.execute(neu, ("eins",))
+    with pytest.raises(sqlite3.IntegrityError):
+        await test_db.conn.execute(neu, ("eins",))
+    await test_db.commit()
+    assert await test_db.background.fetch_val("SELECT COUNT(*) FROM videos") == 1

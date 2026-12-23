@@ -472,6 +472,29 @@ class ReadConnection(_Reading):
             self._connection = None
 
 
+def _release_after_lock(connection: aiosqlite.Connection) -> None:
+    """Scheitert ein Schreiben an einer Sperre von außen, die begonnene Transaktion gleich wieder schließen.
+
+    Python öffnet sie vor jedem Schreiben von selbst. Blieb sie nach "database is locked" offen, sah TubeVault bis zum
+    Neustart den alten Stand, und jedes weitere Schreiben scheiterte sofort (HELF-288). Verloren geht dabei nichts:
+    Hätte die Transaktion schon etwas geschrieben, gehörte ihr die Sperre und sie könnte nicht daran scheitern.
+    Greift an der Warteschlange von aiosqlite, damit auch Schreiben über db.conn abgedeckt ist."""
+    original = connection._execute
+
+    async def execute(fn, *args, **kwargs):
+        def run():
+            try:
+                return fn(*args, **kwargs)
+            except sqlite3.OperationalError as error:
+                if error.sqlite_errorcode & 0xFF == sqlite3.SQLITE_BUSY and connection._conn.in_transaction:
+                    connection._conn.rollback()
+                    logger.warning("Datenbank: Schreiben an einer Sperre von außen gescheitert, Transaktion geschlossen")
+                raise
+        return await original(run)
+
+    connection._execute = execute
+
+
 class SearchConnection(ReadConnection):
     """Verbindung der Suche, mit Helfern für verstreute Zeilen.
 
@@ -546,6 +569,7 @@ class Database(_Reading):
         self._connection.row_factory = aiosqlite.Row
         # Wer hält die eine Verbindung wie lange? Langsame Schritte ins Live-Log
         from app.services import db_watch
+        _release_after_lock(self._connection)
         db_watch.install(self._connection)
         await self._connection.execute("PRAGMA journal_mode=WAL")
         await self._connection.execute("PRAGMA foreign_keys=ON")

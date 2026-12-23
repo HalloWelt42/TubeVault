@@ -374,3 +374,62 @@ async def test_stand_der_videovektoren_liest_keine_vektoren(test_db):
     plan = await test_db.fetch_all(
         "EXPLAIN QUERY PLAN SELECT COUNT(*), COALESCE(MAX(updated_at), '') FROM video_embeddings WHERE model = 'm'")
     assert "COVERING INDEX" in plan[0]["detail"]
+
+
+# ─── Beschäftigter KI-Dienst (HELF-190) ───────────────────────────────
+
+@pytest.fixture
+async def leitstelle(ai, set_setting, monkeypatch):
+    """Weg über die Leitstelle; auskunft bestimmt, was sie auf die Einschätzung antwortet."""
+    auskunft = {"sofort": True, "wartezeit_s": 0.0, "abgelehnt": None}
+
+    async def einschaetzung(url, model):
+        return semantic_index.Estimate(**auskunft)
+    monkeypatch.setattr(semantic_index, "estimate", einschaetzung)
+    await set_setting("ai.route", "leitstelle")
+    await set_setting("ai.leitstelle_url", "http://leitstelle.test/v1")
+    semantic_index.reset_availability()
+    return auskunft
+
+
+async def test_erreichbarkeit_reiht_in_der_leitstelle_nichts_ein(ai, leitstelle):
+    leitstelle.update(sofort=False, wartezeit_s=500.0)
+    assert await semantic_index.available()              # beschäftigt ist nicht weg
+    assert ai["n"] == 0
+    leitstelle.update(abgelehnt="modell_fehlt")
+    semantic_index.reset_availability()
+    assert not await semantic_index.available()
+
+
+@pytest.mark.parametrize("sofort, wartezeit, sinngemaess", [
+    (True, 0.0, True), (False, 5.0, True), (False, 60.0, False), (False, None, False)])
+async def test_suche_wartet_nur_so_lange_wie_sinnvoll(ai, leitstelle, test_db, sofort, wartezeit, sinngemaess):
+    await _add(test_db, "sternvideo1", "Mond und Sterne")
+    await semantic_index.mark_missing()
+    await _index()
+    leitstelle.update(sofort=sofort, wartezeit_s=wartezeit)
+    vorher = ai["n"]
+    words, _, overview = await _search("Mond")
+    assert words == ["sternvideo1"]                      # Worttreffer gibt es immer
+    assert overview.semantic is sinngemaess
+    assert ai["n"] - vorher == (1 if sinngemaess else 0)
+
+
+async def test_bekannte_suche_fragt_den_beschaeftigten_dienst_nicht(ai, leitstelle, test_db):
+    await _add(test_db, "sternvideo1", "Mond und Sterne")
+    await semantic_index.mark_missing()
+    await _index()
+    await _search("Mond")
+    leitstelle.update(sofort=False, wartezeit_s=60.0)
+    assert (await _search("Mond"))[2].semantic is True
+
+
+async def test_gescheiterte_anfrage_wird_nicht_je_bereich_wiederholt(ai, leitstelle, monkeypatch):
+    versuche = []
+
+    async def scheitert(*args, **kwargs):
+        versuche.append(args[0])
+        raise TimeoutError
+    monkeypatch.setattr(semantic_index, "embed_texts", scheitert)
+    assert (await _search("Mond"))[2].semantic is False
+    assert versuche == [["Mond"]]

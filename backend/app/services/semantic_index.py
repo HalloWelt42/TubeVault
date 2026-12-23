@@ -31,6 +31,7 @@ from urllib.parse import quote
 
 import certifi
 import httpx
+from pydantic import BaseModel
 
 from app.database import db
 from app.services import setting_values, shared_cache
@@ -85,8 +86,10 @@ END;
 # während des Einbettens nicht lange hinter einem Stapel warten.
 _BATCH = 16
 _DESCRIPTION_CHARS = 1200
-_REQUEST_TIMEOUT_S = 60
-_QUERY_TIMEOUT_S = 4            # die Suche wartet nicht lange auf die KI
+_REQUEST_TIMEOUT_S = 300        # Stapelarbeit wartet in der Leitstelle, bis ein Rechner frei ist
+_QUERY_TIMEOUT_S = 10           # so lange darf das Rechnen einer Anfrage dauern
+_QUERY_WAIT_S = 10              # so lange wartet eine Suche vorher auf einen Platz; sonst gleich nur Wörter
+_PROBE_TIMEOUT_S = 4
 _AVAILABILITY_TTL_S = 60
 _IDLE_PAUSE_S = 300
 _START_DELAY_S = 45             # erst der Start, dann das Einbetten
@@ -226,6 +229,52 @@ async def embed_texts(texts: list[str], url: str, model: str, timeout: float,
     return [item["embedding"] for item in data]
 
 
+class Estimate(BaseModel):
+    """Auskunft der Leitstelle, was mit einer Einbettung jetzt geschähe (POST /v1/einschaetzung)."""
+    sofort: bool
+    wartezeit_s: Optional[float] = None         # None: unbekannt
+    abgelehnt: Optional[str] = None
+
+
+async def estimate(url: str, model: str) -> Estimate:
+    """Fragt nur nach, reiht nichts ein."""
+    async with ki_client(_PROBE_TIMEOUT_S) as client:
+        response = await client.post(f"{url}/einschaetzung", json={"model": model},
+                                     headers=await headers("Bedeutungssuche"))
+        response.raise_for_status()
+    return Estimate.model_validate(response.json())
+
+
+async def _probe(url: str, model: str) -> bool:
+    """Nimmt der KI-Dienst Einbettungen an? Die Leitstelle sagt es ohne Auftrag; eine Probe-Einbettung wartete dort
+    hinter anderer Arbeit, und ein beschäftigter Dienst galt als nicht erreichbar (HELF-190)."""
+    if await via_leitstelle():
+        return (await estimate(url, model)).abgelehnt is None
+    await embed_texts(["bereit"], url, model, timeout=_PROBE_TIMEOUT_S, purpose="Erreichbarkeit prüfen")
+    return True
+
+
+async def query_ready(query: str) -> bool:
+    """Vektor einer Suchanfrage besorgen, bevor die einzelnen Bereiche suchen (sie nehmen ihn aus dem Zwischenspeicher).
+    False: Es dauerte zu lange oder scheiterte, dann bleibt es bei den Worttreffern."""
+    cfg = await config()
+    if not cfg or not query.strip() or not await available():
+        return False
+    try:
+        if _query_key(query, cfg[1]) not in _query_cache and await via_leitstelle():
+            expected = await estimate(*cfg)
+            wait = 0 if expected.sofort else expected.wartezeit_s
+            if expected.abgelehnt or wait is None or wait > _QUERY_WAIT_S:
+                logger.info(f"[BEDEUTUNG] KI-Dienst beschäftigt (Wartezeit {wait} s), Suche nur nach Wörtern")
+                return False
+        await query_vector(query, *cfg)
+        return True
+    except Exception as e:
+        logger.info(f"[BEDEUTUNG] Suche nur nach Wörtern: {e.__class__.__name__}: {e}")
+        reset_availability()
+        return False
+
+
 async def available() -> bool:
     """Ist der KI-Dienst gerade erreichbar? (kurz zwischengespeichert)"""
     global _available
@@ -236,8 +285,7 @@ async def available() -> bool:
     ok = False
     if cfg:
         try:
-            await embed_texts(["bereit"], cfg[0], cfg[1], timeout=_QUERY_TIMEOUT_S, purpose="Erreichbarkeit prüfen")
-            ok = True
+            ok = await _probe(*cfg)
         except Exception as e:
             logger.debug(f"[BEDEUTUNG] KI-Dienst nicht erreichbar: {e.__class__.__name__}")
     _available = (time.time(), ok)
@@ -520,13 +568,18 @@ async def _chunk_vectors_of(chunk_ids: list[int]) -> dict[int, bytes]:
 _chunk_codes = _ChunkCodes()
 
 
+def _query_key(query: str, model: str) -> tuple[str, str]:
+    return model, query.strip().casefold()
+
+
 async def query_vector(query: str, url: str, model: str):
     """Vektor der Suchanfrage (normiert), aus dem Zwischenspeicher oder vom KI-Dienst."""
     import numpy as np
-    key = (model, query.strip().casefold())
+    key = _query_key(query, model)
     vector = _query_cache.get(key)
     if vector is None:
-        vector = (await embed_texts([query.strip()], url, model, timeout=_QUERY_TIMEOUT_S, purpose="Bedeutungssuche"))[0]
+        vector = (await embed_texts([query.strip()], url, model, timeout=_QUERY_WAIT_S + _QUERY_TIMEOUT_S,
+                                    purpose="Bedeutungssuche"))[0]
         if len(_query_cache) > 200:
             _query_cache.clear()
         _query_cache[key] = vector
