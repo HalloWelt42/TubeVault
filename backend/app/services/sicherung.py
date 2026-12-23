@@ -147,3 +147,21 @@ async def sichern(anlass: Anlass, ordner: Path, frontend_version: str | None = N
         meldung += f"; entfernt: {', '.join(entfernt)}"
     return SicherungsLauf(anlass=anlass, ausgang=ausgang, meldung=meldung, entfernt=entfernt,
                           filename=neu.name if neu else None, size=groesse)
+
+
+# Erst nach dem Start zur Ruhe kommen lassen, dann mehrmals am Tag nachsehen: Ein Rechner, der nachts aus ist, hat keine
+# feste Uhrzeit. Ob wirklich eine Sicherung entsteht, entscheidet die Regel in sichern().
+ERSTE_PRUEFUNG_S = 600
+PRUEFABSTAND_S = 6 * 3600
+
+
+async def loop() -> None:
+    """Regelmäßige Sicherung ohne Zeitplan des Rechners (TUBEVAULT_SICHERUNG_SELBST)."""
+    await asyncio.sleep(ERSTE_PRUEFUNG_S)
+    while True:
+        try:
+            lauf = await sichern(Anlass.REGELMAESSIG, config.BACKUP_DIR)
+            logger.info(f"[SICHERUNG] {lauf.meldung}")
+        except Exception as e:
+            logger.error(f"[SICHERUNG] Fehlgeschlagen: {e}")
+        await asyncio.sleep(PRUEFABSTAND_S)

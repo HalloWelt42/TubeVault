@@ -46,6 +46,9 @@ BACKUP_DIR = EXPORTS_DIR / "backups"
 SICHERUNG_ABSTAND_TAGE = int(os.getenv("TUBEVAULT_SICHERUNG_ABSTAND_TAGE") or 7)
 SICHERUNG_VOR_AUSROLLEN_AB_STUNDEN = int(os.getenv("TUBEVAULT_SICHERUNG_VOR_AUSROLLEN_AB_STUNDEN") or 24)
 SICHERUNG_BEHALTEN = max(1, int(os.getenv("TUBEVAULT_SICHERUNG_BEHALTEN") or 3))
+# Stößt TubeVault die regelmäßige Sicherung selbst an? Ab Werk ja (docker-compose.yml); aus, wo ein Zeitplan
+# scripts/backup_db.sh aufruft. Ohne Angabe aus, damit Entwicklung und Tests nichts anlegen
+SICHERUNG_SELBST = (os.getenv("TUBEVAULT_SICHERUNG_SELBST") or "false").strip().lower() in ("true", "1", "ja")
 # Prüfung "Videos ohne Datei" beim Start höchstens alle so viele Stunden (NETZ-37): ein Neustart durch den Wächter
 # nach einem kurzen Aussetzer des NAS ändert am Bestand nichts und löst keine neue Prüfung aus
 GHOST_PRUEFUNG_ABSTAND_STUNDEN = int(os.getenv("TUBEVAULT_GHOST_PRUEFUNG_ABSTAND_STUNDEN") or 24)
@@ -61,7 +64,7 @@ DEFAULT_FORMAT = os.getenv("DEFAULT_FORMAT", "mp4")
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", str(1024 * 1024)))  # 1MB
 
 # Versioning
-VERSION = "2.110.0"
+VERSION = "2.111.0"
 APP_NAME = "TubeVault"
 
 # CORS – immer offen, keine Einschränkungen

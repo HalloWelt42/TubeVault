@@ -129,13 +129,48 @@ Die Nachvertonung ist eine abschaltbare Erweiterung.
 
 ## Schnellstart
 
+TubeVault braucht nur Docker mit Compose und läuft auf arm64 und x86. Eigene KI-Dienste sind nicht nötig: Laden, Abspielen,
+Abos, Suche und Musik gehen ohne.
+
+**Linux und Mac**
+
 ```bash
-cp .env.example .env   # Ordner für Index und Medien sowie die Angaben des Nachvertoners eintragen
-./einrichten.sh        # legt die Ordner an, baut und startet (docker compose up -d --build)
+git clone https://github.com/HalloWelt42/TubeVault.git
+cd TubeVault
+./einrichten.sh
 ```
 
-Danach ist die Oberfläche unter `http://<host>:8032` erreichbar, die API-Dokumentation unter `http://<host>:8031/docs`.
-Die ganze Einrichtung mit Zugängen, Zeitplänen und Sicherung beschreibt [HANDBUCH.md](HANDBUCH.md).
+**Windows** mit Docker Desktop, in der PowerShell:
+
+```powershell
+git clone https://github.com/HalloWelt42/TubeVault.git
+cd TubeVault
+powershell -ExecutionPolicy Bypass -File .\einrichten.ps1
+```
+
+Das Skript legt die `.env` und die Datenordner an, baut und startet. Danach ist die Oberfläche unter
+`http://localhost:8032` erreichbar, die API-Dokumentation unter `http://localhost:8031/docs`. Die Daten liegen neben dem
+Projektordner in `tubevault-daten`; andere Ordner und Ports stehen in der `.env`.
+
+TubeVault hat keine eigene Anmeldung und ist deshalb ab Werk nur am eigenen Rechner erreichbar. Für andere Geräte im
+Heimnetz `TUBEVAULT_ADRESSE=0.0.0.0` in die `.env` eintragen und das Skript noch einmal aufrufen. Nie direkt ins Internet
+stellen.
+
+### Aktualisieren
+
+```bash
+git pull
+./einrichten.sh
+```
+
+Unter Windows wieder mit `einrichten.ps1`. Das Skript sichert zuerst die Datenbank und bricht ab, wenn das scheitert; danach
+stellt die neue Fassung sie von selbst um. Videos, Abos, Listen und Einstellungen bleiben. Fehlt die Datenbank, etwa weil
+eine Platte nicht eingehängt ist, hält das Skript an, statt leer neu anzufangen.
+
+Wer eine Fassung vor 2.78 nutzt, hat noch keine `.env`: Das Skript erkennt die alten Ordner und sagt, was einzutragen ist.
+
+Den Betrieb auf einem Raspberry Pi mit eigenen Diensten im Heimnetz, Zeitplänen und Anmeldung beschreibt
+[HANDBUCH.md](HANDBUCH.md).
 
 ## Speicher
 
@@ -146,8 +181,12 @@ TubeVault trennt Index und Medien bewusst auf zwei Platten:
 | Index: Datenbank, Vorschaubilder, Texte, Untertitel, `info.json` | schnelle Platte | `TUBEVAULT_INDEX` | `/srv/tubevault` |
 | Medien: nur Videos und Ton, dazu die Sicherungen der Datenbank | große Platte | `TUBEVAULT_MEDIEN` | `/mnt/platte/tubevault` |
 
-Beide Ordner sind Pflicht: `docker-compose.yml` hängt sie ein und startet ohne sie nicht. Vorlage ist `.env.example`
-(dort auch die Angaben des Nachvertoners); die `.env` liegt neben `docker-compose.yml` und nie im Repo. Die Datenbank ist nur der Index. Beschreibungen, Kapitel und Notizen liegen als Dateien im Texte-Verzeichnis, die Metadaten zusätzlich als `info.json` im Text-Ordner jedes Videos (`texts/<id>/`, gleich benannt wie der Video-Ordner).
+Beide Ordner sind Pflicht: `docker-compose.yml` hängt sie ein und startet ohne sie nicht. Vorlage ist `.env.example`; auf
+nur einer Platte liegen beide einfach nebeneinander. Die `.env` liegt neben `docker-compose.yml` und nie im Repo. Die Datenbank ist nur der Index. Beschreibungen, Kapitel und Notizen liegen als Dateien im Texte-Verzeichnis, die Metadaten zusätzlich als `info.json` im Text-Ordner jedes Videos (`texts/<id>/`, gleich benannt wie der Video-Ordner).
+
+Einmal in der Woche sichert TubeVault die Datenbank nach `exports/backups` bei den Medien und hält drei Stände. Unter
+Windows liegt die Datenbank selbst in einem Docker-Volume, weil sie dort auf einem eingehängten Ordner nicht sicher wäre;
+ihre Sicherungen und alles andere liegen in den Ordnern aus der `.env`.
 
 Zwei Quellen lassen sich wahlweise in der `.env` einbinden, beide nur lesend:
 

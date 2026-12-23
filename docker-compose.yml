@@ -1,20 +1,18 @@
-# TubeVault Docker Compose v1.3.0
+# TubeVault Docker Compose
 # © HalloWelt42 – Private Nutzung
 #
-# Backend: Port 8031
-# Frontend: Port 8032
+# Läuft überall, wo Docker läuft (Linux, Mac, Windows, arm64 und x86), ohne weitere Dienste. Einrichten und
+# aktualisieren mit einrichten.sh (Linux, Mac) oder einrichten.ps1 (Windows), siehe README.md.
 #
-# Container sind 100% unabhängig voneinander.
-# Gemeinsamer Projektordner, aber eigene Builds.
+# Ordner und Ports stehen in der .env neben dieser Datei (nie im Repo), Beispiele in .env.example:
+#   TUBEVAULT_INDEX    Index auf schneller Platte (data mit Datenbank und Texten samt info.json, thumbnails, avatars,
+#                      metadata, banners, subtitles)
+#   TUBEVAULT_MEDIEN   Medien auf großer Platte (videos, audio, exports); nur Video und Ton, dazu die Sicherungen der
+#                      Datenbank (NETZ-29)
 #
-# Ordner und Adressen des Betriebs stehen in der .env neben dieser Datei (nie im
-# Repo), Beispiele in .env.example:
-#   TUBEVAULT_INDEX    Index auf schneller Platte (data mit Datenbank und Texten samt
-#                      info.json, thumbnails, avatars, metadata, banners, subtitles,
-#                      nachvertoner)
-#   TUBEVAULT_MEDIEN   Medien auf großer Platte (videos, audio, exports); nur Video
-#                      und Ton, dazu die Sicherungen der Datenbank (NETZ-29)
-#   NACHVERTONER_*     Schlüsseldatei, Hausstelle, Vertonung und Kellerwolke
+# Zusätze kommen aus eigenen Dateien, die COMPOSE_FILE in der .env nennt:
+#   deploy/hausdienste.compose.yml          eigene KI-Dienste im Heimnetz: Zertifikat der Hausstelle und Nachvertoner
+#   deploy/datenbank-volume.compose.yml     Datenbank in einem Docker-Volume (Windows)
 
 services:
   # ==========================================
@@ -25,9 +23,10 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: tubevault-backend
-    # nur am Pi selbst (HELF-169): im Heimnetz über den Vorbau des Pi (HTTPS), die Oberfläche reicht /api durch
+    # Ab Werk nur an diesem Rechner erreichbar (HELF-169): TubeVault hat keine eigene Anmeldung. Die Oberfläche reicht
+    # /api durch, fürs Heimnetz genügt deshalb ihr Port (TUBEVAULT_ADRESSE)
     ports:
-      - "127.0.0.1:8031:8031"
+      - "127.0.0.1:${TUBEVAULT_BACKEND_PORT:-8031}:8031"
     volumes:
       # Basis: DB + temp auf schneller Platte
       - ${TUBEVAULT_INDEX:?TUBEVAULT_INDEX fehlt in .env (Index auf schneller Platte)}/data:/app/data
@@ -49,12 +48,8 @@ services:
       # Eigene Musiksammlung (FLAC usw.) als zweite Quelle der Musik, nur lesend:
       # mit TUBEVAULT_MUSIC_SOURCE in der .env der Musikordner, sonst ein leerer Ordner.
       - ${TUBEVAULT_MUSIC_SOURCE:-${TUBEVAULT_INDEX:?}/data/musik}:/app/data/musik:ro
-      # Zertifikat der Hausstelle (dasselbe wie für den Nachvertoner): ihm vertraut der KI-Client, damit die
-      # Leitstelle über HTTPS geht
-      - ${NACHVERTONER_CA:?NACHVERTONER_CA fehlt in .env (Zertifikat der Hausstelle)}:/zertifikate/rootCA.pem:ro
     environment:
       - PYTHONUNBUFFERED=1
-      - TUBEVAULT_CA_DATEI=/zertifikate/rootCA.pem
       # Zeitzone für Tageszähler und das nächtliche Drip-Fenster. Zeitstempel in
       # der Datenbank bleiben davon unabhängig Weltzeit (UTC).
       - TZ=${TZ:-Europe/Berlin}
@@ -62,14 +57,15 @@ services:
       - TUBEVAULT_CONFIG_DIR=/app/config
       - MAX_CONCURRENT_DOWNLOADS=1
       - DEFAULT_QUALITY=720p
-      # Abrufe bei der Quelle über IPv6: die IPv4-Adresse des Anschlusses wird
-      # für Untertitel abgewiesen (429), über IPv6 kommt derselbe Abruf durch.
-      # 6 = IPv6, 4 = IPv4, leer = das Betriebssystem entscheidet.
-      - TUBEVAULT_SOURCE_IP=${TUBEVAULT_SOURCE_IP:-6}
+      # Adressfamilie für Abrufe bei der Quelle: 6 = IPv6, 4 = IPv4, leer = das Betriebssystem entscheidet. Mit 6
+      # oder 4 weicht TubeVault bei einer Sperre auf die andere aus; 6 braucht TUBEVAULT_IPV6=true
+      - TUBEVAULT_SOURCE_IP=${TUBEVAULT_SOURCE_IP:-}
       # Sicherungsregel der Datenbank wahlweise aus der .env; leer gelten die Vorgaben in backend/app/config.py
       - TUBEVAULT_SICHERUNG_ABSTAND_TAGE=${TUBEVAULT_SICHERUNG_ABSTAND_TAGE:-}
       - TUBEVAULT_SICHERUNG_VOR_AUSROLLEN_AB_STUNDEN=${TUBEVAULT_SICHERUNG_VOR_AUSROLLEN_AB_STUNDEN:-}
       - TUBEVAULT_SICHERUNG_BEHALTEN=${TUBEVAULT_SICHERUNG_BEHALTEN:-}
+      # TubeVault stößt die regelmäßige Sicherung selbst an; false, wenn ein Zeitplan scripts/backup_db.sh aufruft
+      - TUBEVAULT_SICHERUNG_SELBST=${TUBEVAULT_SICHERUNG_SELBST:-true}
     restart: unless-stopped
     # Grenze offener Dateien/Verbindungen deutlich über dem Standard (1024)
     ulimits:
@@ -84,7 +80,6 @@ services:
       start_period: 15s
     networks:
       - tubevault-net
-    # Pi 5 Optimierungen
     deploy:
       resources:
         limits:
@@ -98,9 +93,9 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: tubevault-frontend
-    # nur am Pi selbst (HELF-169): im Heimnetz über den Vorbau des Pi (HTTPS), die frühere Adresse leitet dorthin um
+    # Ab Werk nur an diesem Rechner; TUBEVAULT_ADRESSE=0.0.0.0 öffnet die Oberfläche fürs Heimnetz, ohne Anmeldung
     ports:
-      - "127.0.0.1:8032:80"
+      - "${TUBEVAULT_ADRESSE:-127.0.0.1}:${TUBEVAULT_FRONTEND_PORT:-8032}:80"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:80"]
@@ -133,51 +128,10 @@ services:
         limits:
           memory: 512M
 
-  # ==========================================
-  # NACHVERTONER – holt Vertonungen und KI-Transkripte ab und gibt sie an
-  # die Vertonung und die Transkription (eigenes Programm, nachvertoner/README.md)
-  # ==========================================
-  tubevault-nachvertoner:
-    build:
-      context: ./nachvertoner
-    container_name: tubevault-nachvertoner
-    restart: unless-stopped
-    user: "1000:1000"
-    depends_on:
-      - tubevault-backend
-    environment:
-      NACHVERTONER_TUBEVAULT: http://tubevault-backend:8031
-      NACHVERTONER_SCHLUESSEL_DATEI: /geheim/schluessel
-      NACHVERTONER_CA_DATEI: /zertifikate/rootCA.pem
-      NACHVERTONER_ARBEIT: /arbeit
-      NACHVERTONER_VERTONUNG: ${NACHVERTONER_VERTONUNG:?NACHVERTONER_VERTONUNG fehlt in .env (Adresse der Vertonung)}
-      NACHVERTONER_KELLERWOLKE: ${NACHVERTONER_KELLERWOLKE:?NACHVERTONER_KELLERWOLKE fehlt in .env (Adresse der Kellerwolke)}
-    # weitere Angaben (Vorgabestimme, Takt) wahlweise in nachvertoner/.env, nur auf dem Pi
-    env_file:
-      - path: ./nachvertoner/.env
-        required: false
-    volumes:
-      # App-Schlüssel des Zugangs "Nachvertoner" der Kellerwolke (Datei, 600) und die Hausstelle der Vertonung
-      - ${NACHVERTONER_SCHLUESSEL:?NACHVERTONER_SCHLUESSEL fehlt in .env (Datei mit dem App-Schlüssel)}:/geheim/schluessel:ro
-      - ${NACHVERTONER_CA:?NACHVERTONER_CA fehlt in .env (Zertifikat der Hausstelle)}:/zertifikate/rootCA.pem:ro
-      # Arbeitsdateien (Video und Ton eines Auftrags, danach wieder weg)
-      - ${TUBEVAULT_INDEX:?}/nachvertoner:/arbeit
-      - /etc/localtime:/etc/localtime:ro
-      # ffmpeg und ffprobe vom Pi, nur lesend
-      - /usr/bin/ffmpeg:/host/usr/bin/ffmpeg:ro
-      - /usr/bin/ffprobe:/host/usr/bin/ffprobe:ro
-      - /usr/lib/aarch64-linux-gnu:/host/usr/lib/aarch64-linux-gnu:ro
-    networks:
-      - tubevault-net
-    deploy:
-      resources:
-        limits:
-          memory: 512M
-
 networks:
   tubevault-net:
     name: tubevault-net
     driver: bridge
-    # IPv6 für den Weg zur Quelle (siehe TUBEVAULT_SOURCE_IP); Docker vergibt
-    # ein lokales IPv6-Netz und leitet über die IPv6-Adresse des Pi nach außen.
-    enable_ipv6: true
+    # IPv6 für den Weg zur Quelle (siehe TUBEVAULT_SOURCE_IP); Docker vergibt ein lokales IPv6-Netz und leitet über
+    # die IPv6-Adresse des Rechners nach außen. Ab Werk aus: nicht jeder Rechner und Anschluss kann es.
+    enable_ipv6: ${TUBEVAULT_IPV6:-false}

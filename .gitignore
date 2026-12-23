@@ -27,6 +27,8 @@ config/*.secret.*
 config/cookies.txt
 config/cookies-login.txt
 config/cookies*.txt
+# Merker von einrichten.sh und einrichten.ps1
+config/.eingerichtet
 
 # Daten, die im Projektordner landen könnten (eigentlich alle unter TUBEVAULT_INDEX und TUBEVAULT_MEDIEN)
 data/

@@ -1,0 +1,2 @@
+# Zeilenenden immer LF, auch bei einem Klon unter Windows: Skripte mit CRLF starten im Container nicht
+* text=auto eol=lf

@@ -14,7 +14,7 @@ schluessel_orte:
   - "Pi: `{{umgebung:NACHVERTONER_SCHLUESSEL}}`, Modus 0600 (App-Schlüssel des Nachvertoners bei der Kellerwolke)"
   - "Datenbank: Schlüssel der Leitstelle in den Einstellungen von TubeVault"
 einrichten: einrichten.sh
-stand: 1de3267
+stand: 1a1a785
 ---
 
 # TubeVault
@@ -27,7 +27,7 @@ Notizen liegen als Dateien neben den Videos. KI-Aufgaben gehen über die [[Leits
 von TubeVault und lässt sie über die [[Vertonung]] sprechen; er meldet sich mit einem App-Schlüssel der
 [[Kellerwolke]] an.
 
-Auf dem Pi laufen vier Container aus `docker-compose.yml` im Klon `{{wurzel}}`: Backend (Schnittstelle, Port
+Auf dem Pi laufen vier Container aus `docker-compose.yml` und `deploy/hausdienste.compose.yml` im Klon `{{wurzel}}`: Backend (Schnittstelle, Port
 {{port:docker-compose.yml/tubevault-backend}}), Oberfläche (nginx, Port {{port:docker-compose.yml/tubevault-frontend}}),
 der Token-Dienst für den Abruf und der Nachvertoner. Beide Ports gelten nur am Pi selbst (127.0.0.1); im Heimnetz
 erreicht man TubeVault nur über den [[Vorbau]] des Pi (HTTPS, Anmeldung mit dem Konto der [[Kellerwolke]], Programme
@@ -65,13 +65,14 @@ Probe: `git -C {{wurzel}} log --oneline -1` nennt den Stand.
 
 ### 2. Ordner, Adressen und Zugänge
 
-Im Klon `cp .env.example .env` und eintragen: `TUBEVAULT_INDEX`, `TUBEVAULT_MEDIEN` und die vier Angaben
-`NACHVERTONER_*` (im Verbund gibt `handbuch ziel tubevault --env` die Zeilen aus); wahlweise `TUBEVAULT_SCAN_SOURCE`
+Im Klon `cp .env.example .env` und eintragen: `TUBEVAULT_INDEX`, `TUBEVAULT_MEDIEN`, die vier Angaben
+`NACHVERTONER_*` und `COMPOSE_FILE=docker-compose.yml:deploy/hausdienste.compose.yml`; die Zeile schaltet die eigenen
+Dienste dazu, fehlt sie, trägt `einrichten.sh` sie nach (im Verbund gibt `handbuch ziel tubevault --env` die Zeilen aus); wahlweise `TUBEVAULT_SCAN_SOURCE`
 und `TUBEVAULT_MUSIC_SOURCE`. Aus der Sicherung `config/` (mit `cookies.txt`) und die Schlüsseldatei zurücklegen.
 Frisch: die Anmeldedaten der Videoplattform als `config/cookies.txt` ablegen, in der [[Kellerwolke]] einen App-Zugang
 für den Nachvertoner anlegen und als einzige Zeile in `{{umgebung:NACHVERTONER_SCHLUESSEL}}` schreiben (Modus 0600).
 
-Probe: `grep -c -E '^(TUBEVAULT_INDEX|TUBEVAULT_MEDIEN|NACHVERTONER_[A-Z]+)=' {{wurzel}}/.env` meldet 6,
+Probe: `grep -c -E '^(TUBEVAULT_INDEX|TUBEVAULT_MEDIEN|NACHVERTONER_[A-Z]+|COMPOSE_FILE)=' {{wurzel}}/.env` meldet 7,
 `stat -c %a {{umgebung:NACHVERTONER_SCHLUESSEL}}` meldet 600, und `ls {{wurzel}}/config/cookies.txt` findet die Datei.
 
 ### 3. Einrichten und starten
@@ -83,7 +84,8 @@ an, baut und startet alle Container (`docker compose up -d --build`). Aus der Si
 TubeVault legt nie von selbst eine neue Datenbank an: Fehlt sie, startet das Backend nicht (meist ist dann ein
 Laufwerk nicht eingehängt). Findet `einrichten.sh` keine Datenbank, legt es die Marke
 `{{umgebung:TUBEVAULT_INDEX}}/data/db/.neu-einrichten` an; nur damit entsteht beim ersten Start eine neue, und das
-Backend entfernt die Marke danach.
+Backend entfernt die Marke danach. War TubeVault hier schon eingerichtet (`config/.eingerichtet`), hält das Skript
+stattdessen an; `--neu` erlaubt es bewusst. Eine vorhandene Datenbank sichert es vor jedem Aktualisieren.
 
 Probe: `curl -s http://127.0.0.1:{{port:docker-compose.yml/tubevault-backend}}/api/system/health` auf dem Pi antwortet,
 und die Oberfläche über den [[Vorbau]] des Pi zeigt Bibliothek und Abos.
@@ -133,6 +135,8 @@ entsteht, entscheidet TubeVault selbst nach dem Alter der jüngsten, nicht der T
 - regelmäßig (Zeitplan sonntags um 3 Uhr, Schritt 4): frühestens am siebten Kalendertag nach der jüngsten Sicherung;
 - vor dem Ausrollen: im Klon `scripts/backup_db.sh --vor-ausrollen`, solange die bisherige Fassung noch läuft; es
   sichert nur, wenn die jüngste älter als 24 Stunden ist;
+- ohne Zeitplan stößt TubeVault die regelmäßige Sicherung selbst an (`TUBEVAULT_SICHERUNG_SELBST`, auf dem Pi durch
+  `deploy/hausdienste.compose.yml` aus);
 - von Hand: Einstellungen, Tab Sicherung, "Jetzt sichern";
 - nie ohne Änderung: sind Datenbank und `-wal` älter als die jüngste Sicherung, entsteht keine neue;
 - jeder Lauf behält höchstens drei Stände (`tubevault_backup_*.db`, nach Änderungszeit), auch wenn keine neue entsteht;
@@ -150,6 +154,8 @@ Probe wie in Schritt 3.
 
 ## Wenn etwas klemmt
 
+- Nach dem Aktualisieren antwortet die KI nicht und `docker compose ps` zeigt keinen Nachvertoner: in der `.env` fehlt
+  `COMPOSE_FILE` (Schritt 2).
 - `docker compose` meldet "required variable ... is missing": die `.env` fehlt oder ihr fehlt eine Angabe (Schritt 2).
 - Downloads scheitern: die Anmeldedaten sind abgelaufen (`logs/cookies-refresh.log`), oder der Token-Dienst läuft nicht
   (`docker compose ps`).

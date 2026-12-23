@@ -33,7 +33,7 @@ kodiert). Gewandelt wird im Tondienst auf dem Mac.
 
 ## Betrieb
 
-Als Container `tubevault-nachvertoner` in `docker-compose.yml`, auf dem Pi
+Als Container `tubevault-nachvertoner` in `deploy/hausdienste.compose.yml`, auf dem Pi
 mit TubeVault ausgerollt. Er braucht:
 
 - den App-Schlüssel des Zugangs "Nachvertoner" der Kellerwolke als Datei

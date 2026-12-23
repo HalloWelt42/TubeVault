@@ -1,0 +1,63 @@
+# Eigene Dienste im Heimnetz, zusätzlich zu docker-compose.yml: das Zertifikat der Hausstelle, dem der KI-Client für die
+# Leitstelle über HTTPS vertraut, der Nachvertoner (nachvertoner/README.md) und Abrufe über IPv6. Ohne diese Datei läuft
+# TubeVault vollständig, nur ohne Nachvertonung.
+#
+# Einschalten in der .env (einrichten.sh trägt die Zeile nach, wenn die Angaben NACHVERTONER_* da sind):
+#   COMPOSE_FILE=docker-compose.yml:deploy/hausdienste.compose.yml
+# Pfade gelten ab dem Hauptordner, nicht ab deploy/. Der Nachvertoner nutzt ffmpeg des Rechners und läuft deshalb nur
+# unter 64-Bit-Linux auf arm64 (Raspberry Pi).
+services:
+  tubevault-backend:
+    volumes:
+      - ${NACHVERTONER_CA:?NACHVERTONER_CA fehlt in .env (Zertifikat der Hausstelle)}:/zertifikate/rootCA.pem:ro
+    environment:
+      - TUBEVAULT_CA_DATEI=/zertifikate/rootCA.pem
+      # Die IPv4-Adresse des Anschlusses wird für Untertitel abgewiesen (429), über IPv6 kommt derselbe Abruf durch
+      - TUBEVAULT_SOURCE_IP=${TUBEVAULT_SOURCE_IP:-6}
+      # hier ruft der Zeitplan scripts/backup_db.sh auf (HANDBUCH.md, Schritt 4)
+      - TUBEVAULT_SICHERUNG_SELBST=${TUBEVAULT_SICHERUNG_SELBST:-false}
+
+  # ==========================================
+  # NACHVERTONER – holt Vertonungen und KI-Transkripte ab und gibt sie an
+  # die Vertonung und die Transkription (eigenes Programm, nachvertoner/README.md)
+  # ==========================================
+  tubevault-nachvertoner:
+    build:
+      context: ./nachvertoner
+    container_name: tubevault-nachvertoner
+    restart: unless-stopped
+    user: "1000:1000"
+    depends_on:
+      - tubevault-backend
+    environment:
+      NACHVERTONER_TUBEVAULT: http://tubevault-backend:8031
+      NACHVERTONER_SCHLUESSEL_DATEI: /geheim/schluessel
+      NACHVERTONER_CA_DATEI: /zertifikate/rootCA.pem
+      NACHVERTONER_ARBEIT: /arbeit
+      NACHVERTONER_VERTONUNG: ${NACHVERTONER_VERTONUNG:?NACHVERTONER_VERTONUNG fehlt in .env (Adresse der Vertonung)}
+      NACHVERTONER_KELLERWOLKE: ${NACHVERTONER_KELLERWOLKE:?NACHVERTONER_KELLERWOLKE fehlt in .env (Adresse der Kellerwolke)}
+    # weitere Angaben (Vorgabestimme, Takt) wahlweise in nachvertoner/.env, nur auf dem Pi
+    env_file:
+      - path: ./nachvertoner/.env
+        required: false
+    volumes:
+      # App-Schlüssel des Zugangs "Nachvertoner" der Kellerwolke (Datei, 600) und die Hausstelle der Vertonung
+      - ${NACHVERTONER_SCHLUESSEL:?NACHVERTONER_SCHLUESSEL fehlt in .env (Datei mit dem App-Schlüssel)}:/geheim/schluessel:ro
+      - ${NACHVERTONER_CA:?NACHVERTONER_CA fehlt in .env (Zertifikat der Hausstelle)}:/zertifikate/rootCA.pem:ro
+      # Arbeitsdateien (Video und Ton eines Auftrags, danach wieder weg)
+      - ${TUBEVAULT_INDEX:?}/nachvertoner:/arbeit
+      - /etc/localtime:/etc/localtime:ro
+      # ffmpeg und ffprobe vom Pi, nur lesend
+      - /usr/bin/ffmpeg:/host/usr/bin/ffmpeg:ro
+      - /usr/bin/ffprobe:/host/usr/bin/ffprobe:ro
+      - /usr/lib/aarch64-linux-gnu:/host/usr/lib/aarch64-linux-gnu:ro
+    networks:
+      - tubevault-net
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+networks:
+  tubevault-net:
+    enable_ipv6: ${TUBEVAULT_IPV6:-true}

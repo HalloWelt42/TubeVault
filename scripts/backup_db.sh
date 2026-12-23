@@ -26,10 +26,11 @@ KLON="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=umgebung.sh
 . "$KLON/scripts/umgebung.sh"
 # Ordner der Medien wie in docker-compose.yml: TUBEVAULT_MEDIEN aus der .env des Klons
-MEDIEN="${TUBEVAULT_MEDIEN:-$(env_wert TUBEVAULT_MEDIEN)}"
+MEDIEN="${TUBEVAULT_MEDIEN:-$(ordner_wert TUBEVAULT_MEDIEN)}"
 [ -n "$MEDIEN" ] || { echo "TUBEVAULT_MEDIEN fehlt in $KLON/.env"; exit 1; }
 
-API="http://127.0.0.1:8031"   # nicht localhost: das führt auf dem Pi zu ::1, dort lauscht der Container nicht
+PORT="$(env_wert TUBEVAULT_BACKEND_PORT)"
+API="http://127.0.0.1:${PORT:-8031}"   # nicht localhost: das führt auf dem Pi zu ::1, dort lauscht der Container nicht
 BACKUP_DIR="$MEDIEN/exports/backups"   # exports liegt bei den Medien (große Platte)
 LOG_DIR="$KLON/logs"
 

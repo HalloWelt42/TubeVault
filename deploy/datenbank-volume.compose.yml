@@ -1,0 +1,15 @@
+# Datenbank in einem Docker-Volume, zusätzlich zu docker-compose.yml. Für Windows: Dort liegen Ordner des Rechners für
+# Docker hinter einer Netzfreigabe, und die Datenbank verträgt keine Netzlaufwerke. Alles andere bleibt in den Ordnern
+# aus der .env, auch die Sicherungen der Datenbank (exports/backups unter TUBEVAULT_MEDIEN).
+#
+# einrichten.ps1 legt das Volume an und trägt COMPOSE_FILE in die .env ein. "external" schützt es: docker compose down
+# mit --volumes löscht es nicht.
+services:
+  tubevault-backend:
+    volumes:
+      - tubevault-datenbank:/app/data/db
+
+volumes:
+  tubevault-datenbank:
+    name: ${TUBEVAULT_DATENBANK_VOLUME:-tubevault-datenbank}
+    external: true

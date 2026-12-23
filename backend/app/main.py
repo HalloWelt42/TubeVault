@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from app.config import (
     VERSION, APP_NAME, HOST, PORT,
     CORS_ORIGINS, THUMBNAILS_DIR, SUBTITLES_DIR, AVATARS_DIR, DATA_DIR,
-    ensure_directories,
+    ensure_directories, SICHERUNG_SELBST,
 )
 from app.database import db
 from app.services.download_service import download_service
@@ -244,6 +244,10 @@ async def lifespan(app: FastAPI):
                           _backfill_banners, auto_restart=False, essential=False)
     task_manager.register("userdata_export", "Nutzerdaten sichern (täglich)",
                           _userdata_export_loop, auto_restart=True, essential=False)
+    if SICHERUNG_SELBST:
+        from app.services import sicherung
+        task_manager.register("sicherung", "Datenbank regelmäßig sichern",
+                              sicherung.loop, auto_restart=True, essential=False)
     from app.services import search_index
     task_manager.register("type_check", "Video-Typen bei der Quelle prüfen",
                           video_classifier.verify_backlog, auto_restart=True, essential=False)
