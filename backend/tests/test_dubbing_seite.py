@@ -136,7 +136,7 @@ async def test_zaehlung_je_reiter(client, videos, test_db):
     await _request(test_db, "en3", "cancelled")
 
     overview = (await client.get("/api/dubbing/overview")).json()
-    assert overview["tabs"] == {"all": 7, "working": 1, "queued": 2, "done": 2, "error": 1}
+    assert overview["tabs"] == {"all": 7, "working": 1, "queued": 2, "done": 2, "error": 1, "hidden": 0}
     assert overview["counts"]["cancelled"] == 1
 
     everything = (await client.get("/api/dubbing/requests?tab=all")).json()

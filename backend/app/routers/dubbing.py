@@ -139,9 +139,29 @@ async def cancel_dubbing(request_id: int):
     return {"cancelled": True}
 
 
+class HideRequest(BaseModel):
+    ids: Optional[list[int]] = None    # leer = alle fertigen
+
+
+class UnhideRequest(BaseModel):
+    ids: list[int]
+
+
+@router.post("/api/dubbing/hide")
+async def hide_dubbings(request: HideRequest):
+    """Abgeschlossene Aufträge aus der Liste ausblenden; Auftrag und Tonspur
+    bleiben. Die Antwort nennt die betroffenen, passend für unhide."""
+    return {"ids": await dubbing.hide(request.ids)}
+
+
+@router.post("/api/dubbing/unhide")
+async def unhide_dubbings(request: UnhideRequest):
+    return {"ids": await dubbing.unhide(request.ids)}
+
+
 @router.delete("/api/dubbing/requests/{request_id}")
 async def remove_dubbing(request_id: int, with_track: bool = False):
-    """Abgeschlossenen Auftrag aus der Liste nehmen. Die fertige Tonspur
+    """Abgeschlossenen Auftrag endgültig entfernen. Die fertige Tonspur
     bleibt, außer with_track=true: dann wird sie mit gelöscht."""
     outcome = await dubbing.remove(request_id, with_track)
     if outcome == "missing":

@@ -16,6 +16,7 @@ Was die Seite Nachvertonung zeigt, entsteht hier: Zählungen je Reiter, die
 Schritte laufender Aufträge (services/dubbing_steps.py), das letzte
 Lebenszeichen des Nachvertoners und die Stimmen samt Hörprobe.
 """
+import json
 import logging
 import time
 from typing import Literal, Optional
@@ -42,7 +43,8 @@ CREATE TABLE IF NOT EXISTS dub_requests (
     created_at TEXT DEFAULT (datetime('now')),
     claimed_at TEXT,
     heartbeat_at TEXT,
-    finished_at TEXT
+    finished_at TEXT,
+    hidden_at TEXT                        -- aus der Liste ausgeblendet; Auftrag und Tonspur bleiben
 );
 CREATE INDEX IF NOT EXISTS idx_dub_requests_status ON dub_requests(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_dub_requests_video ON dub_requests(video_id);
@@ -61,12 +63,12 @@ PROCESSING_SWITCH = "dub.processing_enabled"
 
 async def install_schema(connection) -> None:
     await connection.executescript(SCHEMA_SQL)
-    try:
-        await connection.execute(
-            "ALTER TABLE dub_requests ADD COLUMN subtitles TEXT NOT NULL DEFAULT 'manual'")
-    except Exception as e:
-        if "duplicate column" not in str(e).lower():
-            raise
+    for column in ("subtitles TEXT NOT NULL DEFAULT 'manual'", "hidden_at TEXT"):
+        try:
+            await connection.execute(f"ALTER TABLE dub_requests ADD COLUMN {column}")
+        except Exception as e:
+            if "duplicate column" not in str(e).lower():
+                raise
     await connection.commit()
 
 
@@ -92,13 +94,15 @@ MAX_PAGE_SIZE = 200
 
 # Reiter der Seite und die Zustände, die sie zeigen. Laufende Aufträge stehen
 # unter "Alle" als Karten über der Liste, deshalb nicht in deren Liste.
-Tab = Literal["all", "working", "queued", "done", "error"]
+# Ausgeblendete stehen nur unter "hidden"; offene Aufträge sind nie ausgeblendet.
+Tab = Literal["all", "working", "queued", "done", "error", "hidden"]
 TAB_STATUSES: dict[str, tuple[Status, ...]] = {
     "all": ("queued", "done", "error", "skipped", "cancelled"),
     "working": ("working",),
     "queued": ("queued",),
     "done": ("done",),
     "error": ("error",),
+    "hidden": FINISHED_STATUSES,
 }
 
 
@@ -119,6 +123,7 @@ class DubRequest(BaseModel):
     created_at: Optional[str] = None
     claimed_at: Optional[str] = None
     finished_at: Optional[str] = None
+    hidden_at: Optional[str] = None
     track_id: Optional[int] = None     # vorhandene Tonspur des Videos in der Zielsprache
 
 
@@ -285,7 +290,7 @@ async def revoice(request_id: int, voice: str) -> EnqueueOutcome:
     cursor = await db.execute(
         """UPDATE dub_requests
            SET voice = ?, status = 'queued', created_at = datetime('now'), worker = NULL,
-               claimed_at = NULL, heartbeat_at = NULL, finished_at = NULL, progress = 0, note = NULL
+               claimed_at = NULL, heartbeat_at = NULL, finished_at = NULL, hidden_at = NULL, progress = 0, note = NULL
            WHERE id = ? AND status IN ('done', 'error', 'skipped', 'cancelled')""", (voice, request_id))
     if cursor.rowcount != 1:
         return _refused("Auftrag hat sich inzwischen geändert")
@@ -310,20 +315,27 @@ class TabCounts(BaseModel):
     queued: int = 0
     done: int = 0
     error: int = 0
+    hidden: int = 0
 
 
 async def counts() -> StatusCounts:
-    rows = await db.fetch_all("SELECT status, COUNT(*) AS n FROM dub_requests GROUP BY status")
+    """Aufträge je Zustand, ohne die ausgeblendeten."""
+    rows = await db.fetch_all(
+        "SELECT status, COUNT(*) AS n FROM dub_requests WHERE hidden_at IS NULL GROUP BY status")
     return StatusCounts(**{r["status"]: r["n"] for r in rows if r["status"] in STATUSES})
 
 
-def tab_counts(status_counts: StatusCounts) -> TabCounts:
+async def hidden_count() -> int:
+    return await db.fetch_val("SELECT COUNT(*) FROM dub_requests WHERE hidden_at IS NOT NULL") or 0
+
+
+def tab_counts(status_counts: StatusCounts, hidden: int = 0) -> TabCounts:
     """Zahl je Reiter. "Alle" zählt auch die laufenden mit, die als Karten
-    über der Liste stehen."""
+    über der Liste stehen, aber nicht die ausgeblendeten."""
     values = status_counts.model_dump()
-    return TabCounts(all=sum(values.values()),
+    return TabCounts(all=sum(values.values()), hidden=hidden,
                      **{tab: sum(values[s] for s in statuses)
-                        for tab, statuses in TAB_STATUSES.items() if tab != "all"})
+                        for tab, statuses in TAB_STATUSES.items() if tab not in ("all", "hidden")})
 
 
 class DubRequestPage(BaseModel):
@@ -346,11 +358,12 @@ _ORDER = """
 async def list_page(tab: Tab = "all", offset: int = 0, limit: int = PAGE_SIZE) -> DubRequestPage:
     statuses = TAB_STATUSES[tab]
     marks = ", ".join("?" for _ in statuses)
+    where = f"d.status IN ({marks}) AND d.hidden_at IS {'NOT NULL' if tab == 'hidden' else 'NULL'}"
     offset, limit = max(0, offset), max(1, min(limit, MAX_PAGE_SIZE))
     total = await db.fetch_val(
-        f"SELECT COUNT(*) FROM dub_requests WHERE status IN ({marks})", statuses) or 0
+        f"SELECT COUNT(*) FROM dub_requests d WHERE {where}", statuses) or 0
     rows = await db.fetch_all(
-        f"{_SELECT} WHERE d.status IN ({marks}) {_ORDER} LIMIT ? OFFSET ?", [*statuses, limit, offset])
+        f"{_SELECT} WHERE {where} {_ORDER} LIMIT ? OFFSET ?", [*statuses, limit, offset])
     return DubRequestPage(items=[_to_model(r) for r in rows], total=total, offset=offset, limit=limit)
 
 
@@ -424,7 +437,7 @@ async def overview() -> DubbingOverview:
     status_counts = await counts()
     return DubbingOverview(
         enabled=await is_enabled(), processing=await setting_values.is_on(PROCESSING_SWITCH),
-        counts=status_counts, tabs=tab_counts(status_counts),
+        counts=status_counts, tabs=tab_counts(status_counts, await hidden_count()),
         worker=await worker_presence(), running=await running())
 
 
@@ -498,7 +511,7 @@ async def report_failure(request_id: int, note: str, skipped: bool = False) -> b
 async def retry(request_id: int) -> bool:
     cursor = await db.execute(
         """UPDATE dub_requests
-           SET status = 'queued', worker = NULL, claimed_at = NULL, finished_at = NULL,
+           SET status = 'queued', worker = NULL, claimed_at = NULL, finished_at = NULL, hidden_at = NULL,
                progress = 0, note = NULL
            WHERE id = ? AND status IN ('error', 'skipped', 'cancelled')""", (request_id,))
     return cursor.rowcount == 1
@@ -516,11 +529,34 @@ async def cancel(request_id: int) -> bool:
     return cursor.rowcount == 1
 
 
+async def hide(request_ids: list[int] | None = None) -> list[int]:
+    """Abgeschlossene Aufträge aus der Liste ausblenden, ohne Angabe alle fertigen. Auftrag und Tonspur bleiben.
+    Liefert, was wirklich ausgeblendet wurde, damit sich genau das zurückholen lässt."""
+    statuses = ("done",) if request_ids is None else FINISHED_STATUSES
+    return await _set_hidden("datetime('now')", "NULL", statuses, request_ids)
+
+
+async def unhide(request_ids: list[int]) -> list[int]:
+    return await _set_hidden("NULL", "NOT NULL", FINISHED_STATUSES, request_ids)
+
+
+async def _set_hidden(value: str, before: str, statuses: tuple[Status, ...], request_ids: list[int] | None) -> list[int]:
+    where = f"hidden_at IS {before} AND status IN ({', '.join('?' for _ in statuses)})"
+    params: list = [*statuses]
+    if request_ids is not None:
+        where += " AND id IN (SELECT value FROM json_each(?))"
+        params.append(json.dumps(request_ids))
+    ids = [row["id"] for row in await db.fetch_all(f"SELECT id FROM dub_requests WHERE {where}", params)]
+    await db.execute(f"UPDATE dub_requests SET hidden_at = {value} WHERE id IN (SELECT value FROM json_each(?))",
+                     (json.dumps(ids),))
+    return ids
+
+
 RemoveOutcome = Literal["removed", "missing", "open"]
 
 
 async def remove(request_id: int, with_track: bool = False) -> RemoveOutcome:
-    """Abgeschlossenen Auftrag aus der Liste nehmen. Die fertige Tonspur
+    """Abgeschlossenen Auftrag endgültig entfernen. Die fertige Tonspur
     bleibt am Video - außer with_track: dann wird sie mit gelöscht."""
     job = await get(request_id)
     if not job:

@@ -38,9 +38,10 @@
     { key: 'queued', label: 'Wartet', icon: 'fa-hourglass-half' },
     { key: 'done', label: 'Fertig', icon: 'fa-check' },
     { key: 'error', label: 'Fehler', icon: 'fa-triangle-exclamation' },
+    { key: 'hidden', label: 'Ausgeblendet', icon: 'fa-eye-slash' },
   ];
   const SECTIONS = { queued: 'Wartet', done: 'Fertig', error: 'Fehler', skipped: 'Übersprungen', cancelled: 'Abgebrochen' };
-  const EMPTY_TAB = { queued: 'Es wartet nichts.', done: 'Noch nichts fertig.', error: 'Keine Fehler.' };
+  const EMPTY_TAB = { all: 'Alles Fertige ist ausgeblendet.', hidden: 'Nichts ausgeblendet.', queued: 'Es wartet nichts.', done: 'Noch nichts fertig.', error: 'Keine Fehler.' };
   const SUBTITLE_CHOICES = [
     { key: 'manual', label: 'vom Autor', title: 'Nur Untertitel, die der Autor des Videos erstellt hat' },
     { key: 'any', label: 'auch automatische', title: 'Auch automatisch erzeugte Untertitel und KI-Transkripte' },
@@ -158,9 +159,25 @@
   const cancel = (item) => act(() => api.cancelDubbing(item.id), 'Auftrag abgebrochen');
   const retry = (item) => act(() => api.retryDubbing(item.id), 'Erneut vorgemerkt');
 
+  // Ausblenden wirkt sofort und ohne Rückfrage: Auftrag und Tonspur bleiben, "Rückgängig" holt genau diese zurück
+  async function hide(ids, text) {
+    try {
+      const hidden = (await api.hideDubbings(ids)).ids;
+      if (hidden.length) toast.undo(text(hidden.length), () => unhide(hidden));
+      if (hidden.includes(comparing?.id)) comparing = null;
+      list.items = list.items.filter((item) => !hidden.includes(item.id));
+    } catch (e) { toast.error(e.message); }
+    confirming = null;
+    reloadAll();
+  }
+
+  const unhide = (ids) => act(() => api.unhideDubbings(ids));
+  const toggleHidden = (item) => item.hidden_at ? unhide([item.id]) : hide([item.id], () => 'Ausgeblendet, die Tonspur bleibt');
+  const hideAllDone = () => hide(null, (n) => n === 1 ? '1 Auftrag ausgeblendet' : `${n} Aufträge ausgeblendet`);
+
   function remove(item, withTrack) {
     if (comparing?.id === item.id) comparing = null;
-    act(() => api.removeDubbing(item.id, withTrack), withTrack ? 'Tonspur gelöscht' : 'Aus der Liste genommen');
+    act(() => api.removeDubbing(item.id, withTrack), withTrack ? 'Tonspur gelöscht' : 'Eintrag entfernt');
   }
 
   async function revoice(item, voice) {
@@ -192,9 +209,12 @@
       entries.push({ icon: 'fa-ban', label: 'Auftrag abbrechen', danger: true,
                      run: () => ask(item, 'Auftrag abbrechen? Er bleibt als abgebrochen in der Liste.', 'Abbrechen', () => cancel(item)) });
     } else {
-      entries.push({ icon: 'fa-xmark', label: 'Aus der Liste nehmen',
-                     run: () => ask(item, item.track_id ? 'Aus der Liste nehmen? Die Tonspur bleibt am Video.' : 'Aus der Liste nehmen?',
-                                    'Entfernen', () => remove(item, false)) });
+      // Endgültig entfernen nur, was schon ausgeblendet ist; sonst genügt der Knopf an der Zeile
+      if (item.hidden_at) {
+        entries.push({ icon: 'fa-xmark', label: 'Eintrag entfernen',
+                       run: () => ask(item, item.track_id ? 'Eintrag endgültig entfernen? Die Tonspur bleibt am Video.' : 'Eintrag endgültig entfernen?',
+                                      'Entfernen', () => remove(item, false)) });
+      }
       if (item.track_id) {
         entries.push({ icon: 'fa-trash-can', label: `Tonspur ${target} löschen`, danger: true,
                        run: () => ask(item, `Tonspur ${target} löschen? Sie ist danach weg, der Auftrag verschwindet aus der Liste.`,
@@ -267,7 +287,7 @@
       <div class="liste">
         {#if !overview}
           <div class="tv-leer"><i class="fa-solid fa-spinner fa-spin"></i> Lädt ...</div>
-        {:else if overview.tabs.all === 0}
+        {:else if overview.tabs.all + overview.tabs.hidden === 0}
           <div class="leer-gross">
             <i class="fa-solid fa-language"></i>
             <h2>Noch keine Aufträge</h2>
@@ -294,16 +314,21 @@
           {:else if list.loading && !list.items.length}
             <div class="tv-leer"><i class="fa-solid fa-spinner fa-spin"></i> Lädt ...</div>
           {:else if !list.items.length}
-            {#if tab !== 'all'}<div class="tv-leer">{EMPTY_TAB[tab]}</div>{/if}
+            {#if tab !== 'all' || !running.length}<div class="tv-leer">{EMPTY_TAB[tab]}</div>{/if}
           {:else}
             {#each sections as section (section.status)}
-              <div class="tag-kopf"><h2>{SECTIONS[section.status]}</h2><span class="zahl">{counts[section.status] ?? section.items.length}</span></div>
+              <div class="tag-kopf"><h2>{SECTIONS[section.status]}</h2>{#if tab !== 'hidden'}<span class="zahl">{counts[section.status] ?? section.items.length}</span>{/if}
+                {#if section.status === 'done' && tab !== 'hidden'}
+                  <button class="tv-knopf klein" onclick={hideAllDone} title="Alles Fertige ausblenden, die Tonspuren bleiben">
+                    <i class="fa-solid fa-eye-slash"></i> Alle ausblenden</button>
+                {/if}
+              </div>
               <div class="zeilen" role="list">
                 {#each section.items as item (item.id)}
                   <DubRow {item} {canRevoice} comparing={comparing?.id === item.id}
                           confirm={confirming?.id === item.id ? confirming : null}
                           onOpen={openVideo} onPlay={playDubbed} onCompare={compare} onRevoice={revoiceMenu}
-                          onRetry={retry} onMenu={moreMenu} onConfirmClose={() => confirming = null} />
+                          onRetry={retry} onHide={toggleHidden} onMenu={moreMenu} onConfirmClose={() => confirming = null} />
                 {/each}
               </div>
             {/each}
@@ -371,10 +396,11 @@
   .karte .hinweis.aus > i { margin-top: 3px; }
 
   .liste { container: liste / inline-size; }
-  .tag-kopf { display: flex; align-items: baseline; gap: var(--tv-a3); margin: var(--tv-a5) 0 var(--tv-a2); }
+  .tag-kopf { display: flex; align-items: baseline; gap: var(--tv-a3); margin: var(--tv-a5) 0 var(--tv-a2); padding-inline: var(--tv-a2); }
   .tag-kopf:first-child { margin-top: var(--tv-a2); }
   .tag-kopf h2 { margin: 0; font-size: var(--tv-gr-titel); }
   .tag-kopf .zahl { color: var(--tv-text-3); font-size: var(--tv-gr-klein); }
+  .tag-kopf .tv-knopf { margin-left: auto; align-self: center; }
   .zeilen { display: flex; flex-direction: column; gap: 2px; }
   .fuss { padding: var(--tv-a3) var(--tv-a2); }
 

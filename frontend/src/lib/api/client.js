@@ -347,6 +347,9 @@ export const api = {
     request(`/api/dubbing/requests?tab=${tab}&offset=${offset}&limit=${limit}`),
   retryDubbing: (id) => request(`/api/dubbing/requests/${id}/retry`, { method: 'POST' }),
   revoiceDubbing: (id, voice) => request(`/api/dubbing/requests/${id}/revoice`, { method: 'POST', body: JSON.stringify({ voice }) }),
+  // ids weglassen: alle fertigen. Antwort { ids } nennt die betroffenen, passend für unhideDubbings
+  hideDubbings: (ids = null) => request('/api/dubbing/hide', { method: 'POST', body: JSON.stringify({ ids }) }),
+  unhideDubbings: (ids) => request('/api/dubbing/unhide', { method: 'POST', body: JSON.stringify({ ids }) }),
   // withTrack: die fertige Tonspur mit löschen (sonst bleibt sie am Video)
   removeDubbing: (id, withTrack = false) =>
     request(`/api/dubbing/requests/${id}${withTrack ? '?with_track=true' : ''}`, { method: 'DELETE' }),

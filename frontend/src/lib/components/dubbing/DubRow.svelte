@@ -5,7 +5,8 @@
     1 Abspielen mit der vertonten Spur (wenn es sie gibt), sonst Erneut versuchen
     2 Vergleichen (wenn es die Spur gibt)
     3 Mit anderer Stimme neu vertonen
-    4 Mehr
+    4 Ausblenden oder wieder einblenden (nur Abgeschlossenes)
+    5 Mehr
   Eine Rückfrage (confirm) erscheint direkt unter der Zeile.
 -->
 <script>
@@ -19,12 +20,13 @@
     comparing = false,
     canRevoice = false,
     confirm = null,          // { text, label, run } oder null
-    onOpen, onPlay, onCompare, onRevoice, onRetry, onMenu, onConfirmClose,
+    onOpen, onPlay, onCompare, onRevoice, onRetry, onHide, onMenu, onConfirmClose,
   } = $props();
 
   const FAILED = ['error', 'skipped', 'cancelled'];
   let lang = $derived(direction(item));
   let failed = $derived(FAILED.includes(item.status));
+  let finished = $derived(failed || item.status === 'done');
 </script>
 
 <div class="zeile" class:vergleich={comparing} role="listitem">
@@ -63,6 +65,10 @@
       <button onclick={(e) => onRevoice(e, item)} title={item.status === 'queued' ? 'Andere Stimme wählen' : 'Mit anderer Stimme neu vertonen'}>
         <i class="fa-solid fa-microphone"></i></button>
     {:else}<span></span>{/if}
+    {#if finished}
+      <button onclick={() => onHide(item)} title={item.hidden_at ? 'Wieder einblenden' : 'Ausblenden, die Tonspur bleibt'}>
+        <i class="fa-solid {item.hidden_at ? 'fa-eye' : 'fa-eye-slash'}"></i></button>
+    {:else}<span></span>{/if}
     <button onclick={(e) => onMenu(e, item)} title="Mehr"><i class="fa-solid fa-ellipsis"></i></button>
   </div>
 </div>
@@ -71,7 +77,7 @@
 {/if}
 
 <style>
-  .zeile { display: grid; grid-template-columns: 160px minmax(0, 1fr) 160px 164px; grid-template-areas: "bild text sprache tun";
+  .zeile { display: grid; grid-template-columns: 160px minmax(0, 1fr) 160px 200px; grid-template-areas: "bild text sprache tun";
            gap: var(--tv-a3); align-items: center; padding: 6px var(--tv-a2); border-radius: var(--tv-ecke); }
   .zeile:hover { background: var(--tv-flaeche); }
   .zeile.vergleich { background: rgba(var(--tv-akzent-rgb), 0.08); }
@@ -90,7 +96,7 @@
   .sprache { grid-area: sprache; min-width: 0; }
   .sprachen { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; font-weight: 700; font-size: var(--tv-gr-marke); }
   .stimme { font-size: var(--tv-gr-klein); color: var(--tv-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tun { grid-area: tun; display: grid; grid-template-columns: repeat(4, 38px); justify-content: end; gap: 2px; }
+  .tun { grid-area: tun; display: grid; grid-template-columns: repeat(5, 38px); justify-content: end; gap: 2px; }
   .tun button { width: var(--tv-hoehe); height: var(--tv-hoehe); border: 0; background: none; color: var(--tv-text-2); border-radius: var(--tv-ecke);
                 cursor: pointer; font-size: 15px; }
   .tun button:hover { background: var(--tv-karte-2); color: var(--tv-text); }
