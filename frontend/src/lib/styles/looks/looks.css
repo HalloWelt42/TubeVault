@@ -1,0 +1,11 @@
+/* TubeVault - austauschbare Looks (TV-8).
+   Zwei Schichten: bauteile.css beschreibt für alle Looks gleich, welches Teil welches Material bekommt (Leiste, Tafel, Taste,
+   Mulde, gewählt). Ein Look ist nur ein Satz Marken. Ein weiterer Look ist eine weitere Datei samt Eintrag in config/looks.js, die App bleibt, wie sie ist. */
+@import './bauteile.css';
+@import './videoseite.css';
+@import './hifi-dunkel.css';
+@import './hifi-hell.css';
+@import './scifi-dunkel.css';
+@import './scifi-hell.css';
+@import './standard.css';
+@import './einstellungen.css';

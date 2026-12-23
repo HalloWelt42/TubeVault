@@ -15,6 +15,7 @@ import './lib/styles/marken.css';
 import './lib/styles/uebergang.css';
 import './lib/styles/bausteine.css';
 import App from './App.svelte';
+import './lib/styles/looks/looks.css';   // nach den Bauteilen der App: ein Look überschreibt sie
 import { startFrontendLog } from './lib/utils/frontendLog.js';
 import { mount } from 'svelte';
 import { initLook } from './lib/stores/look.js';

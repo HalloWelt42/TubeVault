@@ -111,8 +111,9 @@ Die Nachvertonung ist eine abschaltbare Erweiterung.
   - Neben jedem Video liegen `info.json`, Beschreibung und Kapitel als Datei und bleiben bei jeder Änderung aktuell; die Datenbank ist Index und Suche.
   - Was bei einem älteren Bestand noch fehlt, schreibt der Hintergrund von selbst nach.
   - Favoriten, Verlauf, Playlists, Kategorien und Abos gehen täglich als JSONL-Export auf die Platte.
-- **Wiederaufbau:** Unter Einstellungen > System lässt sich die Datenbank vollständig aus den Dateien neu aufbauen, mit Probelauf; Nutzerdaten lassen sich dort sichern und zurückspielen.
+- **Wiederaufbau:** Unter Einstellungen > Sicherung lässt sich die Datenbank vollständig aus den Dateien neu aufbauen, mit Probelauf; Nutzerdaten lassen sich dort sichern und zurückspielen.
 - **Sicherung:** wöchentlich und vor dem Ausrollen, nur bei Änderung, höchstens drei Stände, mit Prüfung der Unversehrtheit. Beim Start wird geprüft, ob die richtige Datenbank angebunden ist.
+- **Layouts:** Neben dem Standard gibt es HiFi und SciFi, je hell und dunkel, zu wählen unter Einstellungen > Layout. Auf Wunsch folgen hell und dunkel dem Gerät; die Wahl gilt je Gerät.
 - **Sichtbare Arbeit:**
   - Lange Vorgänge zeigen Stand, Laufzeit und Restdauer in der Statusleiste.
   - Ein Live-Protokoll zeigt aufklappbare Fehlerdetails und die laufenden Dienste.

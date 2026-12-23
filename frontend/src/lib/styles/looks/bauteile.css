@@ -1,0 +1,114 @@
+/* Bauteile: gilt für jeden Look außer "standard". Keine Farben, nur Marken (--lk-*). */
+:root[data-look]:not([data-look="standard"]) {
+  color-scheme: var(--lk-schema);
+  --border-primary: var(--tv-rand); --border-secondary: var(--tv-rand-stark);
+  --scrollbar-hover: var(--tv-text-3);
+}
+:root[data-look]:not([data-look="standard"]) {
+  & body { font-family: var(--tv-schrift); background-color: var(--tv-grund); background-image: var(--lk-grund-bild); }
+  & button { font-family: inherit; }
+
+  /* ── Leisten: Kopf, Seite, Fuß, Spieler ── */
+  & .header { background-color: var(--tv-leiste); background-image: var(--lk-front-bild); border: 0; box-shadow: var(--lk-leiste-kante); }
+  & .sidebar { background-color: var(--tv-leiste); background-image: var(--lk-seite-bild); border: 0; box-shadow: var(--lk-seite-kante); padding-inline: 10px; }
+  & .ubar, & .spieler { background-color: var(--tv-leiste); background-image: var(--lk-tafel-bild); border: 0; box-shadow: var(--lk-fuss-kante); }
+  & .logo-text { letter-spacing: var(--lk-titel-weite); text-transform: var(--lk-titel-form); font-family: var(--lk-schrift-titel); }
+  & .sidebar-divider { background: none; height: 2px; box-shadow: var(--lk-rille); }
+  & .sidebar-footer { border: 0; }
+
+  /* ── Überschriften und Etiketten ── */
+  & :is(h1, h2) { font-family: var(--lk-schrift-titel); text-transform: var(--lk-titel-form); letter-spacing: var(--lk-titel-weite); font-weight: 600; }
+  & :is(.sidebar-label, .tv-etikett, .info-label, .karte > h3) { letter-spacing: .12em; }
+
+  /* ── Tafeln: alles, was Inhalt trägt ── */
+  & :is(.karte, .tv-karte, .tv-filter, .multi-filter, .tv-kennzahl, .side-panel, .side-rail, .playlist-sidebar, .info-card, .description, .notes-box, .weiter, .buch, .music-info-box, .video-suggestion, .mini-player) {
+    background-color: var(--tv-flaeche); background-image: var(--lk-tafel-bild); border: 0; border-radius: var(--lk-ecke-tafel); corner-shape: var(--lk-eckform);
+    box-shadow: var(--lk-tafel-kante);
+  }
+  & .side-panel-header { border: 0; background: var(--lk-kopfband); box-shadow: var(--lk-rille-unten); }
+  & .music-info-box { box-shadow: none; background: none; }
+  & .jetzt-spalte { border: 0; background-color: var(--tv-leiste); background-image: var(--lk-seite-bild); box-shadow: var(--lk-mulde-schatten); }
+  & :is(.menue, .panel, .liste, .toast, .detail) { background-color: var(--tv-karte); background-image: var(--lk-tafel-bild); border: 0; border-radius: var(--lk-ecke-tafel); corner-shape: var(--lk-eckform); box-shadow: var(--lk-schwebend); }
+
+  /* ── Tasten: eine Kappe für alle, gleich hoch je Reihe ── */
+  & :is(.tv-knopf, .tv-chip, .filter-chip, .trigger, .action-btn, .skip-btn, .btn-ghost, .btn-secondary, .btn-sm, .btn-batch, .btn-detect, .knopf, .strip-play, .vs-pool-btn, .lyrics-actions button, .toast-aktion, .yt-link):not(.ohne, .ohne-rahmen, .haupt) {
+    background-color: var(--lk-kappe); background-image: var(--lk-kappe-bild); color: var(--lk-kappe-schrift); border: 0; border-radius: var(--tv-ecke); corner-shape: var(--lk-eckform);
+    box-shadow: var(--lk-kappe-schatten); transition: background-color var(--tv-schnell), box-shadow var(--tv-schnell), transform var(--tv-schnell);
+  }
+  & :is(.tv-knopf, .tv-chip, .filter-chip, .trigger, .action-btn, .skip-btn, .btn-ghost, .btn-secondary, .btn-sm, .btn-batch, .btn-detect, .knopf, .strip-play, .vs-pool-btn, .lyrics-actions button, .toast-aktion, .yt-link):not(.ohne, .ohne-rahmen, .haupt):hover:not(:disabled) { background-color: var(--lk-kappe-hell); color: var(--tv-text); }
+  & :is(.tv-knopf, .tv-chip, .filter-chip, .trigger, .action-btn, .skip-btn, .btn-ghost, .btn-secondary, .btn-sm, .btn-detect, .knopf, .strip-play, .toast-aktion):active:not(:disabled) { transform: translateY(1px); box-shadow: var(--lk-mulde-schatten); }
+  & :is(.tv-knopf, .action-btn, .skip-btn, .btn-sm, .knopf):disabled { background-image: none; box-shadow: var(--lk-mulde-schatten); opacity: .55; }
+  & .skip-btn:hover .skip-label { color: inherit; }
+  & .action-btn { height: var(--tv-hoehe); }
+  & .taste.flaeche { background-color: var(--lk-kappe); background-image: var(--lk-kappe-bild); color: var(--lk-kappe-schrift); border-radius: var(--tv-ecke); corner-shape: var(--lk-eckform); box-shadow: var(--lk-kappe-schatten); }
+  & .tv-zustand { background: var(--lk-zahl); }
+  & .geraete-knopf .anzahl { background: var(--tv-akzent); color: var(--tv-akzent-text); }
+  & .quellen button.an .zahl { color: var(--tv-text-2); }
+  & :is(.rest, .menge, .menge :is(b, span, i)) { color: #f2f5f8; }
+  & :is(.tv-knopf.haupt, .btn-primary, .btn-search, .knopf.haupt, .btn-primary-dl, .preview-dl-btn, .taste.gross) {
+    background-color: var(--tv-akzent); background-image: var(--lk-haupt-bild); color: var(--tv-akzent-text); border: 0; box-shadow: var(--lk-haupt-schatten);
+  }
+  & :is(.tv-knopf.haupt, .btn-primary, .btn-search, .knopf.haupt) { border-radius: var(--tv-ecke); corner-shape: var(--lk-eckform); }
+  & :is(.tv-knopf.haupt, .btn-primary, .btn-search, .knopf.haupt):hover:not(:disabled) { background-color: var(--tv-akzent-hell); filter: none; }
+  & .tv-knopf.haupt:disabled { opacity: .5; }
+
+  /* ── Gewählt: erhabene Kappe mit eingelassenem Licht, kein Ring, kein Strich ── */
+  & .nav-item { border-radius: var(--tv-ecke); corner-shape: var(--lk-eckform); position: relative; letter-spacing: var(--lk-nav-weite); font-family: var(--lk-schrift-nav); }
+  & .nav-item:hover:not(.active) { background: var(--lk-nav-hover); }
+  & .nav-item.active { background-color: var(--lk-wahl); background-image: var(--lk-kappe-bild); box-shadow: var(--lk-kappe-schatten); }
+  & .tabs { border: 0; gap: 4px; margin-top: 10px; }
+  & .tv-reiter { gap: 4px; }
+  & :is(.tab, .tv-reiter button) { position: relative; border: 0; border-radius: var(--tv-ecke); corner-shape: var(--lk-eckform); height: var(--tv-hoehe); }
+  & :is(.tab:hover, .tv-reiter button:hover) { background: var(--lk-nav-hover); }
+  & :is(.tab.active, .tv-reiter button.aktiv, .quellen button.an, .tv-chip.aktiv, .filter-chip.active, .tv-knopf.aktiv) {
+    background-color: var(--lk-wahl); background-image: var(--lk-kappe-bild); color: var(--tv-text); box-shadow: var(--lk-kappe-schatten); position: relative;
+  }
+  & :is(.tab.active, .tv-reiter button.aktiv, .quellen button.an, .tv-chip.aktiv, .filter-chip.active, .tv-knopf.aktiv) > i { color: var(--tv-akzent); }
+  & :is(.tab.active, .tv-reiter button.aktiv, .quellen button.an, .tv-chip.aktiv, .filter-chip.active, .tv-knopf.aktiv)::before {
+    content: ""; position: absolute; top: 3px; left: 50%; width: 16px; height: 3px; margin-left: -8px; border-radius: 1px; background: var(--lk-licht);
+  }
+  & .action-btn.active { box-shadow: var(--lk-kappe-schatten); }
+
+  /* ── Mulden: Eingaben, Schienen, Balken ── */
+  & :is(.tv-eingabe, .feld:not(form), .filter-search, .tag-search, .dd-search, .quellen, .strip-main, .field-row input, .info-content input[type="text"]) {
+    background: var(--tv-mulde); border: 0; box-shadow: var(--lk-mulde-schatten); border-radius: var(--tv-ecke); corner-shape: var(--lk-eckform); outline: 0;
+  }
+  & .field-row input { color: var(--tv-text); min-height: var(--tv-hoehe); }
+  & :is(.tv-eingabe:focus, .feld:not(form):focus-within, .filter-search:focus-within, .tag-search:focus-within, .dd-search:focus, .field-row input:focus) { background: var(--lk-mulde-an); outline: 0; }
+  & .quellen { padding: 3px; }
+  & kbd { background: var(--lk-kappe); color: var(--lk-kappe-schrift); box-shadow: var(--lk-kappe-schatten); }
+  & .balken { height: 10px; background: var(--tv-mulde); box-shadow: var(--lk-mulde-schatten); border-radius: var(--lk-balken-ecke); }
+  & .bild > :is(.stand, .gesehen) b { background: var(--lk-stand); }
+  & .balken b { background-image: var(--lk-balken-bild); border-radius: inherit; }
+  & :is(.spur, .lautstaerke)::before { background: var(--tv-mulde); box-shadow: var(--lk-mulde-schatten); }
+  & .bild > :is(.stand, .gesehen) { background: rgba(0, 0, 0, .62); }
+
+  /* ── Zahlen und Marken ── */
+  & :is(.badge, .tv-zaehler):not(.accent, .akzent, .pulse) { background: var(--lk-zahl); color: var(--tv-text-2); box-shadow: var(--lk-zahl-schatten); }
+  & .tag { border-radius: var(--tv-ecke); corner-shape: var(--lk-eckform); background: var(--lk-zahl); color: var(--tv-text-2); box-shadow: var(--lk-zahl-schatten); }
+  & .dienst { background: none; padding: 0 4px; }
+  & .geraet.hier { background: var(--lk-nav-hover); }
+  & :is(.dauer, .art, .sprache.bild) { background: rgba(6, 8, 11, .78); color: #f2f5f8; }
+
+  /* ── Bilder: hinter Glas in die Front eingesetzt ── */
+  & .bild { outline: 0; border-radius: var(--lk-ecke-bild); corner-shape: var(--lk-eckform); }
+  & .bild::after { content: ""; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; box-shadow: var(--lk-bild-kante); pointer-events: none; }
+  & .player-wrap { border-radius: var(--lk-ecke-bild); corner-shape: var(--lk-eckform); box-shadow: var(--lk-schirm); }
+  & .mix { background-color: var(--lk-kappe); background-image: var(--lk-kappe-bild); box-shadow: var(--lk-kappe-schatten); border-radius: var(--lk-ecke-tafel); corner-shape: var(--lk-eckform); }
+  & .mix i { color: var(--tv-akzent); }
+  & .content-area > .bottom-stack { box-shadow: none; }
+
+  /* ── Keine Farbkanten: nie ein farbiger Streifen an einer Seite. Farbe steht als Punkt am Namen oder als ruhige Fläche ── */
+  & .kat { background-color: var(--tv-flaeche); background-image: var(--lk-tafel-bild); outline: 0; border-radius: var(--lk-ecke-tafel); corner-shape: var(--lk-eckform); box-shadow: var(--lk-tafel-kante); }
+  & .kat .streifen { display: none; }
+  & .kat .los { top: 10px; }
+  & .kat .punkt { width: 14px; height: 14px; border-radius: 4px; }
+  & :is(.md-content, .md-preview, .ne-preview) blockquote { border: 0; padding: 8px 12px; background: var(--lk-zahl); border-radius: var(--tv-ecke-klein); color: var(--tv-text-2); }
+  & .ji-compact { border-left: 0; }
+  & .ji-compact.queued .ji-c-icon { color: var(--status-pending); }
+  & .ji-compact.done .ji-c-icon { color: var(--tv-erfolg); }
+  & .ji-compact.error .ji-c-icon { color: var(--tv-gefahr); }
+  & .versionsleiste { border-bottom: 0; }
+  & .stat-card { background-color: var(--tv-flaeche); background-image: var(--lk-tafel-bild); border: 0; border-radius: var(--lk-ecke-tafel); corner-shape: var(--lk-eckform); box-shadow: var(--lk-tafel-kante); }
+  & :is(.searchbox, .suche, .treffer, li, a, button):is(.aktiv, .gewaehlt):not(.tv-chip, .tv-knopf):not(.tv-reiter button) { box-shadow: none; background-color: rgba(var(--tv-akzent-rgb), var(--lk-zeile-staerke)); }
+}

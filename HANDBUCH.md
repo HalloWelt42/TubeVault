@@ -102,8 +102,8 @@ Probe: `crontab -l` zeigt die drei Zeilen; nach fünf Minuten steht in `/tmp/tub
 
 ### 5. Leitstelle und Nachvertoner
 
-Frisch unter Einstellungen die Route der KI auf die [[Leitstelle]] stellen, ihre Adresse über HTTPS
-(etwa `https://<pi>:8531/v1`) und ihren Schlüssel eintragen; dem Zertifikat vertraut das Backend über die Hausstelle
+Frisch unter Einstellungen im Tab KI "Weg zum KI-Dienst" auf "Über die [[Leitstelle]]" stellen, im Tab Dienste ihre
+Adresse über HTTPS (etwa `https://<pi>:8531/v1`) und ihren Schlüssel eintragen; dem Zertifikat vertraut das Backend über die Hausstelle
 (`{{umgebung:NACHVERTONER_CA}}`, im Container `TUBEVAULT_CA_DATEI`). Dort steht auch "Sprachmodell über die
 Leitstelle" (Vorgabe `qwen/qwen3-next-80b`): mit diesem Modell fragt TubeVault Textaufgaben an, die Leitstelle wählt
 nie selbst; zur Wahl stehen die Sprachmodelle, die die Leitstelle TubeVault anbietet. Die Einbettung nennt ihr Modell
@@ -111,7 +111,7 @@ fest (`text-embedding-bge-m3`), auch das muss die Leitstelle TubeVault anbieten.
 [[Vertonung]] dem Nachvertoner die Stimmen freigeben, die er nutzen darf.
 
 Neukodieren (abspielbare Fassung, Ton als mp3, m4a, flac oder ogg, Ton ohne Werbung) lässt TubeVault von einem Mac
-rechnen, wenn die Leitstelle einen ffmpeg-Dienst bereit meldet. Dafür unter Einstellungen bei Medien "Umwandeln mit ffmpeg"
+rechnen, wenn die Leitstelle einen ffmpeg-Dienst bereit meldet. Dafür unter Einstellungen im Tab Dienste "Umwandeln mit ffmpeg"
 auf "Mac über die Leitstelle, sonst hier" lassen und als "Eigene Adresse für den Mac" die Adresse eintragen, unter der
 der Mac TubeVault erreicht (`https://tube.<pi>.lan`): ffmpeg auf dem Mac liest die Quelle von dort über eine einmalige
 Marke, das Ergebnis holt TubeVault über die Leitstelle zurück; die Marke reist als eigener Schlüssel (`tvq_`), nur damit
@@ -133,7 +133,7 @@ entsteht, entscheidet TubeVault selbst nach dem Alter der jüngsten, nicht der T
 - regelmäßig (Zeitplan sonntags um 3 Uhr, Schritt 4): frühestens am siebten Kalendertag nach der jüngsten Sicherung;
 - vor dem Ausrollen: im Klon `scripts/backup_db.sh --vor-ausrollen`, solange die bisherige Fassung noch läuft; es
   sichert nur, wenn die jüngste älter als 24 Stunden ist;
-- von Hand: Einstellungen, Abschnitt System, "Jetzt sichern";
+- von Hand: Einstellungen, Tab Sicherung, "Jetzt sichern";
 - nie ohne Änderung: sind Datenbank und `-wal` älter als die jüngste Sicherung, entsteht keine neue;
 - jeder Lauf behält höchstens drei Stände (`tubevault_backup_*.db`, nach Änderungszeit), auch wenn keine neue entsteht;
   andere Dateien im Ordner fasst er nicht an.

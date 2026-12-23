@@ -1,0 +1,31 @@
+[data-look="hifi-dunkel"] {
+  /* HiFi dunkel: eloxiertes Aluminium bei Nacht, warmes Skalenlicht */
+  --tv-gefahr: #ff7a70; --tv-gefahr-rgb: 255, 122, 112; --lk-stern: #f5a524; --lk-zeile-staerke: .2; --lk-stand: #ffb347; --lk-schema: dark;
+  --tv-grund: #131518; --tv-leiste: #202328; --tv-flaeche: #1d2024; --tv-karte: #25292e; --tv-karte-2: #2f343a; --tv-karte-3: #3b4148; --tv-mulde: #0b0c0e;
+  --tv-text: #f3f1ec; --tv-text-2: #bdbcb7; --tv-text-3: #96968f;
+  --tv-akzent: #ffb347; --tv-akzent-rgb: 255, 179, 71; --tv-akzent-hell: #ffc774; --tv-akzent-text: #221503;
+  --tv-symbol-gelb: #e9b949; --tv-symbol-rot: #dd6054; --tv-symbol-braun: #b39480; --tv-symbol-cyan: #6fa9b5; --tv-art-musik: #b99ad6;
+  --tv-rand: rgba(255, 255, 255, .07); --tv-rand-stark: rgba(255, 255, 255, .14); --tv-ecke: 5px; --tv-ecke-klein: 3px;
+  --lk-ecke-tafel: 7px; --lk-ecke-bild: 5px; --lk-eckform: round; --lk-balken-ecke: 5px;
+  --lk-schrift-titel: var(--tv-schrift); --lk-schrift-nav: var(--tv-schrift); --lk-titel-form: none; --lk-titel-weite: 0; --lk-nav-weite: 0;
+  --lk-grund-bild: radial-gradient(ellipse 90% 60% at 55% -14%, rgba(255, 226, 180, .075), transparent 70%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' filterUnits='userSpaceOnUse'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='4 0 0 0 -1.5 4 0 0 0 -1.5 4 0 0 0 -1.5 0 0 0 0 0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --lk-front-bild: linear-gradient(180deg, rgba(255, 255, 255, .085), rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, .2)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' filterUnits='userSpaceOnUse'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.003 1.6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='2.4 0 0 0 -0.7 2.4 0 0 0 -0.7 2.4 0 0 0 -0.7 0 0 0 0 0.034'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --lk-seite-bild: linear-gradient(90deg, rgba(255, 255, 255, .03), rgba(0, 0, 0, .12)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' filterUnits='userSpaceOnUse'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.003 1.6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='2.4 0 0 0 -0.7 2.4 0 0 0 -0.7 2.4 0 0 0 -0.7 0 0 0 0 0.034'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --lk-tafel-bild: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(0, 0, 0, .07)); --lk-kopfband: linear-gradient(180deg, rgba(255, 255, 255, .05), transparent);
+  --lk-leiste-kante: inset 0 1px 0 rgba(255, 255, 255, .13), 0 1px 0 #000, 0 10px 22px -10px rgba(0, 0, 0, .75);
+  --lk-seite-kante: inset -1px 0 0 rgba(255, 255, 255, .05), 1px 0 0 #000, 10px 0 22px -14px rgba(0, 0, 0, .8);
+  --lk-fuss-kante: inset 0 1px 0 rgba(255, 255, 255, .12), 0 -1px 0 #000, 0 -10px 22px -14px rgba(0, 0, 0, .8);
+  --lk-tafel-kante: inset 0 1px 0 rgba(255, 255, 255, .075), 0 0 0 1px rgba(0, 0, 0, .5), 0 10px 20px -10px rgba(0, 0, 0, .65);
+  --lk-schwebend: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 1px #000, 0 24px 48px -8px rgba(0, 0, 0, .8);
+  --lk-rille: 0 -1px 0 #000 inset, 0 1px 0 rgba(255, 255, 255, .08); --lk-rille-unten: 0 1px 0 #000, 0 2px 0 rgba(255, 255, 255, .05);
+  --lk-kappe: #2a2e33; --lk-kappe-hell: #353a40; --lk-kappe-schrift: #e6e4de; --lk-kappe-bild: linear-gradient(180deg, rgba(255, 255, 255, .085), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .13));
+  --lk-kappe-schatten: inset 0 1px 0 rgba(255, 255, 255, .15), inset 0 -1px 0 rgba(0, 0, 0, .35), 0 0 0 1px rgba(0, 0, 0, .65), 0 3px 5px -1px rgba(0, 0, 0, .55);
+  --lk-haupt-bild: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 48%, rgba(90, 45, 0, .2));
+  --lk-haupt-schatten: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(90, 45, 0, .45), 0 0 0 1px rgba(0, 0, 0, .6), 0 3px 6px -1px rgba(0, 0, 0, .55);
+  --lk-wahl: #363b41; --lk-nav-hover: rgba(255, 255, 255, .05); --lk-licht: #ff9d1c;
+  --lk-mulde-schatten: inset 0 2px 5px rgba(0, 0, 0, .75), inset 0 0 0 1px rgba(0, 0, 0, .4), 0 1px 0 rgba(255, 255, 255, .075); --lk-mulde-an: #14161a;
+  --lk-balken-bild: linear-gradient(180deg, rgba(255, 255, 255, .22), transparent 50%, rgba(0, 0, 0, .18));
+  --lk-zahl: rgba(0, 0, 0, .28); --lk-zahl-schatten: none;
+  --lk-bild-kante: inset 0 0 0 1px rgba(0, 0, 0, .6), inset 0 1px 0 1px rgba(255, 255, 255, .09);
+  --lk-schirm: 0 0 0 1px #000, 0 0 0 6px #191b1e, 0 0 0 7px rgba(255, 255, 255, .1), 0 18px 34px -10px rgba(0, 0, 0, .85);
+}

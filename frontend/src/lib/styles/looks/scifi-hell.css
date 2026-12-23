@@ -1,0 +1,32 @@
+[data-look="scifi-hell"] {
+  /* SciFi hell: Raumstation. Weiße Wandmodule mit Fugen, Signalorange, graublaue Schrift */
+  --lk-stern: #8a5a00; --lk-zeile-staerke: .13; --lk-stand: #ff7a33; --lk-schema: light;
+  --tv-grund: #d9dfe5; --tv-leiste: #eef1f4; --tv-flaeche: #f5f7f9; --tv-karte: #ffffff; --tv-karte-2: #e5eaef; --tv-karte-3: #d2dae1; --tv-mulde: #dfe5ea;
+  --tv-text: #14202b; --tv-text-2: #3a4a59; --tv-text-3: #506273;
+  --tv-akzent: #a03300; --tv-akzent-rgb: 160, 51, 0; --tv-akzent-hell: #b94208; --tv-akzent-text: #ffffff;
+  --tv-erfolg: #075f39; --tv-erfolg-rgb: 7, 95, 57; --tv-warnung: #7a4100; --tv-warnung-rgb: 122, 65, 0; --tv-gefahr: #b51f2b; --tv-gefahr-rgb: 181, 31, 43; --tv-info: #0b6193; --tv-info-rgb: 11, 97, 147;
+  --tv-symbol-gelb: #8f6200; --tv-symbol-rot: #c02f2f; --tv-symbol-braun: #7a5b48; --tv-symbol-cyan: #0b7288; --tv-art-musik: #6a42b0; --tv-bedeutung: #6a42b0; --tv-bedeutung-rgb: 106, 66, 176;
+  --tv-rand: rgba(20, 45, 70, .14); --tv-rand-stark: rgba(20, 45, 70, .26); --tv-schatten: 0 18px 38px rgba(25, 45, 65, .3); --tv-ecke: 7px; --tv-ecke-klein: 4px;
+  --lk-ecke-tafel: 14px; --lk-ecke-bild: 12px; --lk-eckform: bevel; --lk-balken-ecke: 2px;
+  --lk-schrift-titel: var(--tv-schrift-zahl); --lk-schrift-nav: var(--tv-schrift-zahl); --lk-titel-form: none; --lk-titel-weite: .03em; --lk-nav-weite: .02em;
+  --lk-grund-bild: radial-gradient(ellipse 80% 60% at 60% -10%, rgba(255, 255, 255, .75), transparent 70%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' filterUnits='userSpaceOnUse'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='4 0 0 0 -1.5 4 0 0 0 -1.5 4 0 0 0 -1.5 0 0 0 0 0.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --lk-front-bild: repeating-linear-gradient(90deg, transparent 0 238px, rgba(20, 45, 70, .17) 238px 239px, #fff 239px 240px), linear-gradient(180deg, #fff, rgba(255, 255, 255, 0) 45%, rgba(20, 45, 70, .07));
+  --lk-seite-bild: linear-gradient(90deg, rgba(255, 255, 255, .7), rgba(20, 45, 70, .04));
+  --lk-tafel-bild: linear-gradient(155deg, #fff, rgba(255, 255, 255, 0) 50%, rgba(20, 45, 70, .035)); --lk-kopfband: linear-gradient(180deg, rgba(20, 45, 70, .06), transparent);
+  --lk-leiste-kante: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(20, 45, 70, .05), 0 1px 0 rgba(20, 45, 70, .26), 0 8px 18px -10px rgba(20, 45, 70, .45);
+  --lk-seite-kante: 1px 0 0 rgba(20, 45, 70, .22), 8px 0 18px -13px rgba(20, 45, 70, .45);
+  --lk-fuss-kante: inset 0 1px 0 #fff, 0 -1px 0 rgba(20, 45, 70, .24);
+  --lk-tafel-kante: inset 0 0 0 1px rgba(20, 45, 70, .17), inset 0 2px 0 #fff, 0 8px 14px -8px rgba(20, 45, 70, .38);
+  --lk-schwebend: inset 0 0 0 1px rgba(20, 45, 70, .24), 0 24px 44px -8px rgba(20, 45, 70, .45);
+  --lk-rille: inset 0 1px 0 rgba(20, 45, 70, .22), inset 0 -1px 0 #fff; --lk-rille-unten: 0 1px 0 rgba(20, 45, 70, .15);
+  --lk-kappe: #ffffff; --lk-kappe-hell: #f2f5f8; --lk-kappe-schrift: #1a2835; --lk-kappe-bild: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 50%, rgba(20, 45, 70, .07));
+  --lk-kappe-schatten: inset 0 0 0 1px rgba(20, 45, 70, .25), 0 3px 5px -2px rgba(20, 45, 70, .36);
+  --lk-haupt-bild: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, .1));
+  --lk-haupt-schatten: inset 0 2px 0 rgba(255, 255, 255, .28), inset 0 -2px 0 rgba(80, 20, 0, .3), 0 3px 6px -2px rgba(20, 45, 70, .5);
+  --lk-wahl: #f6cdb6; --lk-nav-hover: rgba(20, 45, 70, .07); --lk-licht: transparent;
+  --lk-mulde-schatten: inset 0 2px 4px rgba(20, 45, 70, .2), inset 0 0 0 1px rgba(20, 45, 70, .17); --lk-mulde-an: #ffffff;
+  --lk-balken-bild: repeating-linear-gradient(90deg, transparent 0 7px, rgba(255, 255, 255, .85) 7px 9px);
+  --lk-zahl: rgba(20, 45, 70, .09); --lk-zahl-schatten: none;
+  --lk-bild-kante: inset 0 0 0 1px rgba(20, 45, 70, .42);
+  --lk-schirm: 0 0 0 1px rgba(20, 45, 70, .5), 0 0 0 7px #fdfefe, 0 0 0 8px rgba(20, 45, 70, .3), 0 16px 28px -10px rgba(20, 45, 70, .55);
+}

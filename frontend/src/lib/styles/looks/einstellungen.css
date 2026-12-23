@@ -1,0 +1,8 @@
+/* Einstellungen und Statistik: Karten als Tafel, die Vorschaukacheln bleiben bei ihren eigenen Marken. */
+:root[data-look]:not([data-look="standard"]) {
+  & .inhalt > .gruppe { background-color: var(--tv-flaeche); background-image: var(--lk-tafel-bild); border-radius: var(--lk-ecke-tafel); corner-shape: var(--lk-eckform); box-shadow: var(--lk-tafel-kante); }
+  & .layout { background: transparent; box-shadow: none; color: var(--tv-text); }
+  & .layout:hover { background: var(--lk-nav-hover); }
+  & .layout.gewaehlt { background: var(--lk-wahl); }
+}
+:root[data-look]:not([data-look="standard"]) .tv-knopf.gefahr:not(.haupt, :disabled) { color: var(--tv-gefahr); }

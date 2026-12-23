@@ -1,0 +1,5 @@
+/* Standard: die Marken der App; hier nur für die Vorschaukachel, wenn ein anderes Layout gilt. */
+.vorschau[data-look="standard"] {
+  --tv-grund: #172127; --tv-leiste: #11191e; --tv-flaeche: #1f2b32; --tv-karte: #26343c; --tv-karte-2: #2d3d46; --tv-karte-3: #354752; --tv-mulde: #0d1418; --tv-text: #f2f6f8; --tv-text-2: #b3c1c9; --tv-text-3: #8399a6; --tv-akzent: #4dffd2;
+  --lk-grund-bild: none; --lk-front-bild: none; --lk-seite-bild: none; --lk-tafel-bild: none; --lk-wahl: var(--tv-karte-3); --lk-ecke-tafel: 6px; --lk-eckform: round;
+}

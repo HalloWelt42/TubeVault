@@ -20,9 +20,16 @@ function write(key, value) {
   try { localStorage.setItem(key, value); } catch { /* ohne Speicher gilt die Wahl bis zum Neuladen */ }
 }
 
+/** Leiste des Browsers in der Farbe der Kopfleiste, sonst bleibt sie im hellen Layout dunkel. */
+function colorBrowserBar() {
+  const color = getComputedStyle(document.documentElement).getPropertyValue('--tv-leiste').trim();
+  if (color) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+}
+
 function show(id) {
   const chosen = findLook(id).id;
   document.documentElement.dataset.look = chosen;
+  colorBrowserBar();
   look.set(chosen);
   write(KEY, chosen);
 }
@@ -43,7 +50,7 @@ export function setFollowDevice(on) {
 
 export function initLook() {
   followDevice.set(read(FOLLOW_KEY) === 'true');
-  const start = document.documentElement.dataset.look || read(KEY) || DEFAULT_LOOK;
+  const start = read(KEY) || DEFAULT_LOOK;
   show(get(followDevice) ? inScheme(start, deviceScheme()).id : start);
   light?.addEventListener?.('change', () => { if (get(followDevice)) show(inScheme(get(look), deviceScheme()).id); });
 }
