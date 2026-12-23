@@ -801,12 +801,14 @@
     background: var(--bg-secondary); border: 1px solid var(--border-primary);
     border-radius: 10px; padding: 12px;
   }
+  /* Die Leiste klebt am oberen Rand. Ein Innenabstand darüber ließe die durchlaufende Zeile angeschnitten sehen */
+  .lyrics-display:has(> .lyrics-toolbar), .lyrics-display:has(> .lyrics-mode-toggle.sticky) { padding-top: 0; }
 
   .lyrics-toolbar {
     display: flex; align-items: center; justify-content: space-between;
     position: sticky; top: 0; z-index: 2;
     background: var(--bg-secondary); border-bottom: 1px solid var(--border-primary);
-    margin: -12px -12px 8px; padding: 8px 12px;
+    margin: 0 -12px 8px; padding: 8px 12px;
   }
 
   .lyrics-mode-toggle {
@@ -822,7 +824,7 @@
   }
   .lyrics-mode-toggle.sticky {
     position: sticky; top: 0; z-index: 2;
-    background: var(--bg-secondary); padding: 6px 0 8px; margin: -12px 0 4px;
+    background: var(--bg-secondary); padding: 6px 0 8px; margin: 0 0 4px;
   }
 
   .scroll-toggle {

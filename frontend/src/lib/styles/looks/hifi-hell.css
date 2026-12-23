@@ -1,6 +1,6 @@
 [data-look="hifi-hell"] {
   /* HiFi hell: gebürstetes Silber bei Tageslicht, dunkle Schrift, tiefes Blau */
-  --lk-stern: #8a5a00; --lk-zeile-staerke: .15; --lk-stand: #4b9dff; --lk-schema: light;
+  --lk-stern: #8a5a00; --lk-zeile-staerke: .15; --lk-stand: #4b9dff; --lk-schema: light; --lk-farbanteil: 42%;
   --tv-grund: #c9ccd0; --tv-leiste: #d6d9dc; --tv-flaeche: #e4e6e8; --tv-karte: #eceef0; --tv-karte-2: #dde0e3; --tv-karte-3: #cdd1d5; --tv-mulde: #f6f7f8;
   --tv-text: #15191e; --tv-text-2: #38414b; --tv-text-3: #4d5762;
   --tv-akzent: #0b437f; --tv-akzent-rgb: 11, 67, 127; --tv-akzent-hell: #1a63b3; --tv-akzent-text: #ffffff;

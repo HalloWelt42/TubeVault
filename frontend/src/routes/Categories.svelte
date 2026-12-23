@@ -600,7 +600,7 @@
 
   .neu, .bearbeiten { margin-bottom: var(--tv-a3); }
   .neu .name, .bearbeiten .name { width: 280px; }
-  .neu .beschreibung, .bearbeiten .beschreibung { flex: 1; min-width: 220px; }
+  .neu .beschreibung, .bearbeiten .beschreibung { margin: 0; flex: 1; min-width: 220px; }
   .farben { display: flex; gap: 6px; flex-wrap: wrap; }
   .farbe { width: 28px; height: 28px; padding: 0; border: 2px solid transparent; border-radius: var(--tv-ecke-klein); cursor: pointer; }
   .farbe.an { border-color: var(--tv-text); }

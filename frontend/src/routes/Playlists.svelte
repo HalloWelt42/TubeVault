@@ -604,7 +604,7 @@
   .nachladen > i { color: var(--tv-info); }
   .nachladen .rechts { margin-left: auto; display: flex; gap: var(--tv-a2); }
   .bearbeiten .name { width: 320px; }
-  .bearbeiten .beschreibung { flex: 1; min-width: 240px; }
+  .bearbeiten .beschreibung { margin: 0; flex: 1; min-width: 240px; }
   .beschreibung { margin: 0 0 var(--tv-a2); color: var(--tv-text-2); font-size: var(--tv-gr-klein); max-width: 820px; }
   .inhalt { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .inhalt.tv-spalten { display: grid; }

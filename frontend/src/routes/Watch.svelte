@@ -1611,7 +1611,8 @@
   .video-title { font-size: 1.3rem; font-weight: 700; color: var(--text-primary); margin: 0 0 12px; line-height: 1.3; }
 
   .video-meta-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-  .meta-left { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; color: var(--text-secondary); }
+  .meta-left { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; font-size: 0.88rem; color: var(--text-secondary); }
+  .meta-left > * { white-space: nowrap; }
   .channel { font-weight: 600; color: var(--text-primary); cursor: pointer; background: none; border: none; padding: 0; font-size: inherit; }
   .channel:hover { color: var(--accent-primary); }
   .dot { color: var(--text-tertiary); }
@@ -1695,6 +1696,13 @@
     .nav-strip.double .skip-btn:last-child { justify-content: flex-end; }
     .nav-strip.double .strip-main { order: 1; }
     .nav-strip.double .strip-main.beside { max-width: 45%; }
+  }
+  /* Sehr schmal (Lyrics und Playlist zugleich offen): Vor und Zurück teilen sich eine Zeile, die Playlist steht darunter */
+  @container (max-width: 480px) {
+    .nav-strip { flex-wrap: wrap; }
+    .nav-strip .skip-btn { flex: 1 1 40%; max-width: none; }
+    .nav-strip .skip-btn:last-child { justify-content: flex-end; }
+    .nav-strip .strip-main, .nav-strip.double .strip-main.beside { order: 1; flex: 1 1 100%; max-width: none; }
   }
   .strip-playing { color: var(--accent-primary); font-size: 0.65rem; flex-shrink: 0; }
   .strip-play {

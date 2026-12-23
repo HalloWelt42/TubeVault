@@ -76,7 +76,7 @@
            padding: 5px var(--tv-a4); }
   .zeile:hover { background: var(--tv-flaeche); }
   .zeit { color: var(--tv-text-3); }
-  .bereich { font-size: var(--tv-gr-marke); font-weight: 700; color: var(--farbe); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bereich { font-size: var(--tv-gr-marke); font-weight: 700; color: color-mix(in srgb, var(--farbe) var(--lk-farbanteil, 100%), var(--tv-text)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .stufe { text-align: center; }
   .text { color: var(--tv-text); overflow-wrap: anywhere; min-width: 0; }
   .quelle { color: var(--tv-text-3); margin-right: 6px; }

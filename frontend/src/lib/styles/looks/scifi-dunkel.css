@@ -1,31 +1,39 @@
+/* SciFi dunkel, Orbit: Aussichtsdeck. Die Bedienung liegt als Glas vor der Erde, gewählt ist hell gefüllt.
+   Das Milchglas ist fest gerechnet (bilder/orbit-*.webp) und liegt deckungsgleich über dem Himmel: kein backdrop-filter,
+   damit Menüs und Dialoge in den Tafeln frei liegen und auch schwache Geräte flüssig bleiben. */
 [data-look="scifi-dunkel"] {
-  /* SciFi dunkel: Kommandobrücke. Verbundplatten mit gefasten Ecken und Fugen, kaltes Kanallicht */
-  --lk-stern: #f0c64a; --lk-zeile-staerke: .2; --lk-stand: #58d5ff; --lk-schema: dark;
-  --tv-grund: #080d16; --tv-leiste: #101a29; --tv-flaeche: #121e2f; --tv-karte: #18273c; --tv-karte-2: #20334c; --tv-karte-3: #2c4361; --tv-mulde: #050910;
-  --tv-text: #eaf4ff; --tv-text-2: #a9bdd3; --tv-text-3: #7f97b1;
-  --tv-akzent: #58d5ff; --tv-akzent-rgb: 88, 213, 255; --tv-akzent-hell: #92e5ff; --tv-akzent-text: #03141f;
-  --tv-symbol-gelb: #f0c64a; --tv-symbol-rot: #ff6b61; --tv-symbol-braun: #b6a08e; --tv-symbol-cyan: #58d5ff; --tv-art-musik: #b18cff;
-  --tv-rand: rgba(140, 190, 240, .12); --tv-rand-stark: rgba(140, 190, 240, .24); --tv-ecke: 7px; --tv-ecke-klein: 4px;
-  --lk-ecke-tafel: 14px; --lk-ecke-bild: 12px; --lk-eckform: bevel; --lk-balken-ecke: 2px;
-  --lk-schrift-titel: var(--tv-schrift-zahl); --lk-schrift-nav: var(--tv-schrift-zahl); --lk-titel-form: none; --lk-titel-weite: .03em; --lk-nav-weite: .02em;
-  --lk-grund-bild: radial-gradient(ellipse 70% 55% at 78% -8%, rgba(70, 140, 220, .2), transparent 70%), radial-gradient(ellipse 60% 50% at 12% 108%, rgba(90, 60, 180, .13), transparent 70%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5'%3E%3Cpath d='M14 0v8.1L0 16.2v16.1l14 8.1v8.1M14 8.1l14 8.1v16.1l-14 8.1' fill='none' stroke='rgba(130,180,235,0.045)' stroke-width='1'/%3E%3C/svg%3E");
-  --lk-front-bild: repeating-linear-gradient(90deg, transparent 0 238px, rgba(0, 0, 0, .5) 238px 239px, rgba(160, 205, 250, .09) 239px 240px), linear-gradient(180deg, rgba(160, 205, 250, .13), rgba(160, 205, 250, 0) 40%, rgba(0, 0, 0, .28)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' filterUnits='userSpaceOnUse'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='4 0 0 0 -1.5 4 0 0 0 -1.5 4 0 0 0 -1.5 0 0 0 0 0.035'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
-  --lk-seite-bild: linear-gradient(90deg, rgba(160, 205, 250, .05), rgba(0, 0, 0, .2)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' filterUnits='userSpaceOnUse'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='4 0 0 0 -1.5 4 0 0 0 -1.5 4 0 0 0 -1.5 0 0 0 0 0.035'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
-  --lk-tafel-bild: linear-gradient(155deg, rgba(160, 205, 250, .085), rgba(160, 205, 250, 0) 42%, rgba(0, 0, 0, .13)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25' filterUnits='userSpaceOnUse'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='4 0 0 0 -1.5 4 0 0 0 -1.5 4 0 0 0 -1.5 0 0 0 0 0.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); --lk-kopfband: linear-gradient(180deg, rgba(160, 205, 250, .09), transparent);
-  --lk-leiste-kante: inset 0 1px 0 rgba(185, 220, 255, .2), inset 0 -3px 0 rgba(0, 0, 0, .3), 0 1px 0 #000, 0 12px 26px -10px rgba(0, 0, 0, .8);
-  --lk-seite-kante: inset -1px 0 0 rgba(185, 220, 255, .1), 1px 0 0 #000, 12px 0 26px -14px rgba(0, 0, 0, .8);
-  --lk-fuss-kante: inset 0 1px 0 rgba(185, 220, 255, .17), 0 -1px 0 #000;
-  --lk-tafel-kante: inset 0 0 0 1px rgba(150, 200, 250, .15), inset 0 2px 0 rgba(185, 220, 255, .1), 0 0 0 1px rgba(0, 0, 0, .65), 0 12px 22px -10px rgba(0, 0, 0, .75);
-  --lk-schwebend: inset 0 0 0 1px rgba(150, 200, 250, .25), 0 0 0 1px #000, 0 26px 50px -8px rgba(0, 0, 0, .85);
-  --lk-rille: inset 0 1px 0 #000, inset 0 -1px 0 rgba(160, 205, 250, .13); --lk-rille-unten: 0 1px 0 rgba(0, 0, 0, .7), 0 2px 0 rgba(160, 205, 250, .08);
-  --lk-kappe: #1d2f47; --lk-kappe-hell: #294162; --lk-kappe-schrift: #dcebfb; --lk-kappe-bild: linear-gradient(180deg, rgba(185, 220, 255, .13), rgba(185, 220, 255, 0) 48%, rgba(0, 0, 0, .17));
-  --lk-kappe-schatten: inset 0 0 0 1px rgba(160, 205, 250, .2), inset 0 2px 0 rgba(200, 230, 255, .1), 0 0 0 1px rgba(0, 0, 0, .6), 0 3px 6px -1px rgba(0, 0, 0, .55);
-  --lk-haupt-bild: linear-gradient(180deg, rgba(255, 255, 255, .25), rgba(255, 255, 255, 0) 48%, rgba(0, 40, 70, .2));
-  --lk-haupt-schatten: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -2px 0 rgba(0, 50, 80, .4), 0 0 0 1px rgba(0, 0, 0, .6), 0 3px 6px -1px rgba(0, 0, 0, .55);
-  --lk-wahl: #1f5f86; --lk-nav-hover: rgba(140, 190, 240, .08); --lk-licht: transparent;
-  --lk-mulde-schatten: inset 0 2px 6px rgba(0, 0, 0, .8), inset 0 0 0 1px rgba(110, 160, 215, .16); --lk-mulde-an: #0a1320;
-  --lk-balken-bild: repeating-linear-gradient(90deg, transparent 0 7px, rgba(0, 0, 0, .62) 7px 9px);
-  --lk-zahl: rgba(0, 0, 0, .32); --lk-zahl-schatten: none;
-  --lk-bild-kante: inset 0 0 0 1px rgba(150, 200, 250, .24);
-  --lk-schirm: 0 0 0 1px #000, 0 0 0 7px #17273c, 0 0 0 8px rgba(160, 205, 250, .3), 0 20px 38px -10px rgba(0, 0, 0, .9);
+  --lk-schema: dark; --lk-stern: #f2cb5c; --lk-stand: #a9d8ff; --lk-zeile-staerke: .2;
+  --tv-grund: #050911; --tv-leiste: #0d1524; --tv-flaeche: #131d2f; --tv-karte: #18243a; --tv-karte-2: #22304a; --tv-karte-3: #344562; --tv-mulde: #080e1a;
+  --tv-text: #f4f8fd; --tv-text-2: #cad6e4; --tv-text-3: #a9b9cc;
+  --tv-akzent: #a9d8ff; --tv-akzent-rgb: 169, 216, 255; --tv-akzent-hell: #d4ecff; --tv-akzent-text: #061524; --tv-gefahr: #ff9b93; --tv-gefahr-rgb: 255, 155, 147;
+  --tv-symbol-gelb: #f2cb5c; --tv-symbol-rot: #ff7c72; --tv-symbol-braun: #cdb7a2; --tv-symbol-cyan: #a9d8ff; --tv-art-musik: #c3a8ff;
+  --tv-rand: rgba(255, 255, 255, .1); --tv-rand-stark: rgba(255, 255, 255, .2); --tv-ecke: 8px; --tv-ecke-klein: 5px;
+  --lk-ecke-tafel: 10px; --lk-ecke-bild: 8px; --lk-eckform: round; --lk-balken-ecke: 5px;
+  --lk-schrift-titel: var(--tv-schrift); --lk-schrift-nav: var(--tv-schrift); --lk-titel-form: none; --lk-titel-weite: 0; --lk-nav-weite: 0;
+  --lk-grund-bild: url(./bilder/orbit.webp); --lk-grund-mass: cover; --lk-grund-lage: 50% 100%;
+  --lk-front-bild: linear-gradient(rgba(255, 255, 255, .06), rgba(255, 255, 255, 0)), url(./bilder/orbit-leiste.webp);
+  --lk-seite-bild: linear-gradient(100deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, 0)), url(./bilder/orbit-leiste.webp);
+  --lk-tafel-bild: linear-gradient(150deg, rgba(255, 255, 255, .085), rgba(255, 255, 255, .01) 38%, rgba(255, 255, 255, .03)), url(./bilder/orbit-glas.webp);
+  --lk-tafel-haftung: scroll, fixed; --lk-tafel-mass: auto, cover; --lk-tafel-lage: 0 0, 50% 100%; --lk-kopfband: none;
+  --lk-leiste-kante: inset 0 -1px 0 rgba(255, 255, 255, .1); --lk-seite-kante: inset -1px 0 0 rgba(255, 255, 255, .1); --lk-fuss-kante: inset 0 1px 0 rgba(255, 255, 255, .12);
+  --lk-tafel-kante: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 14px 28px -12px rgba(0, 0, 0, .55);
+  --lk-schwebend: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 26px 50px -8px rgba(0, 0, 0, .8);
+  --lk-rille: inset 0 1px 0 rgba(255, 255, 255, .12); --lk-rille-unten: 0 1px 0 rgba(255, 255, 255, .1);
+  --lk-kappe: rgba(255, 255, 255, .13); --lk-kappe-hell: rgba(255, 255, 255, .23); --lk-kappe-schrift: #f4f8fd; --lk-kappe-bild: none; --lk-kappe-schatten: inset 0 1px 0 rgba(255, 255, 255, .2), 0 2px 6px rgba(0, 0, 0, .22);
+  --lk-haupt-bild: none; --lk-haupt-schatten: 0 3px 10px rgba(0, 0, 0, .35); --lk-nav-hover: rgba(255, 255, 255, .09); --lk-licht: transparent;
+  --lk-wahl: #eaf3fc; --lk-wahl-schrift: #0a1a2b; --lk-wahl-symbol: #0a1a2b; --lk-wahl-bild: none;
+  --lk-mulde-schatten: inset 0 1px 3px rgba(0, 0, 0, .5); --lk-mulde-an: #1b283e; --lk-balken-bild: none;
+  --lk-zahl: rgba(255, 255, 255, .12); --lk-zahl-schatten: none; --lk-bild-kante: inset 0 0 0 1px rgba(255, 255, 255, .14);
+  --lk-schirm: 0 0 0 1px rgba(255, 255, 255, .2), 0 24px 50px -10px rgba(0, 0, 0, .8);
+}
+:root[data-look][data-look="scifi-dunkel"] {
+  /* Auf Listenseiten steht Schrift frei vor dem Himmel: dort dunkler, damit Wolken sie nicht überstrahlen */
+  & body:not(:has(.watch-page)) { background-image: linear-gradient(rgba(5, 9, 17, .45), rgba(5, 9, 17, .84)), var(--lk-grund-bild); }
+  & .video-details :is(.info-card, .notes-box, .description, .lb-bar) { background: rgba(255, 255, 255, .065); box-shadow: none; }
+  & .lyrics-display { background: none; box-shadow: none; }
+  & .lyrics-toolbar { background: #131e32; box-shadow: none; }
+  /* Kleine Schrift auf aufgehelltem Glas eine Stufe heller */
+  & .bg-work .chip { color: var(--tv-akzent-hell); }
+  & .bg-work .chip-text { color: inherit; }
+  & .zahl.tv-schwach { color: var(--tv-text-2); }
 }

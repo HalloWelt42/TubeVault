@@ -101,7 +101,7 @@
   .kopf { display: flex; align-items: center; justify-content: space-between; }
   h3 { margin: 0; font-size: var(--tv-gr-titel); display: flex; gap: var(--tv-a2); align-items: center; }
   h3 i { color: var(--tv-akzent); }
-  .tv-eingabe { width: 100%; }
+  .tv-eingabe { width: 100%; flex: none; }
   .treffer { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
   .hinweis { padding: var(--tv-a1) var(--tv-a2); }
   .video { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--tv-a3); align-items: center; width: 100%;

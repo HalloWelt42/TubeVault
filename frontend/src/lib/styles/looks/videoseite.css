@@ -1,8 +1,8 @@
 /* Videoseite mit allen Unterseiten: Reiter, Seitenbereich, Playlist-Leiste, Dialoge. Nur Marken, keine Farben. */
 :root[data-look]:not([data-look="standard"]) {
   /* ── Tafeln ── */
-  & .mp-section { background-color: var(--tv-flaeche); background-image: var(--lk-tafel-bild); border: 0; border-radius: var(--lk-ecke-tafel); corner-shape: var(--lk-eckform); box-shadow: var(--lk-tafel-kante); }
-  & :is(.vld, .fenster, .atpl-dialog) { background-color: var(--tv-karte); background-image: var(--lk-tafel-bild); border: 0; border-radius: var(--lk-ecke-tafel); corner-shape: var(--lk-eckform); box-shadow: var(--lk-schwebend); }
+  & .mp-section { background-color: var(--tv-flaeche); background-image: var(--lk-tafel-bild); background-attachment: var(--lk-tafel-haftung); background-size: var(--lk-tafel-mass); background-position: var(--lk-tafel-lage); border: 0; border-radius: var(--lk-ecke-tafel); corner-shape: var(--lk-eckform); box-shadow: var(--lk-tafel-kante); }
+  & :is(.vld, .fenster, .atpl-dialog) { background-color: var(--tv-karte); background-image: var(--lk-tafel-bild); background-attachment: var(--lk-tafel-haftung); background-size: var(--lk-tafel-mass); background-position: var(--lk-tafel-lage); border: 0; border-radius: var(--lk-ecke-tafel); corner-shape: var(--lk-eckform); box-shadow: var(--lk-schwebend); }
 
   /* ── Tasten ── */
   & :is(.mp-path-btn, .btn-tool, .type-pill, .cat-check, .pl-ctrl-btn, .stl-tab, .stl-dl button, .btn-provider, .scroll-toggle, .sync-btn, .time-adj, .time-set, .vld-tab, .btn-queue-dl) {
@@ -17,7 +17,7 @@
   & :is(.etab, .ne-modes button, .lyrics-mode-toggle button, .track) { position: relative; border: 0; border-radius: var(--tv-ecke); corner-shape: var(--lk-eckform); min-height: 30px; }
   & :is(.etab, .ne-modes button, .track):hover { background: var(--lk-nav-hover); color: var(--tv-text); }
   & :is(.etab.active, .ne-modes button.active, .lyrics-mode-toggle button.active, .track.on, .type-pill.active, .stl-tab.active, .scroll-toggle.active, .vld-tab.active, .cat-check:has(input:checked)) {
-    position: relative; background-color: var(--lk-wahl); background-image: var(--lk-kappe-bild); color: var(--tv-text); box-shadow: var(--lk-kappe-schatten);
+    position: relative; background-color: var(--lk-wahl); background-image: var(--lk-wahl-bild); color: var(--lk-wahl-schrift); box-shadow: var(--lk-kappe-schatten);
   }
   & :is(.etab.active, .ne-modes button.active, .lyrics-mode-toggle button.active, .track.on, .type-pill.active, .stl-tab.active, .scroll-toggle.active, .vld-tab.active, .cat-check:has(input:checked))::before {
     content: ""; position: absolute; top: 3px; left: 50%; width: 16px; height: 3px; margin-left: -8px; border-radius: 1px; background: var(--lk-licht);
@@ -52,7 +52,7 @@
   & :is(.skip-label, .atpl-count, .sub-size, .pl-item.playing .pl-text-channel) { color: var(--tv-text-2); }
   & .lb-dislike { color: var(--tv-gefahr); }
   & .liste:has(> dt, kbd, .taste) { background: none; box-shadow: none; border-radius: 0; }
-  & .tab.active .ad-badge { color: var(--tv-text) !important; }
+  & .tab.active .ad-badge { color: var(--lk-wahl-schrift) !important; }
   & .stl-cue.past { opacity: .85; }
   & .sub-name { text-align: left; }
   & .tracks-icon { width: auto; }
