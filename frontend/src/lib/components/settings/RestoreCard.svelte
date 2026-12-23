@@ -56,7 +56,7 @@
     if (!dryRun) {
       const ok = await confirm('Datenbank aus den Begleitdateien neu aufbauen?',
         'Legt fehlende Einträge aus den info.json neben den Videos neu an. Bestehende Einträge werden nie überschrieben.',
-        { confirmLabel: 'Neu aufbauen' });
+        { confirmLabel: 'Neu aufbauen', danger: false });
       if (!ok) return;
     }
     run('aufbau', () => api.restoreRebuild(dryRun), () => (dryRun ? 'Probelauf gestartet' : 'Wiederaufbau gestartet'));

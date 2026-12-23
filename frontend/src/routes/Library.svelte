@@ -3,6 +3,7 @@
   import { api } from '../lib/api/client.js';
   import { toast } from '../lib/stores/notifications.js';
   import VideoListPage from '../lib/components/video/VideoListPage.svelte';
+  import { countText } from '../lib/utils/format.js';
   import ConfirmDialog from '../lib/components/common/ConfirmDialog.svelte';
 
   let confirmRef;
@@ -20,7 +21,7 @@
 
   async function deleteSelected(ids, done) {
     if (ids.length === 0) return;
-    const ok = await confirmRef.ask(`${ids.length} Videos löschen?`, 'Alle ausgewählten Videos werden unwiderruflich gelöscht.');
+    const ok = await confirmRef.ask(`${countText(ids.length, 'Video', 'Videos')} löschen?`, 'Was ausgewählt ist, wird unwiderruflich gelöscht.');
     if (!ok) return;
     let deleted = 0;
     for (const id of ids) { try { await api.deleteVideo(id); deleted++; } catch {} }

@@ -6,8 +6,10 @@
   © HalloWelt42 – Private Nutzung
 -->
 <script>
+  import { tick } from 'svelte';
   import { quickPlaylist } from '../../stores/quickPlaylist.js';
   import { isInQuickPlaylist, addToQuickPlaylist, removeFromQuickPlaylist, chooseQuickPlaylist, loadPlaylistChoices } from '../../utils/quickPlaylistActions.js';
+  import ActionMenu from './ActionMenu.svelte';
   import HoverActionBtn from './HoverActionBtn.svelte';
 
   let {
@@ -21,10 +23,8 @@
 
   let adding = $state(false);
   let added = $state(false);
-  let showPicker = $state(false);
-  let playlists = $state([]);
-  let loadingPl = $state(false);
-  let pickerPos = $state({ top: 0, left: 0 });
+  let choosing = $state(false);   // Auswahlmenü erst einhängen, wenn es gebraucht wird: der Knopf sitzt an jeder Kachel
+  let menu = $state(null);
   let wrapRef = $state(null);
 
   // Prüfen ob Video schon in Quick-Playlist ist (lazy, bei Hover)
@@ -41,17 +41,14 @@
 
     if (!$quickPlaylist) {
       // Keine Quick-Playlist gesetzt → Picker öffnen
-      await loadPlaylists();
-      if (wrapRef) {
-        const rect = wrapRef.getBoundingClientRect();
-        const spaceBelow = window.innerHeight - rect.bottom;
-        const spaceRight = window.innerWidth - rect.right;
-        pickerPos = {
-          top: spaceBelow > 300 ? rect.bottom + 4 : rect.top - 280,
-          left: spaceRight > 230 ? rect.left : rect.right - 220,
-        };
-      }
-      showPicker = true;
+      const anchor = wrapRef;
+      const playlists = await loadPlaylistChoices();
+      choosing = true;
+      await tick();
+      menu.open(e, 'Quick-Playlist wählen', playlists.map((pl) => ({
+        icon: 'fa-list-ul', label: pl.name, hint: (pl.video_count || 0).toLocaleString('de-DE'),
+        run: async () => { chooseQuickPlaylist(pl); await add(); },
+      })), { anchor });
       return;
     }
 
@@ -60,28 +57,13 @@
       return;
     }
 
+    await add();
+  }
+
+  async function add() {
     adding = true;
     added = await addToQuickPlaylist({ id: videoId, title, channel_name: channelName, channel_id: channelId });
     adding = false;
-  }
-
-  async function loadPlaylists() {
-    loadingPl = true;
-    playlists = await loadPlaylistChoices();
-    loadingPl = false;
-  }
-
-  function pickPlaylist(pl, e) {
-    e.stopPropagation();
-    chooseQuickPlaylist(pl);
-    showPicker = false;
-    // Direkt hinzufügen
-    setTimeout(() => quickAdd(new MouseEvent('click')), 100);
-  }
-
-  function closePicker(e) {
-    e.stopPropagation();
-    showPicker = false;
   }
 
   // Reset added-State wenn videoId wechselt
@@ -98,7 +80,7 @@
     <HoverActionBtn
       variant={added ? 'accent' : 'later'}
       onclick={quickAdd}
-      title={$quickPlaylist ? (added ? `Aus „${$quickPlaylist.name}" entfernen` : `Zu „${$quickPlaylist.name}" hinzufügen`) : 'Quick-Playlist wählen'}>
+      title={$quickPlaylist ? (added ? `Aus "${$quickPlaylist.name}" entfernen` : `Zu "${$quickPlaylist.name}" hinzufügen`) : 'Quick-Playlist wählen'}>
       {#if adding}
         <i class="fa-solid fa-spinner fa-spin"></i>
       {:else}
@@ -112,7 +94,7 @@
       class:qpl-adding={adding}
       class:qpl-no-target={!$quickPlaylist}
       onclick={quickAdd}
-      title={$quickPlaylist ? (added ? `Aus „${$quickPlaylist.name}" entfernen` : `Zu „${$quickPlaylist.name}" hinzufügen`) : 'Quick-Playlist wählen'}
+      title={$quickPlaylist ? (added ? `Aus "${$quickPlaylist.name}" entfernen` : `Zu "${$quickPlaylist.name}" hinzufügen`) : 'Quick-Playlist wählen'}
     >
       {#if adding}
         <i class="fa-solid fa-spinner fa-spin"></i>
@@ -124,32 +106,9 @@
       {/if}
     </button>
   {/if}
-
-  {#if showPicker}
-    <div class="qpl-picker-overlay" onclick={closePicker}></div>
-    <div class="qpl-picker" role="dialog" aria-label="Quick-Playlist wählen" style="top:{pickerPos.top}px;left:{pickerPos.left}px">
-      <div class="qpl-picker-head">
-        <span>Quick-Playlist wählen</span>
-        <button class="qpl-picker-close" onclick={closePicker}><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      {#if loadingPl}
-        <div class="qpl-picker-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>
-      {:else if playlists.length === 0}
-        <div class="qpl-picker-empty">Keine Playlists vorhanden</div>
-      {:else}
-        <div class="qpl-picker-list">
-          {#each playlists as pl (pl.id)}
-            <button class="qpl-picker-item" onclick={(e) => pickPlaylist(pl, e)}>
-              <i class="fa-solid fa-list-ul"></i>
-              <span>{pl.name}</span>
-              <span class="qpl-picker-count">{pl.video_count || 0}</span>
-            </button>
-          {/each}
-        </div>
-      {/if}
-    </div>
-  {/if}
 </div>
+
+{#if choosing}<ActionMenu bind:this={menu} />{/if}
 
 <style>
   .qpl-wrap { position: relative; display: inline-flex; }
@@ -179,39 +138,4 @@
   .qpl-md .qpl-btn:hover { background: var(--bg-tertiary); }
 
   .qpl-label { font-size: 0.75rem; font-weight: 500; white-space: nowrap; }
-
-  /* Picker Dropdown */
-  .qpl-picker-overlay {
-    position: fixed; inset: 0; z-index: 999;
-  }
-  .qpl-picker {
-    position: fixed; z-index: 1000;
-    background: var(--bg-secondary); border: 1px solid var(--border-primary);
-    border-radius: 10px; width: 220px; max-height: 280px;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
-    display: flex; flex-direction: column; overflow: hidden;
-    animation: qplFadeIn 0.12s ease;
-  }
-  @keyframes qplFadeIn { from { opacity: 0; transform: translateY(-4px); } }
-
-  .qpl-picker-head {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 12px; font-size: 0.78rem; font-weight: 600;
-    color: var(--text-secondary); border-bottom: 1px solid var(--border-primary);
-  }
-  .qpl-picker-close { background: none; border: none; color: var(--text-tertiary); cursor: pointer; font-size: 0.8rem; }
-  .qpl-picker-list { overflow-y: auto; flex: 1; padding: 4px; }
-
-  .qpl-picker-item {
-    display: flex; align-items: center; gap: 8px; width: 100%;
-    padding: 8px 10px; border: none; background: none;
-    color: var(--text-primary); font-size: 0.82rem; cursor: pointer;
-    border-radius: 6px; text-align: left;
-  }
-  .qpl-picker-item:hover { background: var(--bg-tertiary); }
-  .qpl-picker-count { margin-left: auto; font-size: 0.7rem; color: var(--text-tertiary); }
-
-  .qpl-picker-loading, .qpl-picker-empty {
-    padding: 20px; text-align: center; color: var(--text-tertiary); font-size: 0.8rem;
-  }
 </style>

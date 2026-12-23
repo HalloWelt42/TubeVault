@@ -52,12 +52,10 @@ export function formatSize(bytes) {
 }
 
 /**
- * Stream-Größe: Kompakteres Format für Stream-Dialoge (nur MB/GB)
+ * Anzahl mit passender Ein- oder Mehrzahl: "1 Video", "1.204 Videos"
  */
-export function formatStreamSize(bytes) {
-  if (!bytes) return '?';
-  if (bytes > 1073741824) return (bytes / 1073741824).toFixed(1) + ' GB';
-  return (bytes / 1048576).toFixed(0) + ' MB';
+export function countText(count, one, many) {
+  return `${(count || 0).toLocaleString('de-DE')} ${count === 1 ? one : many}`;
 }
 
 /**

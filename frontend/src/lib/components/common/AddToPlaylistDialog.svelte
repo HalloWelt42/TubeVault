@@ -6,6 +6,7 @@
   © HalloWelt42 – Private Nutzung
 -->
 <script>
+  import Dialog from './Dialog.svelte';
   import { api } from '../../api/client.js';
   import { toast } from '../../stores/notifications.js';
 
@@ -18,6 +19,16 @@
   let videoPlaylists = $state(new Set()); // Playlists in denen Video schon ist
 
   let open = $derived(!!videoId);
+  let wanted = $derived(newName.trim());
+  let shown = $derived(playlists.filter((p) => p.name.toLowerCase().includes(wanted.toLowerCase())));
+  let exists = $derived(playlists.some((p) => p.name.toLowerCase() === wanted.toLowerCase()));
+
+  // Enter wählt den einzigen Treffer oder legt an, was es noch nicht gibt
+  function onEnter(e) {
+    if (e.key !== 'Enter' || !wanted || creating) return;
+    if (shown.length === 1) togglePlaylist(shown[0].id);
+    else if (!shown.length) createAndAdd();
+  }
 
   $effect(() => {
     if (videoId) loadData();
@@ -61,13 +72,13 @@
   }
 
   async function createAndAdd() {
-    if (!newName.trim()) return;
+    if (!wanted || exists) return;
     creating = true;
     try {
       const res = await api.createPlaylist({ name: newName.trim() });
       const newId = res.id;
       await api.addToPlaylist(newId, videoId);
-      toast.success(`"${newName}" erstellt & Video hinzugefügt`);
+      toast.success(`"${wanted}" angelegt, Video liegt darin`);
       newName = '';
       onchange(videoId);
       await loadData();
@@ -75,110 +86,47 @@
     creating = false;
   }
 
-  function close() { videoId = null; }
+  function close() { videoId = null; newName = ''; }
 </script>
 
 {#if open}
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="atpl-overlay" onclick={close} onkeydown={(e) => e.key === 'Escape' && close()}>
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="atpl-dialog" role="dialog" aria-label="Zur Playlist hinzufügen" tabindex="-1" onclick={(e) => e.stopPropagation()}>
-      <div class="atpl-header">
-        <h3><i class="fa-solid fa-list-ul"></i> Zur Playlist hinzufügen</h3>
-        <button class="atpl-close" onclick={close}><i class="fa-solid fa-xmark"></i></button>
-      </div>
-
+  <Dialog title="Zur Playlist" icon="fa-list-ul" size="klein" fixed onclose={close}>
+    <div class="suche">
+      <input type="text" class="tv-eingabe" placeholder="Playlist suchen oder neu anlegen" aria-label="Playlist suchen oder neu anlegen"
+             maxlength="120" bind:value={newName} onkeydown={onEnter} />
+      <button class="tv-knopf" onclick={createAndAdd} disabled={!wanted || exists || creating}><i class="fa-solid fa-plus"></i> Anlegen</button>
+    </div>
+    <div class="auswahl">
       {#if loading}
-        <div class="atpl-loading"><i class="fa-solid fa-spinner fa-spin"></i> Lade Playlists…</div>
+        <div class="tv-leer"><i class="fa-solid fa-spinner fa-spin"></i> Lädt ...</div>
       {:else}
-        <div class="atpl-body">
-          {#if playlists.length > 0}
-            <div class="atpl-list">
-              {#each playlists as pl (pl.id)}
-                <button class="atpl-item" class:active={videoPlaylists.has(pl.id)} onclick={() => togglePlaylist(pl.id)}>
-                  <span class="atpl-check">
-                    {#if videoPlaylists.has(pl.id)}
-                      <i class="fa-solid fa-square-check"></i>
-                    {:else}
-                      <i class="fa-regular fa-square"></i>
-                    {/if}
-                  </span>
-                  <span class="atpl-name">{pl.name}</span>
-                  <span class="atpl-count">{pl.video_count || 0}</span>
-                </button>
-              {/each}
-            </div>
-          {:else}
-            <div class="atpl-empty">Noch keine Playlists vorhanden.</div>
-          {/if}
-
-          <!-- Neue Playlist erstellen -->
-          <div class="atpl-create">
-            <input type="text" class="atpl-input" placeholder="Neue Playlist erstellen…"
-              bind:value={newName}
-              onkeydown={(e) => e.key === 'Enter' && createAndAdd()} />
-            <button class="atpl-add-btn" onclick={createAndAdd} disabled={!newName.trim() || creating}>
-              <i class="fa-solid fa-plus"></i>
-            </button>
-          </div>
-        </div>
+        {#each shown as pl (pl.id)}
+          {@const inside = videoPlaylists.has(pl.id)}
+          <button class="eintrag" class:an={inside} aria-pressed={inside} onclick={() => togglePlaylist(pl.id)}>
+            <i class={inside ? 'fa-solid fa-square-check' : 'fa-regular fa-square'}></i>
+            <span class="name" title={pl.name}>{pl.name}</span>
+            <span class="anzahl">{(pl.video_count || 0).toLocaleString('de-DE')}</span>
+          </button>
+        {:else}
+          <div class="tv-leer">{playlists.length ? 'Keine Playlist mit diesem Namen' : 'Noch keine Playlist'}</div>
+        {/each}
       {/if}
     </div>
-  </div>
+  </Dialog>
 {/if}
 
 <style>
-  .atpl-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
-    z-index: 1000; display: flex; align-items: center; justify-content: center;
-    animation: fadeIn 0.15s ease;
-  }
-  @keyframes fadeIn { from { opacity: 0; } }
-
-  .atpl-dialog {
-    background: var(--bg-secondary); border: 1px solid var(--border-primary);
-    border-radius: 14px; width: 360px; max-width: 90vw; max-height: 70vh;
-    display: flex; flex-direction: column; overflow: hidden;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-  }
-
-  .atpl-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 16px; border-bottom: 1px solid var(--border-primary);
-  }
-  .atpl-header h3 { font-size: 0.95rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; }
-  .atpl-close { background: none; border: none; color: var(--text-tertiary); cursor: pointer; font-size: 1rem; padding: 4px; }
-
-  .atpl-body { padding: 12px 16px; overflow-y: auto; flex: 1; }
-  .atpl-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; }
-
-  .atpl-item {
-    display: flex; align-items: center; gap: 10px; padding: 8px 10px;
-    border-radius: 8px; background: none; border: none; cursor: pointer;
-    text-align: left; color: var(--text-primary); font-size: 0.85rem;
-    transition: background 0.1s; width: 100%;
-  }
-  .atpl-item:hover { background: var(--bg-tertiary); }
-  .atpl-item.active { background: rgba(var(--tv-akzent-rgb), 0.1); }
-  .atpl-check { font-size: 1rem; width: 22px; color: var(--text-tertiary); }
-  .atpl-item.active .atpl-check { color: var(--accent-primary); }
-  .atpl-name { flex: 1; font-weight: 500; }
-  .atpl-count { font-size: 0.72rem; color: var(--text-tertiary); }
-
-  .atpl-create {
-    display: flex; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border-primary);
-  }
-  .atpl-input {
-    flex: 1; min-height: var(--tv-hoehe); padding: 0 10px; background: var(--bg-tertiary); border: 1px solid var(--border-primary);
-    border-radius: var(--tv-ecke); color: var(--text-primary); font-size: var(--tv-gr-klein); outline: none;
-  }
-  .atpl-input:focus { border-color: var(--accent-primary); }
-  .atpl-add-btn {
-    width: var(--tv-hoehe); height: var(--tv-hoehe); border-radius: 8px; background: var(--accent-primary);
-    color: var(--accent-text); border: none; cursor: pointer; font-size: 0.85rem;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .atpl-add-btn:disabled { opacity: 0.4; }
-
-  .atpl-loading, .atpl-empty { padding: 24px; text-align: center; color: var(--text-tertiary); font-size: 0.85rem; }
+  .suche { flex: none; display: flex; gap: var(--tv-a2); }
+  .suche input { flex: 1; min-width: 0; }
+  .auswahl { flex: 1; min-height: 0; margin-top: var(--tv-a3); overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+  .eintrag { flex: none; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: var(--tv-a3); min-height: var(--tv-hoehe);
+             padding: 0 var(--tv-a3); border: 0; border-radius: var(--tv-ecke); background: none; color: var(--tv-text); font: inherit;
+             font-size: var(--tv-gr-klein); text-align: left; cursor: pointer; }
+  .eintrag:hover { background: rgba(var(--tv-akzent-rgb), 0.08); }
+  .eintrag.an { background: rgba(var(--tv-akzent-rgb), 0.18); }
+  .eintrag i { color: var(--tv-text-3); }
+  .eintrag.an i { color: var(--tv-akzent); }
+  .eintrag.an .anzahl { color: var(--tv-text); }
+  .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .anzahl { font-family: var(--tv-schrift-zahl); font-variant-numeric: tabular-nums; color: var(--tv-text-2); }
 </style>

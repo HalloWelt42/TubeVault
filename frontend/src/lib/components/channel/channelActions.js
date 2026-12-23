@@ -8,6 +8,7 @@
 //   checking             $state-Objekt der Seite: Abo-ID -> Prüfung läuft
 import { api } from '../../api/client.js';
 import { toast } from '../../stores/notifications.js';
+import { countText } from '../../utils/format.js';
 import { channelName, dripCount, num, qualityShort } from './channelView.js';
 
 export const MISSING_BATCH = 5;                  // "5 fehlende laden" im Menü
@@ -145,17 +146,17 @@ export function createChannelActions({ patch, reload, confirm, removed = () => {
       return ok ? false : null;
     }
     const choice = await confirm(`${what} entfernen?`,
-      `Zu ${one ? 'diesem Kanal' : 'diesen Kanälen'} sind ${num(count)} Videos geladen. Sollen sie mit gelöscht werden? `
-      + 'Gelöschte Videos sind restlos weg (Dateien, Notizen, Verlauf).',
-      { confirmLabel: `${one ? 'Kanal' : 'Kanäle'} und ${num(count)} Videos löschen`, alternativeLabel: one ? 'Nur Kanal entfernen' : 'Nur Kanäle entfernen' });
+      `Zu ${one ? 'diesem Kanal' : 'diesen Kanälen'} ${count === 1 ? 'ist 1 Video' : `sind ${num(count)} Videos`} geladen. `
+      + `${count === 1 ? 'Soll es' : 'Sollen sie'} mit gelöscht werden? Gelöschte Videos sind restlos weg, samt Dateien, Notizen und Verlauf.`,
+      { confirmLabel: `${one ? 'Kanal' : 'Kanäle'} und ${countText(count, 'Video', 'Videos')} löschen`, alternativeLabel: one ? 'Nur Kanal entfernen' : 'Nur Kanäle entfernen' });
     if (choice === false) return null;
     return choice === true;
   }
 
   function removalMessage(list, count, deleteVideos, videos) {
     const channels = `${num(count)} ${count === 1 ? 'Kanal' : 'Kanäle'}`;
-    if (list.length === 1) return deleteVideos ? `"${channelName(list[0])}" und ${num(videos)} Videos gelöscht` : `"${channelName(list[0])}" entfernt`;
-    return deleteVideos ? `${channels} und ${num(videos)} Videos gelöscht` : `${channels} entfernt`;
+    if (list.length === 1) return deleteVideos ? `"${channelName(list[0])}" und ${countText(videos, 'Video', 'Videos')} gelöscht` : `"${channelName(list[0])}" entfernt`;
+    return deleteVideos ? `${channels} und ${countText(videos, 'Video', 'Videos')} gelöscht` : `${channels} entfernt`;
   }
 
   function refreshSoon(ms = REFRESH_SOON_MS) {

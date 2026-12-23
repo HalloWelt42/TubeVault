@@ -1,5 +1,6 @@
 <script>
   import { api, createActivitySocket } from '../lib/api/client.js';
+  import StreamDialog from '../lib/components/common/StreamDialog.svelte';
   import ConfirmDialog from '../lib/components/common/ConfirmDialog.svelte';
   import AudioTrackSwitch from '../lib/components/watch/AudioTrackSwitch.svelte';
   import { settings } from '../lib/stores/settings.js';
@@ -11,7 +12,7 @@
   import { route, navigate, updateParams } from '../lib/router/router.js';
   import { toast } from '../lib/stores/notifications.js';
   import { onMusicChange } from '../lib/utils/musicChanges.js';
-  import { formatDuration, formatSize, formatDate, formatViews, formatStreamSize, truncate, streamUnavailableLabel } from '../lib/utils/format.js';
+  import { formatDuration, formatSize, formatDate, formatViews, truncate } from '../lib/utils/format.js';
   import { formatDescription, parseDescClick } from '../lib/utils/description.js';
   import { marked } from 'marked';
   import ChapterPanel from '../lib/components/watch/ChapterPanel.svelte';
@@ -1230,148 +1231,8 @@
 </div>
 {/if}
 
-<!-- Stream-Dialog (Preview) -->
-{#if video && streamDialog}
-  <div class="dialog-backdrop" onclick={() => streamDialog = null} role="presentation">
-    <div class="dialog" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === 'Escape' && (streamDialog = null)} role="dialog" tabindex="-1">
-      <div class="dialog-header">
-        <h2>Download-Optionen</h2>
-        <button class="dialog-close" title="Schließen" onclick={() => streamDialog = null}><i class="fa-solid fa-xmark"></i></button>
-      </div>
-
-      {#if streamDialog.loading}
-        <div class="dialog-loading"><i class="fa-solid fa-spinner fa-spin"></i> Streams werden geladen…</div>
-      {:else if streamDialog.videoStreams.length === 0 && streamDialog.audioStreams.length === 0}
-        <!-- Keine Streams abrufbar – Grund klar anzeigen statt leerer Listen + toter Buttons -->
-        <div class="dialog-unavailable">
-          <i class="fa-solid fa-circle-exclamation"></i>
-          <div>
-            <strong>{streamUnavailableLabel(streamDialog.unavailableReason)}</strong>
-            <p>Dieses Video kann nicht heruntergeladen werden.</p>
-          </div>
-        </div>
-        <div class="dialog-buttons">
-          <button class="btn-cancel" onclick={() => streamDialog = null}>Schließen</button>
-        </div>
-      {:else}
-        {#if streamDialog.alreadyDownloaded}
-          <div class="dialog-warn"><i class="fa-solid fa-triangle-exclamation"></i> Bereits heruntergeladen.</div>
-        {/if}
-
-        <div class="stream-section">
-          <h3><i class="fa-solid fa-video"></i> Video-Streams</h3>
-          <div class="stream-list">
-            {#each streamDialog.videoStreams as s}
-              <label class="stream-option" class:selected={streamDialog.selectedVideoItag === s.itag}>
-                <input type="radio" name="video-stream" value={s.itag}
-                  checked={streamDialog.selectedVideoItag === s.itag}
-                  onchange={() => {
-                    streamDialog.selectedVideoItag = s.itag;
-                    // Progressive Stream hat Audio dabei → Audio-Auswahl zurücksetzen
-                    if (s.is_progressive) {
-                      streamDialog.selectedAudioItag = null;
-                    }
-                  }} />
-                <span class="stream-quality">{s.quality}</span>
-                <span class="stream-codec">{s.codec}</span>
-                <span class="stream-size">{formatStreamSize(s.file_size)}</span>
-                {#if s.fps && s.fps > 30}
-                  <span class="stream-fps">{s.fps}fps</span>
-                {/if}
-                {#if s.is_progressive}
-                  <span class="stream-tag prog">V+A</span>
-                {:else}
-                  <span class="stream-tag adaptive">Video only</span>
-                {/if}
-              </label>
-            {/each}
-          </div>
-        </div>
-
-        {@const selVideo = streamDialog.videoStreams.find(s => s.itag === streamDialog.selectedVideoItag)}
-        {@const isProgressive = selVideo?.is_progressive}
-
-        <div class="stream-section" class:section-disabled={isProgressive}>
-          <h3>
-            <i class="fa-solid fa-music"></i> Audio-Streams
-            {#if isProgressive}
-              <span class="section-hint">– nicht nötig (Video enthält Audio)</span>
-            {/if}
-          </h3>
-          <div class="stream-list">
-            {#each streamDialog.audioStreams as s}
-              <label class="stream-option" class:selected={streamDialog.selectedAudioItag === s.itag}
-                     class:option-disabled={isProgressive}>
-                <input type="radio" name="audio-stream" value={s.itag}
-                  checked={streamDialog.selectedAudioItag === s.itag}
-                  disabled={isProgressive}
-                  onchange={() => streamDialog.selectedAudioItag = s.itag} />
-                <span class="stream-quality">{s.quality}</span>
-                <span class="stream-codec">{s.codec}</span>
-                <span class="stream-size">{formatStreamSize(s.file_size)}</span>
-              </label>
-            {/each}
-          </div>
-        </div>
-
-        <div class="dialog-options">
-          {#if !isProgressive}
-            <label class="option-check">
-              <input type="checkbox" bind:checked={streamDialog.mergeAudio} />
-              Audio einmischen (bei Video-only Streams)
-            </label>
-          {/if}
-          {#if streamDialog.selectedVideoItag && !streamDialog.selectedAudioItag && !isProgressive}
-            {#if selVideo && !selVideo.is_progressive}
-              <p class="stream-hint"><i class="fa-solid fa-circle-info"></i> Video-only gewählt – wähle auch einen Audio-Stream oder aktiviere "Audio einmischen".</p>
-            {/if}
-          {/if}
-          {#if isProgressive}
-            <p class="stream-hint stream-hint-ok"><i class="fa-solid fa-circle-check"></i> Progressiver Stream gewählt – Audio ist bereits enthalten.</p>
-          {/if}
-        </div>
-
-        {#if streamDialog.captions.length > 0}
-          <div class="stream-section small">
-            <h3><i class="fa-solid fa-closed-captioning"></i> Untertitel</h3>
-            <span class="caption-list">{streamDialog.captions.map(c => c.name || c.code).join(', ')}</span>
-          </div>
-        {/if}
-
-        <div class="dialog-actions">
-          <!-- Auswahlzusammenfassung -->
-          {#if streamDialog.selectedVideoItag}
-            {@const sv = streamDialog.videoStreams.find(s => s.itag === streamDialog.selectedVideoItag)}
-            {@const sa = streamDialog.audioStreams.find(s => s.itag === streamDialog.selectedAudioItag)}
-            <div class="dl-summary">
-              <span class="dl-sum-item">🎬 {sv?.quality} {sv?.codec}</span>
-              {#if sv?.is_progressive}
-                <span class="dl-sum-item dl-sum-ok">✓ Audio enthalten</span>
-              {:else if sa}
-                <span class="dl-sum-item">🎵 {sa.quality} {sa.codec}</span>
-              {:else if streamDialog.mergeAudio}
-                <span class="dl-sum-item">🎵 Auto (bestes Audio)</span>
-              {:else}
-                <span class="dl-sum-item dl-sum-warn">⚠ Kein Audio gewählt</span>
-              {/if}
-            </div>
-          {/if}
-          <div class="dl-buttons">
-            <button class="btn-ghost" onclick={() => streamDialog = null}>Abbrechen</button>
-            <button class="btn-queue-dl" onclick={() => startPreviewDownload({
-              itag: streamDialog.selectedVideoItag, audioItag: streamDialog.selectedAudioItag,
-              mergeAudio: streamDialog.mergeAudio, priority: 0
-            })} disabled={!streamDialog.selectedVideoItag}><i class="fa-solid fa-list"></i> In die Warteschlange</button>
-            <button class="btn-primary-dl" onclick={() => startPreviewDownload({
-              itag: streamDialog.selectedVideoItag, audioItag: streamDialog.selectedAudioItag,
-              mergeAudio: streamDialog.mergeAudio, priority: 10
-            })} disabled={!streamDialog.selectedVideoItag}><i class="fa-solid fa-bolt"></i> Sofort laden</button>
-          </div>
-        </div>
-      {/if}
-    </div>
-  </div>
-{/if}
+<!-- Download-Optionen in der Vorschau eines noch nicht geladenen Videos -->
+<StreamDialog dialog={video ? streamDialog : null} showAudioOnly={false} ondownload={startPreviewDownload} onclose={() => streamDialog = null} />
 
 <!-- Video-Link-Lookup Dialog -->
 <VideoLinkDialog bind:this={videoLinkDialogRef} bind:dialog={videoLinkDialog} parentVideoId={video?.id || ''} onLinked={onLinkedUpdate} onVideoOpen={loadVideo} />
@@ -1767,27 +1628,4 @@
 
 
   /* Watch-spezifische Stream-Dialog Styles */
-  .stream-section.small h3 { font-size: 0.75rem; }
-  .stream-tag.prog { background: var(--status-success); color: #fff; }
-  .stream-tag.adaptive { background: var(--bg-tertiary); color: var(--text-tertiary); }
-  .option-check { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-secondary); cursor: pointer; }
-  .option-check input { accent-color: var(--accent-primary); }
-  .stream-hint { font-size: 0.76rem; color: var(--status-warning); margin-top: 6px; display: flex; align-items: center; gap: 6px; }
-  .stream-hint-ok { color: var(--status-success); }
-  .section-disabled { opacity: 0.4; pointer-events: none; }
-  .section-hint { font-size: 0.72rem; font-weight: 400; color: var(--text-tertiary); }
-  .option-disabled { opacity: 0.4; cursor: not-allowed; }
-  .caption-list { font-size: 0.78rem; color: var(--text-tertiary); }
-  .dl-summary {
-    display: flex; gap: 10px; align-items: center; margin-bottom: 10px;
-    padding: 6px 10px; background: var(--bg-secondary); border-radius: 8px;
-    font-size: 0.78rem; color: var(--text-secondary);
-  }
-  .dl-sum-ok { color: var(--status-success); }
-  .dl-sum-warn { color: var(--status-warning); }
-  .dl-buttons { display: flex; gap: 8px; justify-content: flex-end; }
-  .btn-queue-dl { min-height: var(--tv-hoehe); padding: 0 14px; background: var(--bg-tertiary); border: 1px solid var(--border-primary); border-radius: var(--tv-ecke); color: var(--text-primary); font-size: var(--tv-gr-klein); font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-  .btn-queue-dl:hover { border-color: var(--accent-primary); }
-  .btn-primary-dl { display: flex; align-items: center; gap: 6px; min-height: var(--tv-hoehe); padding: 0 14px; background: var(--accent-primary); color: var(--accent-text); border: none; border-radius: var(--tv-ecke); font-size: var(--tv-gr-klein); font-weight: 600; cursor: pointer; }
-  .btn-primary-dl:hover { background: var(--accent-hover); }
 </style>

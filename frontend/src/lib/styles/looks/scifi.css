@@ -3,6 +3,6 @@
   & .video-details { margin-top: 14px; padding: 14px 16px; background-color: var(--tv-flaeche); background-image: var(--lk-tafel-bild); background-attachment: var(--lk-tafel-haftung); background-size: var(--lk-tafel-mass); background-position: var(--lk-tafel-lage); border-radius: var(--lk-ecke-tafel); box-shadow: var(--lk-tafel-kante); }
   & .video-title { font-size: 28px; line-height: 1.2; }
   /* Gewählt ist hier eine gefüllte Fläche in Gegenfarbe: Symbole und Zahlen darauf folgen ihr, statt ihre eigene Farbe zu behalten */
-  & .nav-item.active i, & .track.on i, & :is(.etab.active, .vld-tab.active, .scroll-toggle.active, .type-pill.active, .stl-tab.active) i { color: var(--lk-wahl-symbol); }
+  & .nav-item.active i, & .track.on i, & :is(.etab.active, .scroll-toggle.active, .type-pill.active, .stl-tab.active) i { color: var(--lk-wahl-symbol); }
   & :is(.nav-item.active .badge, .tab.active .tab-badge, .tv-reiter button.aktiv .tv-zaehler, .tab.active .badge, .quellen button.an .zahl) { background: color-mix(in srgb, currentColor 16%, transparent); color: inherit; }
 }

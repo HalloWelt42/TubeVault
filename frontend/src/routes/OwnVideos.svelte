@@ -14,7 +14,7 @@
   import { api } from '../lib/api/client.js';
   import { toast } from '../lib/stores/notifications.js';
   import { route, updateParams } from '../lib/router/router.js';
-  import { formatSize } from '../lib/utils/format.js';
+  import { countText, formatSize } from '../lib/utils/format.js';
   import { createListLoader } from '../lib/utils/listLoader.svelte.js';
   import { infiniteScroll } from '../lib/utils/infiniteScroll.js';
   import { scrollWithin } from '../lib/utils/scrollRoot.js';
@@ -156,7 +156,7 @@
   async function forget(target) {
     const ok = await confirmRef.ask(`Ordner "${target.path || 'Ganze Sammlung'}" entfernen?`,
       'Er verschwindet aus der Liste. Die Dateien und alles schon Eingeordnete bleiben, und du kannst ihn wieder einlesen.',
-      { confirmLabel: 'Entfernen' });
+      { confirmLabel: 'Entfernen', danger: false });
     if (!ok) return;
     try {
       await api.ownForgetFolder(target.id);
@@ -221,12 +221,12 @@
   async function bulk(action) {
     const n = action === 'delete_duplicates' ? openCounts.duplicate : openCounts.certain;
     const ok = action === 'delete_duplicates'
-      ? await confirmRef.ask(`${n} doppelte Dateien löschen?`,
+      ? await confirmRef.ask(`${countText(n, 'doppelte Datei', 'doppelte Dateien')} löschen?`,
           'Gelöscht werden nur alte Dateien, deren Video schon in der Bibliothek liegt - samt Begleitdateien, endgültig.',
           { confirmLabel: 'Alle löschen' })
-      : await confirmRef.ask(`${n} sicher erkannte Videos übernehmen?`,
+      : await confirmRef.ask(`${countText(n, 'sicher erkanntes Video', 'sicher erkannte Videos')} übernehmen?`,
           'Die Dateien werden in die Bibliothek verschoben. Das läuft im Hintergrund und kann dauern.',
-          { confirmLabel: 'Alle übernehmen' });
+          { confirmLabel: 'Alle übernehmen', danger: false });
     if (!ok) return;
     try { await api.ownBulk(folderId, action); followUp(); } catch (e) { toast.error(e.message); }
   }

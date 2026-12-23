@@ -2,29 +2,29 @@
 :root[data-look]:not([data-look="standard"]) {
   /* ── Tafeln ── */
   & .mp-section { background-color: var(--tv-flaeche); background-image: var(--lk-tafel-bild); background-attachment: var(--lk-tafel-haftung); background-size: var(--lk-tafel-mass); background-position: var(--lk-tafel-lage); border: 0; border-radius: var(--lk-ecke-tafel); corner-shape: var(--lk-eckform); box-shadow: var(--lk-tafel-kante); }
-  & :is(.vld, .fenster, .atpl-dialog) { background-color: var(--tv-karte); background-image: var(--lk-tafel-bild); background-attachment: var(--lk-tafel-haftung); background-size: var(--lk-tafel-mass); background-position: var(--lk-tafel-lage); border: 0; border-radius: var(--lk-ecke-tafel); corner-shape: var(--lk-eckform); box-shadow: var(--lk-schwebend); }
+  & .fenster { background-color: var(--tv-karte); background-image: var(--lk-tafel-bild); background-attachment: var(--lk-tafel-haftung); background-size: var(--lk-tafel-mass); background-position: var(--lk-tafel-lage); border: 0; border-radius: var(--lk-ecke-tafel); corner-shape: var(--lk-eckform); box-shadow: var(--lk-schwebend); }
 
   /* ── Tasten ── */
-  & :is(.mp-path-btn, .btn-tool, .type-pill, .cat-check, .pl-ctrl-btn, .stl-tab, .stl-dl button, .btn-provider, .scroll-toggle, .sync-btn, .time-adj, .time-set, .vld-tab, .btn-queue-dl) {
+  & :is(.mp-path-btn, .btn-tool, .type-pill, .cat-check, .pl-ctrl-btn, .stl-tab, .stl-dl button, .btn-provider, .scroll-toggle, .sync-btn, .time-adj, .time-set) {
     background-color: var(--lk-kappe); background-image: var(--lk-kappe-bild); color: var(--lk-kappe-schrift); border: 0; border-radius: var(--tv-ecke); corner-shape: var(--lk-eckform); box-shadow: var(--lk-kappe-schatten);
   }
-  & :is(.mp-path-btn, .btn-tool, .type-pill, .cat-check, .pl-ctrl-btn, .stl-tab, .stl-dl button, .btn-provider, .scroll-toggle, .sync-btn, .time-adj, .time-set, .vld-tab, .btn-queue-dl):hover:not(:disabled) { background-color: var(--lk-kappe-hell); color: var(--tv-text); }
+  & :is(.mp-path-btn, .btn-tool, .type-pill, .cat-check, .pl-ctrl-btn, .stl-tab, .stl-dl button, .btn-provider, .scroll-toggle, .sync-btn, .time-adj, .time-set):hover:not(:disabled) { background-color: var(--lk-kappe-hell); color: var(--tv-text); }
   & :is(.mp-path-btn, .btn-tool, .type-pill, .pl-ctrl-btn, .stl-tab, .btn-provider, .scroll-toggle, .sync-btn):active:not(:disabled) { transform: translateY(1px); box-shadow: var(--lk-mulde-schatten); }
-  & :is(.btn-save, .atpl-add-btn) { background-color: var(--tv-akzent); background-image: var(--lk-haupt-bild); color: var(--tv-akzent-text); border: 0; border-radius: var(--tv-ecke); corner-shape: var(--lk-eckform); box-shadow: var(--lk-haupt-schatten); }
+  & :is(.btn-save) { background-color: var(--tv-akzent); background-image: var(--lk-haupt-bild); color: var(--tv-akzent-text); border: 0; border-radius: var(--tv-ecke); corner-shape: var(--lk-eckform); box-shadow: var(--lk-haupt-schatten); }
 
   /* ── Gewählt: Kappe mit Tastenlicht, überall gleich ── */
   & :is(.edit-tabs) { border: 0; gap: 4px; }
   & :is(.etab, .ne-modes button, .lyrics-mode-toggle button, .track) { position: relative; border: 0; border-radius: var(--tv-ecke); corner-shape: var(--lk-eckform); min-height: 30px; }
   & :is(.etab, .ne-modes button, .track):hover { background: var(--lk-nav-hover); color: var(--tv-text); }
-  & :is(.etab.active, .ne-modes button.active, .lyrics-mode-toggle button.active, .track.on, .type-pill.active, .stl-tab.active, .scroll-toggle.active, .vld-tab.active, .cat-check:has(input:checked)) {
+  & :is(.etab.active, .ne-modes button.active, .lyrics-mode-toggle button.active, .track.on, .type-pill.active, .stl-tab.active, .scroll-toggle.active, .cat-check:has(input:checked)) {
     position: relative; background-color: var(--lk-wahl); background-image: var(--lk-wahl-bild); color: var(--lk-wahl-schrift); box-shadow: var(--lk-kappe-schatten);
   }
-  & :is(.etab.active, .ne-modes button.active, .lyrics-mode-toggle button.active, .track.on, .type-pill.active, .stl-tab.active, .scroll-toggle.active, .vld-tab.active, .cat-check:has(input:checked))::before {
+  & :is(.etab.active, .ne-modes button.active, .lyrics-mode-toggle button.active, .track.on, .type-pill.active, .stl-tab.active, .scroll-toggle.active, .cat-check:has(input:checked))::before {
     content: ""; position: absolute; top: 3px; left: 50%; width: 16px; height: 3px; margin-left: -8px; border-radius: 1px; background: var(--lk-licht);
   }
 
   /* ── Mulden ── */
-  & :is(.input, .edit-section input[type="text"], .edit-section textarea, .upgrade-sel, .readonly-field, .current-quality, .af-tracks, .tracks, .lyrics-mode-toggle, .offset-ctrl, .ne-textarea, .lyrics-editor textarea, .time-input, .sync-edit-text, .vld-id, .atpl-input) {
+  & :is(.input, .edit-section input[type="text"], .edit-section textarea, .upgrade-sel, .readonly-field, .current-quality, .af-tracks, .tracks, .lyrics-mode-toggle, .offset-ctrl, .ne-textarea, .lyrics-editor textarea, .time-input, .sync-edit-text) {
     background: var(--tv-mulde); border: 0; box-shadow: var(--lk-mulde-schatten); border-radius: var(--tv-ecke); corner-shape: var(--lk-eckform); outline: 0; color: var(--tv-text);
   }
   & .readonly-field { color: var(--tv-text-2); }
@@ -36,7 +36,7 @@
   & :is(.ch-item, .marker-item, .sub-item, .stl-cue, .lyric-line, .pl-item, .result-item) { border: 0; border-radius: var(--tv-ecke); }
   & :is(.ch-item, .marker-item, .sub-item, .stl-cue, .lyric-line, .pl-item, .result-item):hover { background: var(--lk-nav-hover); }
   & .sub-item { background: var(--lk-zahl); }
-  & :is(.sub-item.active, .stl-cue.active, .lyric-line.active, .pl-item.playing, .sync-edit-row.playing, .atpl-item.active) { background: rgba(var(--tv-akzent-rgb), var(--lk-zeile-staerke)); color: var(--tv-text); }
+  & :is(.sub-item.active, .stl-cue.active, .lyric-line.active, .pl-item.playing, .sync-edit-row.playing) { background: rgba(var(--tv-akzent-rgb), var(--lk-zeile-staerke)); color: var(--tv-text); }
   & :is(.stl-cue.active, .pl-item.playing) :is(.stl-time, .pl-index) { color: var(--tv-akzent); }
   & .pl-list { padding: 4px; }
   & :is(.ch-thumb, .pl-thumb) { border: 0; border-radius: var(--lk-ecke-bild); corner-shape: var(--lk-eckform); }
@@ -49,7 +49,7 @@
   & .ad-badge { background: none !important; color: var(--tv-gefahr) !important; }
   & .src-badge.service { background: var(--lk-zahl); color: var(--lk-stern); }
   & :is(.star-btn.filled, .star-btn:hover) { color: var(--lk-stern); }
-  & :is(.skip-label, .atpl-count, .sub-size, .pl-item.playing .pl-text-channel) { color: var(--tv-text-2); }
+  & :is(.skip-label, .sub-size, .pl-item.playing .pl-text-channel) { color: var(--tv-text-2); }
   & .lb-dislike { color: var(--tv-gefahr); }
   & .liste:has(> dt, kbd, .taste) { background: none; box-shadow: none; border-radius: 0; }
   & .tab.active .ad-badge { color: var(--lk-wahl-schrift) !important; }

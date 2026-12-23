@@ -7,6 +7,7 @@
   Usage: <DubDialog bind:this={dubRef} onQueued={...} />  dubRef.open(video)
 -->
 <script>
+  import Dialog from '../common/Dialog.svelte';
   import { api } from '../../api/client.js';
   import { toast } from '../../stores/notifications.js';
   import { getSetting } from '../../stores/settings.js';
@@ -61,77 +62,55 @@
 </script>
 
 {#if video}
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="schleier" onclick={close} onkeydown={(e) => e.key === 'Escape' && close()}>
-    <!-- svelte-ignore a11y_click_events_have_key_events -->
-    <div class="fenster" role="dialog" aria-label="Nachvertonen" tabindex="-1" onclick={(e) => e.stopPropagation()}>
-      <h3><i class="fa-solid fa-language"></i> Nachvertonen</h3>
-      <p class="video" title={video.title}>{video.title}</p>
+  <Dialog title="Nachvertonen" icon="fa-language" onclose={close}>
+    <p class="video" title={video.title}>{video.title}</p>
 
-      <label class="zeile">
-        <span>Zielsprache</span>
-        <select class="tv-eingabe" bind:value={language}>
-          {#each LANGUAGES as [code, label]}<option value={code}>{label}</option>{/each}
+    <label class="zeile">
+      <span>Zielsprache</span>
+      <select class="tv-eingabe" bind:value={language}>
+        {#each LANGUAGES as [code, label]}<option value={code}>{label}</option>{/each}
+      </select>
+    </label>
+
+    <label class="zeile">
+      <span>Stimme</span>
+      {#if voices.length > 0}
+        <select class="tv-eingabe" bind:value={voice}>
+          {#each voices as name}<option value={name}>{name}</option>{/each}
         </select>
-      </label>
-
-      {#if sameLanguage}
-        <p class="hinweis">Das Video ist bereits {LANGUAGES.find(([code]) => code === language)?.[1]}: es wird ohne Übersetzung mit der gewählten Stimme neu gesprochen.</p>
+      {:else}
+        <span class="tv-schwach" title="Die Stimmen meldet der Nachvertoner, sobald er läuft">Vorauswahl des Nachvertoners</span>
       {/if}
+    </label>
 
-      <label class="zeile">
-        <span>Stimme</span>
-        {#if voices.length > 0}
-          <select class="tv-eingabe" bind:value={voice}>
-            {#each voices as name}<option value={name}>{name}</option>{/each}
-          </select>
-        {:else}
-          <span class="tv-schwach" title="Die Stimmen meldet der Nachvertoner, sobald er läuft">Vorauswahl des Nachvertoners</span>
-        {/if}
-      </label>
+    <label class="zeile">
+      <span title="Untertitel in der Originalsprache ersparen das Transkribieren">Untertitel nutzen</span>
+      <select class="tv-eingabe" bind:value={subtitles}>
+        {#each SUBTITLE_USES as [value, label]}<option {value}>{label}</option>{/each}
+      </select>
+    </label>
 
-      <label class="zeile">
-        <span title="Untertitel in der Originalsprache ersparen das Transkribieren">Untertitel nutzen</span>
-        <select class="tv-eingabe" bind:value={subtitles}>
-          {#each SUBTITLE_USES as [value, label]}<option {value}>{label}</option>{/each}
-        </select>
-      </label>
+    {#if sameLanguage}
+      <p class="hinweis">Das Video ist bereits {LANGUAGES.find(([code]) => code === language)?.[1]}: es wird ohne Übersetzung mit der gewählten Stimme neu gesprochen.</p>
+    {/if}
+    {#if reportedAt}
+      <p class="hinweis">Stimmen gemeldet {ago(secondsSince(reportedAt))}</p>
+    {/if}
 
-      {#if reportedAt}
-        <p class="hinweis">Stimmen gemeldet {ago(secondsSince(reportedAt))}</p>
-      {/if}
-
-      <div class="knoepfe">
-        <button class="tv-knopf ohne" onclick={close}>Abbrechen</button>
-        <button class="tv-knopf haupt" onclick={submit} disabled={busy}><i class="fa-solid fa-plus"></i> Vormerken</button>
-      </div>
-    </div>
-  </div>
+    {#snippet foot()}
+      <button class="tv-knopf ohne" onclick={close}>Abbrechen</button>
+      <button class="tv-knopf haupt" onclick={submit} disabled={busy}><i class="fa-solid fa-plus"></i> Vormerken</button>
+    {/snippet}
+  </Dialog>
 {/if}
 
 <style>
-  .schleier {
-    position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center;
-    justify-content: center; background: var(--tv-schleier);
-  }
-  .fenster {
-    width: min(500px, calc(100vw - 32px)); padding: var(--tv-a5); border-radius: var(--tv-ecke);
-    background: var(--tv-karte); border: 1px solid var(--tv-rand-stark); color: var(--tv-text);
-    box-shadow: var(--tv-schatten); outline: 0;
-  }
-  h3 { margin: 0 0 var(--tv-a1); font-size: var(--tv-gr-titel); display: flex; gap: var(--tv-a2); align-items: center; }
-  h3 i { color: var(--tv-akzent); }
-  .video {
-    margin: 0 0 var(--tv-a4); font-size: var(--tv-gr-klein); color: var(--tv-text-2);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .zeile {
-    display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: var(--tv-a3);
-    margin-bottom: var(--tv-a3); font-weight: 600;
-  }
+  .video { margin: 0 0 var(--tv-a4); font-size: var(--tv-gr-klein); color: var(--tv-text-2);
+           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .zeile { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: var(--tv-a3);
+           min-height: var(--tv-hoehe); margin-bottom: var(--tv-a2); font-weight: 600; }
   .zeile select { width: 100%; min-width: 0; }
-  .hinweis { margin: 0 0 var(--tv-a3); font-size: var(--tv-gr-klein); color: var(--tv-text-3); }
-  .knoepfe { display: flex; justify-content: flex-end; gap: var(--tv-a2); margin-top: var(--tv-a4); }
+  .hinweis { margin: var(--tv-a2) 0 0; font-size: var(--tv-gr-klein); color: var(--tv-text-3); line-height: 1.45; }
   @media (max-width: 520px) {
     .zeile { grid-template-columns: 1fr; gap: var(--tv-a1); }
   }

@@ -5,6 +5,7 @@
   Usage: <VideoPicker bind:this={pickerRef} onPick={(video) => ...} />  pickerRef.open()
 -->
 <script>
+  import Dialog from '../common/Dialog.svelte';
   import { api } from '../../api/client.js';
   import { toast } from '../../stores/notifications.js';
   import { formatDuration } from '../../utils/format.js';
@@ -56,16 +57,8 @@
 </script>
 
 {#if visible}
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="schleier" onclick={close} onkeydown={(e) => e.key === 'Escape' && close()}>
-    <!-- svelte-ignore a11y_click_events_have_key_events -->
-    <div class="fenster" role="dialog" aria-label="Video vertonen" tabindex="-1" onclick={(e) => e.stopPropagation()}>
-      <div class="kopf">
-        <h3><i class="fa-solid fa-language"></i> Video vertonen</h3>
-        <button class="tv-knopf symbol klein ohne" onclick={close} title="Schließen"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <!-- svelte-ignore a11y_autofocus -->
-      <input class="tv-eingabe" type="search" placeholder="Titel oder Kanal suchen" bind:value={query} oninput={typed} autofocus />
+  <Dialog title="Video vertonen" icon="fa-language" size="gross" fixed onclose={close}>
+      <input class="tv-eingabe" type="search" placeholder="Titel oder Kanal suchen" bind:value={query} oninput={typed} />
       <div class="treffer">
         {#if loading && !results.length}
           <div class="tv-leer"><i class="fa-solid fa-spinner fa-spin"></i> Sucht ...</div>
@@ -88,21 +81,12 @@
           {/each}
         {/if}
       </div>
-    </div>
-  </div>
+  </Dialog>
 {/if}
 
 <style>
-  .schleier { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-start; justify-content: center;
-              padding-top: 10vh; background: var(--tv-schleier); }
-  .fenster { width: min(640px, calc(100vw - 32px)); max-height: 76vh; display: flex; flex-direction: column; gap: var(--tv-a3);
-             padding: var(--tv-a4) var(--tv-a5) var(--tv-a5); border-radius: var(--tv-ecke); background: var(--tv-karte);
-             border: 1px solid var(--tv-rand-stark); box-shadow: var(--tv-schatten); outline: 0; }
-  .kopf { display: flex; align-items: center; justify-content: space-between; }
-  h3 { margin: 0; font-size: var(--tv-gr-titel); display: flex; gap: var(--tv-a2); align-items: center; }
-  h3 i { color: var(--tv-akzent); }
   .tv-eingabe { width: 100%; flex: none; }
-  .treffer { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+  .treffer { flex: 1; min-height: 0; margin-top: var(--tv-a3); overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
   .hinweis { padding: var(--tv-a1) var(--tv-a2); }
   .video { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--tv-a3); align-items: center; width: 100%;
            padding: 6px var(--tv-a2); border: 0; background: none; color: var(--tv-text); font: inherit; text-align: left;

@@ -6,7 +6,7 @@
 <script>
   import { api } from '../../api/client.js';
   import { toast } from '../../stores/notifications.js';
-  import { formatSize } from '../../utils/format.js';
+  import { countText, formatSize } from '../../utils/format.js';
 
   let { confirm, onReset = () => {} } = $props();   // confirm: ConfirmDialog.ask
 
@@ -19,13 +19,13 @@
 
   $effect(() => { api.getRepackPreview().then(r => repack = r).catch(() => {}); });
 
-  const videosText = (count) => (count === 1 ? '1 Video' : `${count} Videos`);
+  const videosText = (count) => countText(count, 'Video', 'Videos');
 
   async function repackAll() {
     if (!await confirm('Für Telefone umpacken?',
       `${videosText(repack.candidates)} in mkv oder webm werden geprüft. Steckt H.264 drin, entsteht ohne Neukodieren `
       + 'eine mp4-Fassung neben dem Original; das Original bleibt. AV1 und VP9 bleiben liegen und lassen sich '
-      + 'beim Abspielen einzeln umwandeln.', { confirmLabel: 'Umpacken' })) return;
+      + 'beim Abspielen einzeln umwandeln.', { confirmLabel: 'Umpacken', danger: false })) return;
     repacking = true;
     try {
       await api.repackAll();

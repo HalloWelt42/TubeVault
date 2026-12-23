@@ -10,7 +10,7 @@
   <i class="fa-solid fa-triangle-exclamation"></i>
   <span>{text}</span>
   <div class="rechts">
-    <button class="tv-knopf klein voll" onclick={onConfirm}>{confirmLabel}</button>
+    <button class="tv-knopf klein loeschen" onclick={onConfirm}>{confirmLabel}</button>
     <button class="tv-knopf klein ohne" onclick={onCancel}>{cancelLabel}</button>
   </div>
 </div>
@@ -22,6 +22,4 @@
   .bestaetigen > i { color: var(--tv-gefahr); }
   .bestaetigen > span { flex: 1 1 240px; min-width: 0; }
   .rechts { margin-left: auto; display: flex; gap: var(--tv-a2); }
-  .tv-knopf.voll { background: var(--tv-gefahr); color: var(--tv-akzent-text); border-color: transparent; }
-  .tv-knopf.voll:hover:not(:disabled) { background: var(--tv-gefahr); opacity: 0.88; }
 </style>

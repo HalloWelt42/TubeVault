@@ -98,7 +98,7 @@
 
   async function block(video) {
     if (!await confirmRef.ask(`Kanal "${video.channel_name}" sperren?`, 'Seine Videos erscheinen nicht mehr in der Suche bei der Quelle.',
-                              { confirmLabel: 'Sperren' })) return;
+                              { confirmLabel: 'Sperren', danger: false })) return;
     try {
       await api.blockChannel(video.channel_id, video.channel_name);
       source.items = source.items.filter((v) => v.channel_id !== video.channel_id);

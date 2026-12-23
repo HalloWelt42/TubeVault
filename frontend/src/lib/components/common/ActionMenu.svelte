@@ -11,6 +11,7 @@
 -->
 <script>
   import { toast } from '../../stores/notifications.js';
+  import { toBody } from '../../utils/toBody.js';
 
   const WIDTH = 300;
   const EDGE = 8;   // Abstand zum Fensterrand
@@ -87,8 +88,8 @@
 <svelte:window onkeydown={onKey} />
 
 {#if level}
-  <div class="hintergrund" role="presentation" onclick={close} oncontextmenu={(e) => { e.preventDefault(); close(); }}></div>
-  <div class="menue" style:left="{x}px" style:top="{y}px" style:width="{WIDTH}px" role="menu" bind:this={box}>
+  <div class="hintergrund" role="presentation" use:toBody onclick={close} oncontextmenu={(e) => { e.preventDefault(); close(); }}></div>
+  <div class="menue" style:left="{x}px" style:top="{y}px" style:width="{WIDTH}px" role="menu" bind:this={box} use:toBody>
     <div class="kopf">
       {#if stack.length > 1}
         <button class="zurueck" onclick={() => stack = stack.slice(0, -1)} title="Zurück"><i class="fa-solid fa-chevron-left"></i></button>

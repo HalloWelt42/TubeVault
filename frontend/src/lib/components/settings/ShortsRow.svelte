@@ -5,7 +5,7 @@
 <script>
   import { api } from '../../api/client.js';
   import { toast } from '../../stores/notifications.js';
-  import { formatSize } from '../../utils/format.js';
+  import { countText, formatSize } from '../../utils/format.js';
 
   let { confirm } = $props();   // ConfirmDialog.ask
 
@@ -15,7 +15,7 @@
   $effect(() => { load(); });
 
   async function removeAll() {
-    const ok = await confirm(`${shorts.confirmed_shorts} Shorts löschen?`,
+    const ok = await confirm(`${countText(shorts.confirmed_shorts, 'Short', 'Shorts')} löschen?`,
       'Gelöscht werden nur Videos, die die Quelle als Short bestätigt hat. Sie sind danach restlos weg.',
       { confirmLabel: 'Shorts löschen' });
     if (!ok) return;
