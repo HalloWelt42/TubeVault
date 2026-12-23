@@ -14,7 +14,7 @@ schluessel_orte:
   - "Pi: `{{umgebung:NACHVERTONER_SCHLUESSEL}}`, Modus 0600 (App-Schlüssel des Nachvertoners bei der Kellerwolke)"
   - "Datenbank: Schlüssel der Leitstelle in den Einstellungen von TubeVault"
 einrichten: einrichten.sh
-stand: 1a1a785
+stand: 7d32c76
 ---
 
 # TubeVault
@@ -148,9 +148,11 @@ ein Lauf getan hat, steht in `logs/backup.log`. Das Werkzeug Sicherungen holt de
 schreibt TubeVault zusätzlich täglich als Dateien nach `exports/userdata`. Videos, Ton und Untertitel auf der großen
 Platte werden nicht gesichert.
 
-Zurückspielen: `docker compose stop tubevault-backend`, die Sicherung als
-`{{umgebung:TUBEVAULT_INDEX}}/data/db/tubevault.db` kopieren, `docker compose start tubevault-backend`;
-Probe wie in Schritt 3.
+Zurückspielen: Einstellungen, Tab Sicherung. Startet TubeVault nicht mehr, im Klon:
+`docker compose stop tubevault-backend`, dann
+`docker compose run --rm --no-deps tubevault-backend python -m app.zurueckspielen` (ohne Namen zeigt es die Sicherungen,
+mit Namen spielt es eine zurück und hebt die bisherige Datei daneben auf), dann
+`docker compose start tubevault-backend`; Probe wie in Schritt 3.
 
 ## Wenn etwas klemmt
 
@@ -167,9 +169,16 @@ Probe wie in Schritt 3.
 - Umwandlungen laufen immer hier, obwohl ein Mac bereit ist: `docker logs tubevault-backend | grep FFMPEG` nennt den
   Grund (Einstellung "Immer hier", eigene Adresse leer, Leitstelle nicht erreichbar oder Dienst nicht bereit).
 - Neue Netze lassen sich nicht anlegen: siehe [[Grundlage Pi]], Adressbereiche für Docker-Netze.
-- Das Backend startet nicht, `docker logs tubevault-backend` meldet "Datenbank nicht gefunden": Index-Laufwerk
-  eingehängt? Die Datenbank gehört nach `{{umgebung:TUBEVAULT_INDEX}}/data/db/tubevault.db` (aus der Sicherung
-  zurückspielen, siehe oben). Eine neue legt nur die bewusste Einrichtung an (Marke `.neu-einrichten`).
+- Oben auf jeder Seite steht "TubeVault wartet auf die Datenbank" mit dem Grund: Index-Laufwerk eingehängt? Die
+  Datenbank gehört nach `{{umgebung:TUBEVAULT_INDEX}}/data/db/tubevault.db` (sonst aus der Sicherung zurückspielen,
+  siehe oben). Ist sie wieder da, geht es innerhalb etwa einer Minute von selbst weiter. Eine neue legt nur die bewusste
+  Einrichtung an (Marke `.neu-einrichten`).
+- Der Grund lautet "eine andere Datenbank als zuletzt": Unter dem Laufwerk liegt eine alte Datei, oder jemand hat sie von
+  Hand getauscht. War das gewollt, `{{wurzel}}/config/datenbank.json` löschen.
+- Oben steht, die große oder die schnelle Platte fehle oder sei fast voll: Downloads warten und laufen danach von selbst
+  weiter. Unter 2 GB freiem Platz lädt TubeVault nichts.
+- Logs: `{{umgebung:TUBEVAULT_INDEX}}/data/logs`, `fehler-*.log` nur mit Fehlern. Alle zusammen bleiben unter der Grenze
+  aus Einstellungen, Wartung (höchstens 1 GB, samt den Ausgaben der Container und den Logs der Skripte).
 - Das Protokoll meldet "[BESTAND] ... nichts als fehlend markiert": Medienordner nicht erreichbar oder auf einmal fehlt
   mehr als 2 % (Netzlaufwerk weg, Platte nicht eingehängt). Videos, Musik und eigene Videos bleiben unverändert; ist
   das Laufwerk zurück, läuft beim nächsten Start bzw. Einlesen alles normal. Wer bewusst viele Dateien von Hand

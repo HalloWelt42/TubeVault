@@ -5,6 +5,7 @@
  */
 export const SETTINGS_TABS = [
   { id: 'layout', label: 'Layout', icon: 'fa-palette', section: 'view' },
+  { id: 'ressourcen', label: 'Ressourcen', icon: 'fa-server' },
   { id: 'statistik', label: 'Statistik', icon: 'fa-chart-simple' },
   { id: 'kanaele', label: 'Kanäle', icon: 'fa-satellite-dish', section: 'channels' },
   { id: 'downloads', label: 'Downloads', icon: 'fa-download', section: 'downloads' },

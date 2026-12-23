@@ -10,6 +10,7 @@
   import { miniPlayer } from '../../stores/miniPlayer.js';
   import { api } from '../../api/client.js';
   import { settings } from '../../stores/settings.js';
+  import { setStorageProblem } from '../../stores/outage.js';
   import MiniPlayer from './MiniPlayer.svelte';
   import VideoSuggestion from './VideoSuggestion.svelte';
 
@@ -30,6 +31,7 @@
   async function loadBadges() {
     try {
       badges = await api.getBadges();
+      setStorageProblem(badges.storage_problem);
     } catch { /* still */ }
   }
 

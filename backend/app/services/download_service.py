@@ -37,7 +37,8 @@ from app.database import db
 from app.services.rate_limiter import rate_limiter
 from app.services.job_service import STOP_PAUSE, job_service
 from app.services import (audiobook_flag, deleted_videos, download_options, ffmpeg_runner, music_flag, reupload_guard,
-                          setting_values, video_classifier)
+                          setting_values, video_classifier,
+                          storage_guard)
 from app.utils.file_utils import now_sqlite, future_sqlite, is_media_file, MIN_MEDIA_BYTES
 from app.utils.pytube_client import make_youtube
 from app.utils.ytdlp_adapter import DownloadStopped
@@ -692,6 +693,7 @@ class DownloadService:
         self._cooldown = self._cooldown_base    # aktuelle Wartezeit in Sekunden
         self._cooldown_max = D.COOLDOWN_HARD_MAX_S
         self._cooldown_until = 0.0              # Timestamp wann Cooldown endet
+        self._storage_problem: Optional[str] = None     # warum gerade nichts beginnt (Platte weg oder voll)
         self._cooldown_active = False           # True während countdown läuft
 
         while True:
@@ -711,6 +713,17 @@ class DownloadService:
                 if job_service.is_paused():
                     await asyncio.sleep(3)
                     continue
+
+                # Platte weg oder voll: nichts beginnen, die Reihe bleibt stehen (TV-14)
+                if problem := await storage_guard.problem():
+                    if problem != self._storage_problem:
+                        logger.error(f"[SPEICHER] {problem}. Downloads warten")
+                    self._storage_problem = problem
+                    await asyncio.sleep(5)
+                    continue
+                if self._storage_problem:
+                    logger.info("[SPEICHER] Wieder in Ordnung, Downloads laufen weiter")
+                    self._storage_problem = None
 
                 # Warten wenn ein SYSTEM-Job aktiv ist (Channel-Scan, Cleanup etc.)
                 # RSS-Cycles laufen parallel zu Downloads – KEIN gegenseitiges Blockieren!
@@ -1156,6 +1169,10 @@ class DownloadService:
             except Exception as requeue_error:
                 logger.warning(f"Unterbrochener Download #{job_id} nicht wieder eingereiht: {requeue_error}")
             raise
+        except storage_guard.StorageUnavailable as e:
+            # Nicht der Download ist gescheitert, die Platte fehlt: zurück in die Reihe, das Geladene bleibt liegen
+            logger.warning(f"[SPEICHER] {vid}: {e}. Der Download wartet")
+            await job_service.requeue(job_id, reset_retry=False)
         except Exception as e:
             err = str(e)[:500]
             logger.error(f"[ERR] {vid}: {e}", exc_info=True)
@@ -1672,6 +1689,7 @@ class DownloadService:
                     raise RuntimeError(
                         "Audiospur fehlt (video-only) und Nachladen fehlgeschlagen")
 
+        await storage_guard.require()
         final = await asyncio.get_event_loop().run_in_executor(
             None, self._promote, Path(final), final_dir, is_audio_only)
         shutil.rmtree(vdir, ignore_errors=True)

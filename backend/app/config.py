@@ -25,6 +25,7 @@ TEMP_DIR = DATA_DIR / "temp"
 SCAN_DIR = DATA_DIR / "scan"
 RSS_THUMBS_DIR = DATA_DIR / "rss_thumbs"
 TEXTS_DIR = DATA_DIR / "texts"
+LOGS_DIR = DATA_DIR / "logs"           # begrenzte Logdateien (services/log_files.py)
 # Arbeitsordner laufender Downloads (TV-3), je Video ein Unterordner. Gehört auf eine lokale Platte, nicht auf die
 # Medienfreigabe: ein Download legt dort viele Teile an und löscht sie wieder, und ein NAS mit Papierkorb behielte
 # jedes davon (2,6 TB bis 21.12.2026). Nicht unter TEMP_DIR, das "Temp leeren" ganz löscht, auch mitten im Download.
@@ -64,7 +65,7 @@ DEFAULT_FORMAT = os.getenv("DEFAULT_FORMAT", "mp4")
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", str(1024 * 1024)))  # 1MB
 
 # Versioning
-VERSION = "2.111.0"
+VERSION = "2.112.0"
 APP_NAME = "TubeVault"
 
 # CORS – immer offen, keine Einschränkungen

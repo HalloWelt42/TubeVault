@@ -35,6 +35,7 @@ BACKUP_DIR="$MEDIEN/exports/backups"   # exports liegt bei den Medien (große Pl
 LOG_DIR="$KLON/logs"
 
 mkdir -p "$LOG_DIR"
+log_kuerzen "$LOG_DIR/backup.log"
 ts() { date '+%F %T'; }
 feld() { printf '%s' "$RESP" | sed -n "s/.*\"$1\"[ :]*\"\([^\"]*\)\".*/\1/p"; }
 

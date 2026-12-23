@@ -18,7 +18,7 @@ services:
       - TUBEVAULT_SICHERUNG_SELBST=${TUBEVAULT_SICHERUNG_SELBST:-false}
 
   # ==========================================
-  # NACHVERTONER – holt Vertonungen und KI-Transkripte ab und gibt sie an
+  # NACHVERTONER - holt Vertonungen und KI-Transkripte ab und gibt sie an
   # die Vertonung und die Transkription (eigenes Programm, nachvertoner/README.md)
   # ==========================================
   tubevault-nachvertoner:
@@ -26,6 +26,11 @@ services:
       context: ./nachvertoner
     container_name: tubevault-nachvertoner
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "2"
     user: "1000:1000"
     depends_on:
       - tubevault-backend

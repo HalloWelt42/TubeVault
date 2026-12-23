@@ -14,6 +14,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from app import database_guard
 from app.config import (
     VERSION, APP_NAME, HOST, PORT,
     CORS_ORIGINS, THUMBNAILS_DIR, SUBTITLES_DIR, AVATARS_DIR, DATA_DIR,
@@ -192,6 +193,8 @@ async def lifespan(app: FastAPI):
     logger.info(f"[START] {APP_NAME} v{VERSION} startet...")
     ensure_directories()
     await db.connect()
+    from app.services import log_files
+    log_files.start()
     # DB-Identitäts-Audit: macht im Log sofort sichtbar, WELCHE DB geladen wurde
     # (Schutz gegen früheren Bug: versehentlich falsche/leere DB gekoppelt).
     try:
@@ -225,6 +228,10 @@ async def lifespan(app: FastAPI):
     await rss_service.start_worker()
     await rss_service.resume_avatar_jobs()
     # ─── Hintergrund-Tasks über TaskManager registrieren ─────────
+    task_manager.register("database_watch", "Datenbank erreichbar halten",
+                          database_guard.watch, auto_restart=True, essential=True)
+    task_manager.register("log_limit", "Logs begrenzen",
+                          log_files.loop, auto_restart=True, essential=False)
     task_manager.register("rss_cron", "Kanalprüfung (alle 5 Min.)",
                           _rss_cron_loop, auto_restart=True, essential=True)
     task_manager.register("drip_cron", "Bestand nachladen (alle 15 Min.)",
@@ -305,6 +312,7 @@ async def lifespan(app: FastAPI):
     await job_service.shutdown()
     await db.disconnect()
     logger.info(f"[BYE] {APP_NAME} gestoppt")
+    log_files.stop()
 
 
 # --- App erstellen ---

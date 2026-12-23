@@ -112,7 +112,10 @@ if (-not $gesichert) {
 
 # TubeVault legt nie von selbst eine neue Datenbank an; bei der ersten Einrichtung erlaubt es die Marke genau einmal
 if (-not (Im-Container '[ -f /app/data/db/tubevault.db ]' -Still)) {
-    if ((Test-Path $Merker) -and -not $Neu) {
+    # Lief TubeVault hier schon? Merker dieses Skripts, Merkdatei des Backends, Anmeldedaten oder ein vorhandener Container
+    $spuren = @('.eingerichtet', 'datenbank.json', 'cookies.txt') | Where-Object { Test-Path (Join-Path $Klon "config/$_") }
+    $lief = $spuren -or (docker ps -a --quiet --filter 'name=^/tubevault-backend$')
+    if ($lief -and -not $Neu) {
         Abbruch ("Die Datenbank fehlt. TubeVault war hier schon eingerichtet: Stimmen die Angaben in der .env, und gibt es das " +
             "Docker-Volume noch? Sicherungen liegen unter $(Join-Path $medien 'exports/backups').`n" +
             'Nur wenn wirklich leer neu angefangen werden soll: einrichten.ps1 -Neu')

@@ -4,14 +4,16 @@ DB-Backup erstellen, herunterladen, wiederherstellen.
 © HalloWelt42 – Private Nutzung
 """
 
-import shutil
+import asyncio
 import logging
+import shutil
 from datetime import datetime
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, UploadFile, File
 from fastapi.responses import FileResponse
 
+from app import database_guard
 from app.config import BACKUP_DIR, DB_DIR
 from app.database import db
 from app.models.sicherung import Anlass, SicherungsLauf
@@ -100,58 +102,31 @@ async def restore_backup(filename: str):
 async def _restore(backup_path: Path) -> dict:
     db_path = DB_DIR / "tubevault.db"
 
-    # Sicherheits-Backup der aktuellen DB
-    safety_ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-    safety_name = f"tubevault_pre_restore_{safety_ts}.db"
-    safety_path = BACKUP_DIR / safety_name
-
+    # Den jetzigen Stand zuerst sichern. Ist er beschädigt, geht nur die Kopie der geschlossenen Datei; gelingt auch die
+    # nicht, wird nichts ersetzt (TV-14)
+    safety = BACKUP_DIR / f"tubevault_pre_restore_{datetime.now():%Y%m%d_%H%M%S_%f}.db"
     try:
-        # 1. Aktuellen Zustand sichern
-        await db.copy_to(safety_path)
-        logger.info(f"[RESTORE] Sicherheits-Backup: {safety_name}")
-    except Exception:
-        # Fallback
-        try:
-            await db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        except Exception:
-            pass
-        shutil.copy2(str(db_path), str(safety_path))
-
-    try:
-        # 2. Verbindung schließen
-        await db.disconnect()
-
-        # 3. WAL-Dateien entfernen
-        wal = db_path.with_suffix(".db-wal")
-        shm = db_path.with_suffix(".db-shm")
-        if wal.exists():
-            wal.unlink()
-        if shm.exists():
-            shm.unlink()
-
-        # 4. Backup kopieren
-        shutil.copy2(str(backup_path), str(db_path))
-
-        # 5. Verbindung neu öffnen
-        await db.connect()
-        await db._init_schema()
-
-        logger.info(f"[RESTORE] Wiederhergestellt aus: {backup_path.name}")
-        return {
-            "status": "ok",
-            "restored_from": backup_path.name,
-            "safety_backup": safety_name,
-        }
+        await db.copy_to(safety)
+        saved = True
     except Exception as e:
+        logger.error(f"[RESTORE] Sicherheits-Backup fehlgeschlagen, kopiere die Datei: {e}")
+        safety.unlink(missing_ok=True)
+        saved = False
+
+    failure = None
+    await db.disconnect()
+    try:
+        if not saved:
+            await asyncio.to_thread(shutil.copyfile, db_path, safety)
+        await asyncio.to_thread(database_guard.replace, db_path, backup_path)
+    except Exception as e:
+        failure = e
         logger.error(f"[RESTORE] Fehler: {e}")
-        # Versuch: Safety-Backup zurückspielen
-        try:
-            shutil.copy2(str(safety_path), str(db_path))
-            await db.connect()
-            await db._init_schema()
-        except Exception:
-            pass
-        raise HTTPException(status_code=500, detail=f"Restore fehlgeschlagen: {e}")
+    await db.connect()        # nach einem Fehler wieder mit der bisherigen Datenbank
+    if failure:
+        raise HTTPException(500, f"Nicht zurückgespielt, der bisherige Stand gilt weiter. {failure}")
+    logger.info(f"[RESTORE] Wiederhergestellt aus: {backup_path.name}, vorher gesichert: {safety.name}")
+    return {"status": "ok", "restored_from": backup_path.name, "safety_backup": safety.name}
 
 
 @router.post("/restore-upload")

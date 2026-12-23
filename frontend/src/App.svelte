@@ -64,7 +64,7 @@
     cleanup: Cleanup,
   };
 
-  import { onConnectionChange } from './lib/api/client.js';
+  import OutageBar from './lib/components/common/OutageBar.svelte';
 
   let CurrentPage = $derived(pages[$route.page] || Dashboard);
 
@@ -74,7 +74,6 @@
   let settingsReady = $state(false);
   loadSettings().finally(() => { settingsReady = true; });
   let logVisible = $state(false);
-  let offline = $state(false);
 
   // Playlist-Queue und Herkunftsliste schließen wenn Watch-Seite verlassen wird (aber NICHT wenn MiniPlayer übernimmt)
   let prevPage = $state('');
@@ -99,18 +98,13 @@
   // Spielt ein anderes Gerät und hier nichts, steuert die Leiste unten jenes Gerät
   let remoteDevice = $derived(!musicPlayer.playing && !videoSession.playing ? remote.elsewhere : null);
 
-  onConnectionChange(ok => { offline = !ok; });
   // Nach einem Update selbst neu laden (spätestens beim nächsten Seitenwechsel)
   startVersionWatch(route);
 </script>
 
 <div class="app">
   <VersionBar />
-  {#if offline}
-    <div class="offline-banner">
-      <i class="fa-solid fa-plug-circle-xmark"></i> Backend nicht erreichbar - Verbindung zum Pi prüfen
-    </div>
-  {/if}
+  <OutageBar />
   <Header />
   <div class="app-body">
     <Sidebar onToggleLog={() => logVisible = !logVisible} logActive={logVisible} />
@@ -226,11 +220,4 @@
     }
   }
 
-  .offline-banner {
-    background: var(--status-error); color: #fff; padding: 8px 16px;
-    text-align: center; font-size: 0.82rem; font-weight: 600;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    animation: offlinePulse 2s ease-in-out infinite;
-  }
-  @keyframes offlinePulse { 50% { opacity: 0.8; } }
 </style>

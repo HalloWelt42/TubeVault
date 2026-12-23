@@ -13,12 +13,11 @@ import sqlite3
 import time
 from contextlib import closing
 from pathlib import Path
+from app import database_guard
 from app.config import DB_PATH
+from app.database_guard import NEU_EINRICHTEN_MARKE
 
 logger = logging.getLogger(__name__)
-
-# Erlaubt einmalig das Anlegen einer neuen Datenbank (einrichten.sh, Neueinrichtung); wird danach entfernt
-NEU_EINRICHTEN_MARKE = ".neu-einrichten"
 
 SCHEMA_VERSION = 61
 
@@ -460,7 +459,7 @@ class ReadConnection(_Reading):
 
     async def connect(self, db_path: Path) -> None:
         from app.services import db_watch
-        self._connection = await aiosqlite.connect(str(db_path))
+        self._connection = await aiosqlite.connect(database_guard.uri(db_path), uri=True)
         self._connection.row_factory = aiosqlite.Row
         db_watch.install(self._connection, name=f"Datenbank ({self._name})", count_waits=False)
         await self._connection.execute("PRAGMA query_only=ON")
@@ -486,6 +485,7 @@ def _release_after_lock(connection: aiosqlite.Connection) -> None:
             try:
                 return fn(*args, **kwargs)
             except sqlite3.OperationalError as error:
+                database_guard.health.report(error)
                 if error.sqlite_errorcode & 0xFF == sqlite3.SQLITE_BUSY and connection._conn.in_transaction:
                     connection._conn.rollback()
                     logger.warning("Datenbank: Schreiben an einer Sperre von außen gescheitert, Transaktion geschlossen")
@@ -542,29 +542,13 @@ class Database(_Reading):
         self.background = ReadConnection("Hintergrund")
         self.search = SearchConnection("Suche")
 
-    def _ensure_may_open(self) -> None:
-        """Nie still eine neue, leere Datenbank anlegen (NETZ-28).
-
-        Fehlt die Datei, ist fast immer ein Laufwerk nicht eingehängt oder ein Ordner falsch angebunden; eine neue leere
-        Datenbank würde dann die echte verdecken, und die Bereinigungen räumten nach ihr auf. Neu angelegt wird nur bei
-        einer bewussten Einrichtung: einrichten.sh legt dafür die Marke NEU_EINRICHTEN_MARKE neben die Datenbank, oder
-        der Aufrufer erlaubt es ausdrücklich (Tests, Testdaten)."""
-        if self.db_path.exists():
-            return
-        marke = self.db_path.parent / NEU_EINRICHTEN_MARKE
-        if self.allow_create or marke.exists():
-            logger.info(f"Neue Datenbank wird angelegt: {self.db_path}")
-            return
-        logger.critical(f"ABBRUCH: Datenbank nicht gefunden: {self.db_path}. Laufwerk eingehängt?")
-        raise SystemExit(
-            f"Datenbank nicht gefunden: {self.db_path}. TubeVault legt keine neue an, solange nicht eingerichtet wird "
-            f"(Marke {NEU_EINRICHTEN_MARKE} neben der Datenbank, siehe HANDBUCH.md)."
-        )
-
     async def connect(self):
-        self._ensure_may_open()
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        self._connection = await aiosqlite.connect(str(self.db_path))
+        # Nie still eine neue, leere Datenbank anlegen (NETZ-28, TV-14): Fehlt sie, ist fast immer eine Platte nicht da
+        create = await asyncio.to_thread(database_guard.check, self.db_path, self.allow_create)
+        if create:
+            logger.info(f"Neue Datenbank wird angelegt: {self.db_path}")
+            self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._connection = await aiosqlite.connect(database_guard.uri(self.db_path, create), uri=True)
         self._generation = next(_CONNECTIONS)
         self._connection.row_factory = aiosqlite.Row
         # Wer hält die eine Verbindung wie lange? Langsame Schritte ins Live-Log
@@ -576,6 +560,7 @@ class Database(_Reading):
         await self._init_schema()
         for reader in (self.background, self.search):
             await reader.connect(self.db_path)
+        await database_guard.remember(self)
         (self.db_path.parent / NEU_EINRICHTEN_MARKE).unlink(missing_ok=True)
         logger.info(f"Datenbank verbunden: {self.db_path}")
 
@@ -1482,7 +1467,7 @@ class Database(_Reading):
         """Vollständige, in sich stimmige Kopie der laufenden Datenbank (VACUUM INTO) über eine eigene Verbindung:
         bei mehreren GB dauert das Minuten, und so lange laufen Lesen und Schreiben normal weiter."""
         def copy() -> None:
-            with closing(sqlite3.connect(str(self.db_path), timeout=30)) as connection:
+            with closing(sqlite3.connect(database_guard.uri(self.db_path), uri=True, timeout=30)) as connection:
                 connection.execute("VACUUM INTO ?", (str(target),))
         await asyncio.to_thread(copy)
 

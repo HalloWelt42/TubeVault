@@ -30,10 +30,13 @@ export function onConnectionChange(fn) {
   return () => { _connectionListeners = _connectionListeners.filter(f => f !== fn); };
 }
 
-function setConnectionStatus(ok) {
-  if (ok !== _connectionOk) {
+let _waitingFor = null;   // Grund in Klartext, wenn der Server auf seine Datenbank wartet (Antwort 503 mit stoerung)
+
+function setConnectionStatus(ok, reason = null) {
+  if (ok !== _connectionOk || reason !== _waitingFor) {
     _connectionOk = ok;
-    _connectionListeners.forEach(fn => fn(ok));
+    _waitingFor = reason;
+    _connectionListeners.forEach(fn => fn(ok, reason));
   }
 }
 
@@ -55,6 +58,7 @@ async function request(path, options = {}) {
     const res = await fetch(url, config);
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: res.statusText }));
+      if (err.stoerung) setConnectionStatus(false, err.detail);
       throw new Error(err.detail || `HTTP ${res.status}`);
     }
     setConnectionStatus(true);
@@ -356,6 +360,8 @@ export const api = {
   getStats: () => request('/api/system/stats'),
   getStatus: () => request('/api/system/status'),
   getStorage: () => request('/api/system/storage'),
+  getResources: () => request('/api/system/resources'),
+  errorLogUrl: () => `${API_BASE}/api/system/logs/errors`,
 
   // Jobs (Unified Activity Tracking)
   getJobs: (params = {}) => {

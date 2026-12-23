@@ -18,9 +18,11 @@ from pydantic import BaseModel, Field, field_validator
 logger = logging.getLogger(__name__)
 
 from fastapi import APIRouter, Body, WebSocket, WebSocketDisconnect, Query
+from fastapi.responses import StreamingResponse
 from app.config import VERSION, APP_NAME, DATA_DIR, DB_PATH, DB_DIR, VIDEOS_DIR, THUMBNAILS_DIR
 from app.database import db
 from app.utils.file_utils import get_disk_usage, get_directory_size, human_size
+from app.services import log_files, resources, storage_guard
 from app.services.metadata_service import metadata_service
 from app.services.rate_limiter import rate_limiter
 from app.services.job_service import job_service
@@ -161,6 +163,8 @@ class LogBuffer(logging.Handler):
 
     def _push(self, entry: dict):
         """Schnell und synchron - nur deque-Append, kein I/O."""
+        if entry["level"] == "ERROR" and entry["cat"] in ("api", "frontend"):      # die übrigen kommen über logging
+            log_files.record_error(entry["name"], "\n".join(filter(None, (entry["msg"], entry.get("trace")))))
         self._seq += 1
         entry["seq"] = self._seq
         self.buffer.append(entry)
@@ -263,6 +267,23 @@ async def health_check():
     return {"status": "ok", "app": APP_NAME, "version": VERSION}
 
 
+@router.get("/resources", response_model=resources.Overview)
+async def get_resources():
+    """Woran TubeVault hängt: Ordner und Dienste mit Zustand, Bedeutung und Einrichtung (Einstellungen, Tab Ressourcen)."""
+    return await resources.overview()
+
+
+@router.get("/logs/errors")
+async def download_errors():
+    """Alle aufgehobenen Fehler als eine Textdatei, die ältesten zuerst."""
+    def lines():
+        for segment in log_files.files.segments(log_files.ERRORS):
+            with open(segment, "rb") as f:
+                yield from iter(lambda: f.read(65536), b"")
+    return StreamingResponse(lines(), media_type="text/plain; charset=utf-8",
+                             headers={"Content-Disposition": 'attachment; filename="tubevault-fehler.log"'})
+
+
 @router.get("/badges")
 async def get_badges():
     """Leichtgewichtige Zähler für Sidebar-Badges.
@@ -288,6 +309,7 @@ async def _badges() -> dict:
     except Exception:
         batch_waiting = 0
     return {
+        "storage_problem": await storage_guard.problem(),   # Hinweis über der Seite, solange nichts geladen werden kann
         "videos": await cs.library_videos(),
         "subscriptions": await cs.subscriptions_enabled(),
         "new_feed": await feed_visit.fresh_count(),   # seit dem letzten Besuch, nicht der ganze Bestand

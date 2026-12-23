@@ -27,7 +27,10 @@ YTDLP="${YTDLP:-$HOME/.local/yt-dlp-venv/bin/yt-dlp}"
 # Login-Profile: Default-Pfad. Anderer Pfad per ENV überschreibbar.
 LOGIN_PROFILE_DIR="${LOGIN_PROFILE_DIR:-$HOME/.config/chromium-yt-login}"
 
+# shellcheck source=umgebung.sh
+. "$KLON/scripts/umgebung.sh"
 mkdir -p "$CONFIG_DIR" "$LOG_DIR"
+log_kuerzen "$LOG_DIR/cookies-refresh.log"
 
 if [ ! -x "$YTDLP" ]; then
     echo "[refresh_cookies] yt-dlp venv fehlt: $YTDLP"

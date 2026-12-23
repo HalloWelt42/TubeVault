@@ -18,6 +18,7 @@
   import ExportCard from '../lib/components/settings/ExportCard.svelte';
   import LookPicker from '../lib/components/settings/LookPicker.svelte';
   import MaintenanceCard from '../lib/components/settings/MaintenanceCard.svelte';
+  import ResourcesTab from '../lib/components/settings/ResourcesTab.svelte';
   import RestoreCard from '../lib/components/settings/RestoreCard.svelte';
   import SemanticStatus from '../lib/components/settings/SemanticStatus.svelte';
   import SettingsGroups from '../lib/components/settings/SettingsGroups.svelte';
@@ -114,7 +115,9 @@
           <SettingsGroups {defs} {values} onSave={save} {extra} />
         {/if}
 
-        {#if tab.id === 'statistik'}
+        {#if tab.id === 'ressourcen'}
+          <ResourcesTab onOpenTab={open} />
+        {:else if tab.id === 'statistik'}
           <StatisticsTab />
         {:else if tab.id === 'downloads'}
           <p class="tv-klein tv-leise">Drosselung und Pause zwischen Downloads stehen auf der

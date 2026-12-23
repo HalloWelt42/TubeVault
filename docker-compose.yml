@@ -14,6 +14,10 @@
 #   deploy/hausdienste.compose.yml          eigene KI-Dienste im Heimnetz: Zertifikat der Hausstelle und Nachvertoner
 #   deploy/datenbank-volume.compose.yml     Datenbank in einem Docker-Volume (Windows)
 
+# Ausgaben der Container bei Docker, je höchstens 20 MB. Aufgehoben werden die Meldungen in data/logs, mit eigener Grenze
+# aus den Einstellungen (backend/app/services/log_files.py rechnet diese hier mit ein). Die Angabe steht bei jedem
+# Container ausgeschrieben, weil nicht jedes Werkzeug, das diese Datei liest, YAML-Verweise kennt
+
 services:
   # ==========================================
   # BACKEND – FastAPI + pytubefix + FFmpeg
@@ -55,6 +59,12 @@ services:
       - TZ=${TZ:-Europe/Berlin}
       - TUBEVAULT_DATA_DIR=/app/data
       - TUBEVAULT_CONFIG_DIR=/app/config
+      # Wo die Ordner auf dem Rechner liegen, nur zur Anzeige unter Einstellungen, Ressourcen
+      - TUBEVAULT_ORT_KLON=${PWD:-}
+      - TUBEVAULT_ORT_INDEX=${TUBEVAULT_INDEX}
+      - TUBEVAULT_ORT_MEDIEN=${TUBEVAULT_MEDIEN}
+      - TUBEVAULT_ORT_SCAN_SOURCE=${TUBEVAULT_SCAN_SOURCE:-}
+      - TUBEVAULT_ORT_MUSIC_SOURCE=${TUBEVAULT_MUSIC_SOURCE:-}
       - MAX_CONCURRENT_DOWNLOADS=1
       - DEFAULT_QUALITY=720p
       # Adressfamilie für Abrufe bei der Quelle: 6 = IPv6, 4 = IPv4, leer = das Betriebssystem entscheidet. Mit 6
@@ -67,6 +77,11 @@ services:
       # TubeVault stößt die regelmäßige Sicherung selbst an; false, wenn ein Zeitplan scripts/backup_db.sh aufruft
       - TUBEVAULT_SICHERUNG_SELBST=${TUBEVAULT_SICHERUNG_SELBST:-true}
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "2"
     # Grenze offener Dateien/Verbindungen deutlich über dem Standard (1024)
     ulimits:
       nofile:
@@ -97,6 +112,11 @@ services:
     ports:
       - "${TUBEVAULT_ADRESSE:-127.0.0.1}:${TUBEVAULT_FRONTEND_PORT:-8032}:80"
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "2"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:80"]
       interval: 30s
@@ -118,6 +138,11 @@ services:
     image: brainicism/bgutil-ytdlp-pot-provider:1.3.2
     container_name: tubevault-pot
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "2"
     # Kein externer Port – nur intern erreichbar über tubevault-net
     expose:
       - "4416"

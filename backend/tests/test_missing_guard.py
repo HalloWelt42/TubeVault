@@ -152,7 +152,7 @@ async def test_eigene_videos_einzeln_entfernt_gilt_als_verschwunden(test_db, tmp
 async def test_ohne_datenbank_kein_neuanlegen(tmp_path):
     from app.database import Database
     db = Database(db_path=tmp_path / "db" / "tubevault.db")
-    with pytest.raises(SystemExit, match="legt keine neue an"):
+    with pytest.raises(RuntimeError, match="legt von selbst keine neue an"):
         await db.connect()
     assert not (tmp_path / "db" / "tubevault.db").exists()
 

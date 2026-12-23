@@ -19,7 +19,6 @@ nimmt die neuesten Einträge des Ordners als Stände.
 import asyncio
 import logging
 import os
-import shutil
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -91,17 +90,9 @@ def _dateiname(frontend_version: str | None) -> str:
 
 
 async def kopieren(ziel: Path) -> None:
-    """Konsistente Kopie der laufenden Datenbank (VACUUM INTO), ersatzweise die Datei nach einem Checkpoint."""
-    try:
-        await db.copy_to(ziel)
-    except Exception as e:
-        logger.warning(f"[SICHERUNG] VACUUM INTO fehlgeschlagen: {e}, nutze Dateikopie")
-        ziel.unlink(missing_ok=True)
-        try:
-            await db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        except Exception:
-            pass
-        await asyncio.to_thread(shutil.copyfile, db.db_path, ziel)
+    """Konsistente Kopie der laufenden Datenbank (VACUUM INTO). Scheitert sie, gibt es keine Sicherung: Eine rohe
+    Dateikopie wäre bei einer beschädigten Datenbank selbst beschädigt und verdrängte ältere, gute Stände (TV-14)."""
+    await db.copy_to(ziel)
 
 
 async def _anlegen(ordner: Path, frontend_version: str | None) -> Path:

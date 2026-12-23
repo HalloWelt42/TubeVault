@@ -220,6 +220,10 @@ SETTINGS: list[SettingDef] = [
                label="Nach neuen Versionen sehen",
                description="Liest alle 6 Stunden die Versionsnummer des öffentlichen Projekts, eine kleine Datei "
                            "ohne Konto. Ist eine neuere Version erschienen, steht oben rechts ein Hinweis."),
+    SettingDef(key="system.log_max_mb", default="1024", kind="number", category="system", section="system",
+               min=200, max=1024, step=100, unit="MB", label="Logs höchstens",
+               description="So viel Platz nehmen alle Logs zusammen höchstens ein. Wird es eng, gehen zuerst die "
+                           "ältesten normalen Meldungen, Fehler bleiben am längsten."),
     SettingDef(key="scan.auto_enabled", default="false", kind="toggle", category="scan",
                label="Ungescannte Kanäle erfassen",
                description="Liest Kanäle, die noch nie vollständig gelesen wurden, von selbst: höchstens "

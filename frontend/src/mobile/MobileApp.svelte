@@ -9,6 +9,7 @@
   import { go, route } from './router.js';
   import { say } from './notice.js';
   import { remote } from '../lib/stores/remote.svelte.js';
+  import OutageBar from '../lib/components/common/OutageBar.svelte';
   import VersionBar from '../lib/components/common/VersionBar.svelte';
   import { startVersionWatch } from '../lib/utils/versionWatch.js';
   import { notice } from './notice.js';
@@ -60,6 +61,7 @@
 
 <div class="shell">
   <VersionBar />
+  <OutageBar poll />
   <main class="views">
     {#if ready}
       {#each Object.entries(tabViews) as [name, View] (name)}

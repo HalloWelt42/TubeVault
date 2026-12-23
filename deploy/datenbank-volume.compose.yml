@@ -8,6 +8,8 @@ services:
   tubevault-backend:
     volumes:
       - tubevault-datenbank:/app/data/db
+    environment:
+      - TUBEVAULT_ORT_DATENBANK=Docker-Volume ${TUBEVAULT_DATENBANK_VOLUME:-tubevault-datenbank}
 
 volumes:
   tubevault-datenbank:

@@ -73,11 +73,22 @@ untertitel_uebernehmen() {
   cp -Rp "$2/." "$1/"
 }
 
+# Lief TubeVault hier schon? Das sagt der Merker dieses Skripts, bei älteren Einrichtungen die Merkdatei des Backends,
+# die Anmeldedaten oder ein vorhandener Container. Ein Probelauf fängt immer neu an
+schon_eingerichtet() {
+  local spur
+  [ "$probe" = 0 ] || return 1
+  for spur in .eingerichtet datenbank.json cookies.txt; do
+    [ -f "$KLON/config/$spur" ] && return 0
+  done
+  docker container inspect tubevault-backend >/dev/null 2>&1
+}
+
 # TubeVault legt nie von selbst eine neue Datenbank an (NETZ-28); bei der ersten Einrichtung erlaubt es die Marke genau
 # einmal, das Backend entfernt sie nach dem ersten Start. War hier schon eine eingerichtet, fehlt meist ein Laufwerk
 datenbank_vorbereiten() {
   [ -f "$1/tubevault.db" ] && return 0
-  if [ -f "$KLON/config/.eingerichtet" ] && [ "$neu" = 0 ]; then
+  if [ "$neu" = 0 ] && schon_eingerichtet; then
     abbruch "Die Datenbank fehlt: $1/tubevault.db" \
       "TubeVault war hier schon eingerichtet. Ist die Platte eingehängt, und stimmen die Ordner in der .env?" \
       "Nur wenn wirklich leer neu angefangen werden soll: ./einrichten.sh --neu"

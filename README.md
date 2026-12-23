@@ -188,6 +188,22 @@ Einmal in der Woche sichert TubeVault die Datenbank nach `exports/backups` bei d
 Windows liegt die Datenbank selbst in einem Docker-Volume, weil sie dort auf einem eingehängten Ordner nicht sicher wäre;
 ihre Sicherungen und alles andere liegen in den Ordnern aus der `.env`.
 
+**Ist eine Platte nicht da,** geht nichts verloren. Ohne die Datenbank wartet TubeVault, nennt den Grund und macht weiter,
+sobald sie zurück ist; eine neue legt es nie von selbst an. Ohne die große Platte bleibt alles durchsuchbar, Downloads
+warten. Ort, Zustand und freier Platz aller Ordner und Dienste stehen unter Einstellungen, Ressourcen, mit Anleitung.
+
+**Startet TubeVault wegen einer beschädigten Datenbank nicht mehr,** eine Sicherung im Ordner von TubeVault zurückspielen.
+Die bisherige Datei bleibt daneben liegen:
+
+```bash
+docker compose stop tubevault-backend
+docker compose run --rm --no-deps tubevault-backend python -m app.zurueckspielen              # zeigt die Sicherungen
+docker compose run --rm --no-deps tubevault-backend python -m app.zurueckspielen NAME.db      # spielt eine zurück
+docker compose start tubevault-backend
+```
+
+Alle Logs zusammen bleiben unter 1 GB; die Grenze lässt sich unter Einstellungen, Wartung senken.
+
 Zwei Quellen lassen sich wahlweise in der `.env` einbinden, beide nur lesend:
 
 ```bash
