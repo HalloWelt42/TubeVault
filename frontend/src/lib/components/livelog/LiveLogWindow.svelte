@@ -172,21 +172,21 @@
           background: var(--tv-flaeche); cursor: move; touch-action: none; user-select: none; }
   .titel { font-weight: 700; display: flex; align-items: center; gap: var(--tv-a2); }
   .titel i { color: var(--tv-akzent); }
-  .verbindung { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: var(--tv-ecke-klein);
+  .verbindung { display: inline-flex; align-items: center; gap: 6px; height: var(--tv-hoehe-klein); padding: 0 8px; border-radius: var(--tv-ecke-klein);
                 font-size: var(--tv-gr-marke); font-weight: 700; color: var(--tv-erfolg); background: rgba(var(--tv-erfolg-rgb), 0.12); }
   .verbindung.aus { color: var(--tv-gefahr); background: rgba(var(--tv-gefahr-rgb), 0.12); }
   .verbindung b { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
   .kopf .rechts { margin-left: auto; display: flex; gap: 2px; }
   .leiste { display: flex; align-items: center; gap: var(--tv-a2); flex-wrap: wrap; flex: none; padding: var(--tv-a2) var(--tv-a3);
             border-bottom: 1px solid var(--tv-rand); }
-  .reiter button { height: 34px; padding: 0 var(--tv-a3); }
+  .reiter button { height: var(--tv-hoehe); padding: 0 var(--tv-a3); }
   .werkzeuge { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-a2); }
-  .werkzeuge .tv-eingabe { height: 34px; }
+  .werkzeuge .tv-eingabe { height: var(--tv-hoehe); }
   .suche { display: inline-flex; align-items: center; gap: 2px; }
   .suche .tv-eingabe { width: 220px; }
   .muster { font-size: var(--tv-gr-marke); }
   .stufe { width: 150px; }
-  .fehlerchip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 0; border-radius: var(--tv-ecke-klein);
+  .fehlerchip { display: inline-flex; align-items: center; gap: 6px; height: var(--tv-hoehe); padding: 0 10px; border: 0; border-radius: var(--tv-ecke-klein);
                 background: rgba(var(--tv-gefahr-rgb), 0.14); color: var(--tv-gefahr); font: inherit; font-size: var(--tv-gr-marke); font-weight: 700; cursor: pointer; }
   .fehlerchip.an { background: var(--tv-gefahr); color: var(--tv-text); }
   .fuss { display: flex; align-items: center; gap: var(--tv-a4); height: 40px; flex: none; padding: 0 var(--tv-a5) 0 var(--tv-a4);

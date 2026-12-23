@@ -98,7 +98,7 @@
   }
   .tracks-icon { color: var(--text-tertiary); font-size: 0.78rem; padding: 0 8px 0 6px; }
   .track {
-    padding: 5px 12px; border: none; border-radius: 6px; background: none;
+    min-height: var(--tv-hoehe-klein); padding: 0 12px; border: none; border-radius: var(--tv-ecke); background: none;
     color: var(--text-secondary); font-size: 0.8rem; font-weight: 600; cursor: pointer;
   }
   .track:hover { color: var(--text-primary); }

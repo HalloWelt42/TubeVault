@@ -172,7 +172,7 @@
 
 <style>
   .kanaele { display: flex; flex-wrap: wrap; gap: var(--tv-a2); margin-bottom: var(--tv-a3); }
-  .kanal { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 var(--tv-a3); border: 0;
+  .kanal { display: inline-flex; align-items: center; gap: 8px; height: var(--tv-hoehe); padding: 0 var(--tv-a3); border: 0;
            border-radius: var(--tv-ecke); background: var(--tv-flaeche); color: var(--tv-text); font: inherit; cursor: pointer; }
   .kanal:hover { background: var(--tv-karte); }
   .kanal i { color: var(--tv-text-3); }

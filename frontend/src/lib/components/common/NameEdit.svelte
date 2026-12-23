@@ -60,7 +60,7 @@
   input { flex: 1; min-width: 0; height: 1.8em; padding: 0 8px; border: 1px solid rgba(var(--tv-akzent-rgb), 0.6);
           border-radius: var(--tv-ecke-klein); background: var(--tv-mulde); color: var(--tv-text); font: inherit; }
   input:focus { outline: none; }
-  .taste { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: var(--tv-ecke);
+  .taste { flex: none; width: var(--tv-hoehe); height: var(--tv-hoehe); display: grid; place-items: center; border: 0; border-radius: var(--tv-ecke);
            background: none; color: var(--tv-text-2); font-size: 15px; cursor: pointer; }
   .taste:hover { color: var(--tv-text); background: var(--tv-karte-2); }
   .stift { color: var(--tv-text-3); }

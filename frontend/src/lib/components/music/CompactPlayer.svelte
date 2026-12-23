@@ -35,7 +35,7 @@
   .lauf { position: relative; height: 2px; background: var(--tv-karte-3); border-radius: 1px; }
   .lauf b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--tv-akzent); border-radius: 1px; }
   .zeit { font-size: 13px; color: var(--tv-text-3); margin-right: 2px; }
-  button { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border: 0; border-radius: var(--tv-ecke);
+  button { width: var(--tv-hoehe-klein); height: var(--tv-hoehe-klein); flex: none; display: grid; place-items: center; border: 0; border-radius: var(--tv-ecke);
            background: none; color: var(--tv-text-2); cursor: pointer; font-size: 13px; }
   button:hover { color: var(--tv-text); background: var(--tv-karte-2); }
   button.haupt { background: var(--tv-text); color: var(--tv-grund); border-radius: 50%; }

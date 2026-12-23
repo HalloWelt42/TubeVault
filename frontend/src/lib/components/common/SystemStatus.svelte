@@ -76,8 +76,8 @@
 {/if}
 
 <style>
-  .dienste { display: inline-flex; align-items: center; gap: var(--tv-a3); flex-wrap: wrap; }
-  .dienst { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 var(--tv-a3); border-radius: var(--tv-ecke);
+  .dienste { display: inline-flex; align-items: center; gap: var(--tv-a2); flex-wrap: wrap; }
+  .dienst { display: inline-flex; align-items: center; gap: 6px; height: var(--tv-hoehe); padding: 0 var(--tv-a3); border-radius: var(--tv-ecke);
             background: var(--tv-karte); color: var(--tv-text-2); font-size: var(--tv-gr-klein); white-space: nowrap; }
   .led { width: 9px; height: 9px; border-radius: 50%; flex: none; }
   .led.ok { background: var(--tv-erfolg); }
@@ -86,6 +86,6 @@
   .led.sperre { background: var(--tv-warnung); animation: puls 1.5s ease-in-out infinite; }
   .led.aus { background: var(--tv-text-3); opacity: 0.5; }
   @keyframes puls { 50% { opacity: 0.35; } }
-  .knopf { width: 34px; height: 34px; border: 0; border-radius: var(--tv-ecke); background: var(--tv-karte); color: var(--tv-text-2); cursor: pointer; }
+  .knopf { width: var(--tv-hoehe); height: var(--tv-hoehe); border: 0; border-radius: var(--tv-ecke); background: var(--tv-karte); color: var(--tv-text-2); cursor: pointer; }
   .knopf:hover { color: var(--tv-text); background: var(--tv-karte-2); }
 </style>

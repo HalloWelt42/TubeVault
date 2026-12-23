@@ -16,10 +16,10 @@
 
 .btn-primary {
   display: flex; align-items: center; gap: 6px;
-  padding: 8px 18px;
+  min-height: var(--tv-hoehe); padding: 0 14px;
   background: var(--accent-primary); color: var(--accent-text);
-  border: none; border-radius: 8px;
-  font-size: 0.85rem; font-weight: 600;
+  border: none; border-radius: var(--tv-ecke);
+  font-size: var(--tv-gr-klein); font-weight: 600;
   cursor: pointer; white-space: nowrap;
   transition: background 0.15s;
 }
@@ -29,11 +29,11 @@
 
 .btn-ghost {
   display: flex; align-items: center; gap: 6px;
-  padding: 8px 18px;
+  min-height: var(--tv-hoehe); padding: 0 14px;
   background: transparent;
-  border: 1px solid var(--border-primary); border-radius: 8px;
+  border: 1px solid var(--border-primary); border-radius: var(--tv-ecke);
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--tv-gr-klein);
   cursor: pointer; white-space: nowrap;
   transition: all 0.15s;
 }
@@ -42,11 +42,11 @@
 
 .btn-batch {
   display: flex; align-items: center; gap: 6px;
-  padding: 8px 18px;
+  min-height: var(--tv-hoehe); padding: 0 14px;
   background: rgba(251, 191, 36, 0.15);
-  border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 8px;
+  border: 1px solid rgba(251, 191, 36, 0.4); border-radius: var(--tv-ecke);
   color: #fbbf24;
-  font-size: 0.85rem; font-weight: 600;
+  font-size: var(--tv-gr-klein); font-weight: 600;
   cursor: pointer; white-space: nowrap;
   transition: all 0.15s;
 }
@@ -55,10 +55,10 @@
 
 .btn-danger {
   display: flex; align-items: center; gap: 6px;
-  padding: 8px 18px;
+  min-height: var(--tv-hoehe); padding: 0 14px;
   background: var(--status-error); color: #fff;
-  border: none; border-radius: 8px;
-  font-size: 0.85rem; font-weight: 600;
+  border: none; border-radius: var(--tv-ecke);
+  font-size: var(--tv-gr-klein); font-weight: 600;
   cursor: pointer; white-space: nowrap;
 }
 .btn-danger:hover:not(:disabled) { filter: brightness(1.1); }
@@ -66,10 +66,10 @@
 
 .btn-secondary {
   display: flex; align-items: center; gap: 6px;
-  padding: 8px 18px;
+  min-height: var(--tv-hoehe); padding: 0 14px;
   background: var(--bg-tertiary); color: var(--text-primary);
-  border: 1px solid var(--border-primary); border-radius: 8px;
-  font-size: 0.85rem; font-weight: 600;
+  border: 1px solid var(--border-primary); border-radius: var(--tv-ecke);
+  font-size: var(--tv-gr-klein); font-weight: 600;
   cursor: pointer; white-space: nowrap;
 }
 .btn-secondary:hover:not(:disabled) { border-color: var(--accent-primary); }
@@ -77,9 +77,9 @@
 
 .btn-sm {
   display: inline-flex; align-items: center; gap: 5px;
-  padding: 5px 12px;
-  font-size: 0.78rem;
-  border-radius: 6px;
+  min-height: var(--tv-hoehe); padding: 0 12px;
+  font-size: var(--tv-gr-klein);
+  border-radius: var(--tv-ecke);
   background: var(--bg-tertiary);
   border: 1px solid var(--border-primary);
   color: var(--text-secondary);
@@ -336,22 +336,22 @@ label:has(input[type="checkbox"]) {
 
 .btn-queue {
   display: flex; align-items: center; gap: 5px;
-  padding: 8px 16px;
+  min-height: var(--tv-hoehe); padding: 0 14px;
   background: var(--bg-tertiary);
-  border: 1px solid var(--border-primary); border-radius: 8px;
+  border: 1px solid var(--border-primary); border-radius: var(--tv-ecke);
   color: var(--text-primary);
-  font-size: 0.82rem; font-weight: 600;
+  font-size: var(--tv-gr-klein); font-weight: 600;
   cursor: pointer;
 }
 .btn-queue:hover { border-color: var(--accent-primary); }
 
 .btn-audio-dl {
   display: flex; align-items: center; gap: 5px;
-  padding: 8px 16px;
+  min-height: var(--tv-hoehe); padding: 0 14px;
   background: var(--bg-secondary);
-  border: 1px solid var(--status-info); border-radius: 8px;
+  border: 1px solid var(--status-info); border-radius: var(--tv-ecke);
   color: var(--status-info);
-  font-size: 0.82rem; font-weight: 600;
+  font-size: var(--tv-gr-klein); font-weight: 600;
   cursor: pointer;
 }
 .btn-audio-dl:hover { background: rgba(66, 165, 245, 0.1); }
@@ -475,7 +475,7 @@ label:has(input[type="checkbox"]) {
 .md-content a:hover, .md-preview a:hover { text-decoration: underline; }
 .md-content code, .md-preview code { background: var(--bg-tertiary); padding: 1px 5px; border-radius: 3px; font-size: 0.82rem; }
 .md-content pre, .md-preview pre { background: var(--bg-tertiary); padding: 10px; border-radius: 6px; overflow-x: auto; margin: 0 0 8px; }
-.md-content blockquote, .md-preview blockquote { border-left: 3px solid var(--accent-primary); padding-left: 12px; margin: 0 0 8px; color: var(--text-tertiary); }
+.md-content blockquote, .md-preview blockquote { background: var(--bg-tertiary); border-radius: var(--tv-ecke); padding: 6px 10px; margin: 0 0 8px; color: var(--text-tertiary); }
 .md-content strong, .md-preview strong { color: var(--text-primary); }
 .md-content img, .md-preview img { max-width: 100%; border-radius: 6px; }
 

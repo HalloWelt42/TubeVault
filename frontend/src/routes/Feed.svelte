@@ -25,6 +25,8 @@
   import FeedCard from '../lib/components/feed/FeedCard.svelte';
   import FeedCheckBar from '../lib/components/feed/FeedCheckBar.svelte';
   import BatchToolbar from '../lib/components/common/BatchToolbar.svelte';
+  import SelectButton from '../lib/components/common/SelectButton.svelte';
+  import ChoiceMenu from '../lib/components/common/ChoiceMenu.svelte';
   import MultiFilter from '../lib/components/common/MultiFilter.svelte';
   import PageHeader from '../lib/components/common/PageHeader.svelte';
   import StreamDialog from '../lib/components/common/StreamDialog.svelte';
@@ -241,24 +243,18 @@
 
 <div class="tv-seite">
  <div class="tv-seitenkopf">
-  <FeedCheckBar />
-
-  <PageHeader title="Feed" icon="fa-solid fa-rss" count={list.loading && !list.total ? null : list.total}
-              {hasFilter} onClearFilter={() => filterRef?.reset()}>
-    <button class="tv-knopf" onclick={() => navigate('/subscriptions')}><i class="fa-solid fa-tv"></i> Kanäle</button>
-    <button class="tv-knopf" class:aktiv={selecting} onclick={() => selecting ? stopSelecting() : selecting = true}>
-      <i class="fa-{selecting ? 'solid fa-xmark' : 'regular fa-square-check'}"></i> {selecting ? 'Abbrechen' : 'Auswählen'}
-    </button>
+  <PageHeader title="Feed" icon="fa-solid fa-rss" count={list.loading && !list.total ? null : list.total}>
+    <FeedCheckBar />
+    <button class="tv-knopf symbol" onclick={() => navigate('/subscriptions')} title="Kanäle verwalten" aria-label="Kanäle verwalten"><i class="fa-solid fa-tv"></i></button>
     <button class="tv-knopf" onclick={() => moveShown(tab === 'active' ? 'dismissed' : 'active')}
             disabled={moving || list.loading || !list.total}
-            title="Betrifft alle {list.total.toLocaleString('de-DE')} Videos dieser Auswahl, lässt sich rückgängig machen">
+            title="{tab === 'active' ? 'Alle ausblenden' : 'Alle wiederherstellen'}: betrifft alle {list.total.toLocaleString('de-DE')} Videos dieser Auswahl, lässt sich rückgängig machen">
       <i class="fa-solid {moving ? 'fa-spinner fa-spin' : tab === 'active' ? 'fa-eye-slash' : 'fa-rotate-left'}"></i>
-      {tab === 'active' ? 'Alle ausblenden' : 'Alle wiederherstellen'}
-      <span class="zahl">({list.total.toLocaleString('de-DE')})</span>
+      <span class="tv-lang">{tab === 'active' ? 'Alle ausblenden' : 'Alle wiederherstellen'}</span>
     </button>
   </PageHeader>
 
-  <div class="ansicht">
+  <div class="tv-leiste">
     <div class="tv-reiter">
       {#each FEED_TABS as t (t.id)}
         <button class:aktiv={tab === t.id} onclick={() => chooseTab(t.id)}>
@@ -267,23 +263,22 @@
         </button>
       {/each}
     </div>
-    {#if tab === 'active'}
-      <div class="zeitraum" role="group" aria-label="Zeitraum">
-        {#if arrived}
+    <div class="tv-leiste">
+      {#if tab === 'active'}
+        <ChoiceMenu label="Zeitraum" options={FEED_PERIODS} selected={period} neutral="30" showValue onpick={(p) => choosePeriod(p.id)} />
+      {/if}
+      <MultiFilter bind:this={filterRef} showTags={true} showDuration={true} showLanguages={true} {languageCounts}
+                   feedTab={tab} initial={filter} onchange={chooseFilter} />
+      <div class="tv-rechts">
+        {#if tab === 'active' && arrived}
           <button class="tv-knopf klein haupt" onclick={reload}>
             <i class="fa-solid fa-arrow-up"></i> <span class="zahl">{arrived.toLocaleString('de-DE')}</span> {arrived === 1 ? 'neues' : 'neue'} anzeigen
           </button>
         {/if}
-        <span class="tv-etikett">Zeitraum</span>
-        {#each FEED_PERIODS as p (p.id)}
-          <button class="tv-chip" class:aktiv={period === p.id} title={p.title} onclick={() => choosePeriod(p.id)}>{p.label}</button>
-        {/each}
+        <SelectButton on={selecting} onclick={() => selecting ? stopSelecting() : selecting = true} />
       </div>
-    {/if}
+    </div>
   </div>
-
-  <MultiFilter bind:this={filterRef} showTags={true} showDuration={true} showLanguages={true} {languageCounts}
-               feedTab={tab} initial={filter} onchange={chooseFilter} />
 
   {#if selecting}
     <BatchToolbar selectedCount={selected.size} totalCount={list.items.length} onDone={stopSelecting}
@@ -341,9 +336,6 @@
               ondownload={(choice) => load(streamDialog.entry, choice)} onclose={() => streamDialog = null} />
 
 <style>
-  .ansicht { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-a2) var(--tv-a4); margin-bottom: var(--tv-a3); }
-  .zeitraum { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-a2); }
-
   .tv-raster { margin-top: var(--tv-a2); }
   .gruppe { grid-column: 1 / -1; margin: 0; }
   .gruppe:not(:first-child) { margin-top: var(--tv-a2); }

@@ -88,11 +88,11 @@
 <style>
   .namen { display: flex; flex-direction: column; gap: var(--tv-a2); min-width: 0; }
   .eingetragen, .vorschlaege { display: flex; flex-wrap: wrap; gap: var(--tv-a2); min-width: 0; }
-  .marke { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: 34px; padding: 0 4px 0 var(--tv-a3);
+  .marke { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; height: var(--tv-hoehe); padding: 0 4px 0 var(--tv-a3);
            border-radius: var(--tv-ecke); background: rgba(var(--tv-akzent-rgb), 0.12); color: var(--tv-akzent);
            font-size: var(--tv-gr-klein); font-weight: 600; }
   .text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .weg { width: 28px; height: 28px; flex: none; border: 0; border-radius: var(--tv-ecke-klein); background: none;
+  .weg { width: var(--tv-hoehe-klein); height: var(--tv-hoehe-klein); flex: none; border: 0; border-radius: var(--tv-ecke-klein); background: none;
          color: inherit; cursor: pointer; }
   .weg:hover { background: rgba(var(--tv-akzent-rgb), 0.2); }
   .leer { color: var(--tv-text-3); font-size: var(--tv-gr-klein); line-height: 34px; }

@@ -320,12 +320,12 @@
 
 <style>
   .suche { position: relative; width: 100%; }
-  .feld { display: flex; align-items: center; gap: var(--tv-a2); height: 40px; padding: 0 var(--tv-a2) 0 var(--tv-a3);
+  .feld { display: flex; align-items: center; gap: var(--tv-a2); height: var(--tv-hoehe); padding: 0 var(--tv-a2) 0 var(--tv-a3);
           border: 1px solid var(--tv-rand); border-radius: var(--tv-ecke); background: var(--tv-karte); color: var(--tv-text-3); cursor: text; }
   .feld:focus-within, .feld.offen { border-color: rgba(var(--tv-akzent-rgb), 0.6); }
   .feld input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--tv-text); font: inherit; outline: 0; }
   .feld input::placeholder { color: var(--tv-text-3); }
-  .leeren { width: 30px; height: 30px; border: 0; border-radius: var(--tv-ecke); background: none; color: var(--tv-text-3); cursor: pointer; }
+  .leeren { width: var(--tv-hoehe-klein); height: var(--tv-hoehe-klein); border: 0; border-radius: var(--tv-ecke); background: none; color: var(--tv-text-3); cursor: pointer; }
   .leeren:hover { background: var(--tv-karte-2); color: var(--tv-text); }
   kbd { display: inline-block; min-width: 22px; padding: 0 6px; border-radius: var(--tv-ecke-klein); background: var(--tv-karte-3);
         color: var(--tv-text); font-family: var(--tv-schrift-zahl); font-size: var(--tv-gr-marke); text-align: center; }

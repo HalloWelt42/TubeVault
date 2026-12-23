@@ -354,14 +354,14 @@
 <VideoPicker bind:this={pickerRef} onPick={pickVideo} />
 
 <style>
-  .tv-reiter { margin: 0; }
-  .geraet { display: inline-flex; align-items: center; gap: var(--tv-a2); height: 36px; padding: 0 var(--tv-a3);
+  .tv-reiter { margin: 0 0 var(--tv-a1); }
+  .geraet { display: inline-flex; align-items: center; gap: var(--tv-a2); height: var(--tv-hoehe); padding: 0 var(--tv-a3);
             border-radius: var(--tv-ecke); background: var(--tv-karte); font-size: var(--tv-gr-klein); white-space: nowrap; }
   .geraet .punkt { width: 10px; height: 10px; border-radius: 50%; background: var(--tv-erfolg); flex: none; }
   .geraet.aus .punkt { background: var(--tv-warnung); }
 
   .hinweis { display: flex; gap: var(--tv-a3); align-items: center; flex-wrap: wrap; padding: var(--tv-a2) var(--tv-a4);
-             margin: calc(-1 * var(--tv-a2)) 0 var(--tv-a3); border-radius: var(--tv-ecke); font-size: var(--tv-gr-klein);
+             margin: 0 0 var(--tv-a2); border-radius: var(--tv-ecke); font-size: var(--tv-gr-klein);
              background: rgba(var(--tv-info-rgb), 0.1); border: 1px solid rgba(var(--tv-info-rgb), 0.3); }
   .hinweis > i { color: var(--tv-info); }
   .hinweis > span { flex: 1 1 280px; min-width: 0; }
@@ -391,7 +391,7 @@
   .einstellung + .einstellung { border-top: 1px solid var(--tv-rand); }
   .einstellung .name { font-weight: 600; }
   .wechsel { display: inline-flex; background: var(--tv-mulde); border-radius: var(--tv-ecke); padding: 2px; }
-  .wechsel button { height: 32px; padding: 0 10px; border: 0; background: none; color: var(--tv-text-2); border-radius: var(--tv-ecke-klein);
+  .wechsel button { height: calc(var(--tv-hoehe) - 2px); padding: 0 10px; border: 0; background: none; color: var(--tv-text-2); border-radius: var(--tv-ecke-klein);
                     font: inherit; font-size: var(--tv-gr-klein); cursor: pointer; white-space: nowrap; }
   .wechsel button:hover { color: var(--tv-text); }
   .wechsel button.an { background: var(--tv-karte-3); color: var(--tv-akzent); font-weight: 700; }

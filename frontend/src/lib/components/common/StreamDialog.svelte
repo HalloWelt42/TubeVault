@@ -288,13 +288,13 @@
   .sd-sum-ok { color: var(--status-success); }
   .sd-sum-warn { color: var(--status-warning); }
   .sd-buttons { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
-  .sd-btn-ghost { padding: 8px 18px; background: transparent; color: var(--text-secondary); border: 1px solid var(--border-primary); border-radius: 8px; font-size: 0.82rem; cursor: pointer; }
+  .sd-btn-ghost { min-height: var(--tv-hoehe); padding: 0 14px; background: transparent; color: var(--text-secondary); border: 1px solid var(--border-primary); border-radius: var(--tv-ecke); font-size: var(--tv-gr-klein); cursor: pointer; }
   .sd-btn-ghost:hover { border-color: var(--accent-primary); color: var(--text-primary); }
-  .sd-btn-audio { padding: 8px 18px; background: var(--bg-secondary); border: 1px solid var(--status-info); border-radius: 8px; color: var(--status-info); font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .sd-btn-audio { min-height: var(--tv-hoehe); padding: 0 14px; background: var(--bg-secondary); border: 1px solid var(--status-info); border-radius: var(--tv-ecke); color: var(--status-info); font-size: var(--tv-gr-klein); font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
   .sd-btn-audio:hover { background: var(--bg-tertiary); }
-  .sd-btn-queue { padding: 8px 18px; background: var(--bg-tertiary); border: 1px solid var(--border-primary); border-radius: 8px; color: var(--text-primary); font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .sd-btn-queue { min-height: var(--tv-hoehe); padding: 0 14px; background: var(--bg-tertiary); border: 1px solid var(--border-primary); border-radius: var(--tv-ecke); color: var(--text-primary); font-size: var(--tv-gr-klein); font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
   .sd-btn-queue:hover { border-color: var(--accent-primary); }
   .sd-btn-queue:disabled, .sd-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
-  .sd-btn-primary { display: flex; align-items: center; gap: 6px; padding: 8px 18px; background: var(--accent-primary); color: var(--accent-text); border: none; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+  .sd-btn-primary { display: flex; align-items: center; gap: 6px; min-height: var(--tv-hoehe); padding: 0 14px; background: var(--accent-primary); color: var(--accent-text); border: none; border-radius: var(--tv-ecke); font-size: var(--tv-gr-klein); font-weight: 600; cursor: pointer; }
   .sd-btn-primary:hover { background: var(--accent-hover); }
 </style>

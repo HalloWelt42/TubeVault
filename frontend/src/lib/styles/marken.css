@@ -59,13 +59,18 @@
   --tv-schatten: 0 16px 40px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.3);
 
   /* Größen */
-  --tv-gr-seite: 30px;
+  --tv-gr-seite: 24px;
   --tv-gr-titel: 21px;
   --tv-gr-text: 17px;
   --tv-gr-klein: 15px;
   --tv-gr-marke: 13px;
 
   /* Ecken: kantig */
+  /* Maße der Bedienelemente: Felder, Tasten, Reiter und Chips sind überall gleich hoch;
+     klein sind Marken und Tasten innerhalb von Zeilen */
+  --tv-hoehe: 34px;
+  --tv-hoehe-klein: 26px;
+
   --tv-ecke: 3px;
   --tv-ecke-klein: 2px;
 
@@ -78,3 +83,8 @@
 
 /* Zahlen in der technischen Zahlenschrift */
 .zahl { font-family: var(--tv-schrift-zahl); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+
+/* Mit dem Finger bedient: größere Ziele, weiterhin überall dieselben */
+@media (pointer: coarse) {
+  :root { --tv-hoehe: 40px; --tv-hoehe-klein: 32px; }
+}

@@ -75,7 +75,7 @@
             padding: 6px 4px; border-radius: var(--tv-ecke-klein); }
   .stimme:hover { background: var(--tv-flaeche); }
   .stimme.gewaehlt { background: rgba(var(--tv-akzent-rgb), 0.08); }
-  button { width: 34px; height: 34px; border: 0; border-radius: var(--tv-ecke-klein); cursor: pointer; }
+  button { width: var(--tv-hoehe); height: var(--tv-hoehe); border: 0; border-radius: var(--tv-ecke-klein); cursor: pointer; }
   .probe { background: var(--tv-karte-2); color: var(--tv-text-2); }
   .probe:hover, .probe.an { background: var(--tv-karte-3); color: var(--tv-akzent); }
   .name { min-width: 0; }

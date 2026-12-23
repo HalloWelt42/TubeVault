@@ -97,7 +97,7 @@
                 padding: 6px 0; font-size: var(--tv-gr-klein); }
   .zeit { color: var(--tv-akzent); font-weight: 600; }
   .art { display: block; font-size: var(--tv-gr-marke); color: var(--tv-text-3); }
-  .fundstelle button { width: 34px; height: 34px; border: 0; border-radius: var(--tv-ecke); background: var(--tv-karte-3);
+  .fundstelle button { width: var(--tv-hoehe); height: var(--tv-hoehe); border: 0; border-radius: var(--tv-ecke); background: var(--tv-karte-3);
                        color: var(--tv-text); cursor: pointer; }
   .fundstelle button:hover { background: var(--tv-akzent); color: var(--tv-akzent-text); }
   .beschreibung { font-size: var(--tv-gr-klein); color: var(--tv-text-2); line-height: 1.5; }

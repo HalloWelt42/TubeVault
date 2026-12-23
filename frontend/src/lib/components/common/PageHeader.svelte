@@ -51,13 +51,12 @@
 </div>
 
 <style>
-  .page-header { display: flex; align-items: flex-end; gap: var(--tv-a4); margin-bottom: var(--tv-a5); flex-wrap: wrap; }
+  .page-header { display: flex; align-items: center; justify-content: flex-start; gap: var(--tv-a1) var(--tv-a3); margin-bottom: var(--tv-a2); min-height: var(--tv-hoehe); flex-wrap: wrap; }
   .page-title {
-    margin: 0; display: flex; align-items: center; gap: var(--tv-a3);
+    margin: 0; display: flex; align-items: center; gap: var(--tv-a2);
     font-size: var(--tv-gr-seite); font-weight: 700; line-height: 1.15; color: var(--tv-text);
   }
   .page-title i { color: var(--tv-akzent); font-size: 0.8em; }
-  .page-count { font-size: var(--tv-gr-titel); font-weight: 500; color: var(--tv-text-3); }
+  .page-count { font-size: var(--tv-gr-klein); font-weight: 500; color: var(--tv-text-3); }
   .header-actions { margin-left: auto; display: flex; gap: var(--tv-a2); align-items: center; flex-wrap: wrap; }
-  .zurueck { align-self: center; }
 </style>

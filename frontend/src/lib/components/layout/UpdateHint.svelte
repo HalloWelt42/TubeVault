@@ -32,7 +32,7 @@
 <style>
   /* Das Wort leuchtet ruhig (Schrift, keine Kante) */
   .update {
-    display: inline-flex; align-items: center; gap: var(--tv-a2); height: 40px; padding: 0 var(--tv-a3); margin-right: var(--tv-a2);
+    display: inline-flex; align-items: center; gap: var(--tv-a2); height: var(--tv-hoehe); padding: 0 var(--tv-a3); margin-right: var(--tv-a2);
     border-radius: var(--tv-ecke); background: rgba(var(--tv-akzent-rgb), 0.08); color: var(--tv-text-2); font-size: var(--tv-gr-klein);
   }
   .update i { color: var(--tv-akzent); }

@@ -85,7 +85,7 @@
 
   .cd-actions { display: flex; gap: 8px; justify-content: center; }
   .cd-btn {
-    padding: 8px 20px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+    min-height: var(--tv-hoehe); padding: 0 14px; border-radius: var(--tv-ecke); font-size: var(--tv-gr-klein); font-weight: 600;
     cursor: pointer; border: none; transition: all 0.12s;
   }
   .cd-cancel { background: var(--bg-tertiary); color: var(--text-secondary); }

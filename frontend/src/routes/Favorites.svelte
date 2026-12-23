@@ -204,10 +204,10 @@
     <PageHeader title="Favoriten" {info}>
       {#if items.length}
         <button class="tv-knopf" onclick={playContinue} title="Das zuletzt angefangene Video an der gemerkten Stelle">
-          <i class="fa-solid fa-rotate-left"></i> Weiterschauen</button>
+          <i class="fa-solid fa-rotate-left"></i> <span class="tv-lang">Weiterschauen</span></button>
         <button class="tv-knopf" onclick={listen} title="Alle Videos der Liste nur als Ton im Musikspieler">
-          <i class="fa-solid fa-headphones"></i> Als Ton hören</button>
-        <button class="tv-knopf" onclick={playShuffled}><i class="fa-solid fa-shuffle"></i> Zufällig</button>
+          <i class="fa-solid fa-headphones"></i> <span class="tv-lang">Als Ton hören</span></button>
+        <button class="tv-knopf" onclick={playShuffled} title="Zufällig"><i class="fa-solid fa-shuffle"></i> <span class="tv-lang">Zufällig</span></button>
         <button class="tv-knopf haupt" onclick={playAll}><i class="fa-solid fa-play"></i> Alle abspielen</button>
       {/if}
     </PageHeader>
@@ -296,7 +296,7 @@
 <ActionMenu bind:this={menu} />
 
 <style>
-  .tv-reiter { margin: 0 0 var(--tv-a3); align-items: center; }
+  .tv-reiter { margin: 0 0 var(--tv-a2); align-items: center; }
   .neu { display: flex; gap: var(--tv-a2); align-items: center; }
   .neu .tv-eingabe { width: 240px; }
   .zeilen { display: flex; flex-direction: column; gap: 2px; }

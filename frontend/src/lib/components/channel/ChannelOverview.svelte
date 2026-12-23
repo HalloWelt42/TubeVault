@@ -79,7 +79,7 @@
                background: var(--tv-flaeche); border-radius: var(--tv-ecke); }
   .oben { display: flex; align-items: center; gap: var(--tv-a2) var(--tv-a3); flex-wrap: wrap; white-space: nowrap; }
   .oben b { font-size: 26px; font-weight: 600; line-height: 1.2; }
-  .medaille { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--tv-ecke-klein);
+  .medaille { display: inline-flex; align-items: center; gap: 6px; height: var(--tv-hoehe-klein); padding: 0 10px; border-radius: var(--tv-ecke-klein);
               font-size: var(--tv-gr-marke); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
               color: var(--medaille); background: var(--medaille-grund); }
   .balken { height: 6px; background: var(--tv-mulde); border-radius: 1px; overflow: hidden; }

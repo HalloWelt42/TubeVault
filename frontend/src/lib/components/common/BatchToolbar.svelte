@@ -38,15 +38,15 @@
   /* Auswahlleiste (mockups/stil.css: .filter mit Akzentkante) */
   .bulk-bar {
     display: flex; align-items: center; gap: var(--tv-a2); flex-wrap: wrap;
-    padding: var(--tv-a3) var(--tv-a4); margin-bottom: var(--tv-a3);
-    background: var(--tv-flaeche); border: 1px solid rgba(var(--tv-akzent-rgb), 0.55); border-radius: var(--tv-ecke);
+    padding: var(--tv-a1) var(--tv-a3); margin-bottom: var(--tv-a2);
+    background: var(--tv-flaeche); border: 1px solid var(--tv-rand); border-radius: var(--tv-ecke);
   }
   .bulk-count { font-weight: 600; color: var(--tv-akzent); margin-right: var(--tv-a2); }
   .bulk-hinweis { color: var(--tv-text-2); margin-right: var(--tv-a2); }
   .fertig { margin-left: auto; }
   /* Ältere Seiten reichen noch .bulk-btn / .bulk-sep herein: gleiche Gestalt wie tv-knopf klein */
   .bulk-bar :global(.bulk-btn) {
-    display: inline-flex; align-items: center; gap: var(--tv-a2); height: 34px; padding: 0 var(--tv-a3);
+    display: inline-flex; align-items: center; gap: var(--tv-a2); height: var(--tv-hoehe); padding: 0 var(--tv-a3);
     background: var(--tv-karte-2); border: 1px solid var(--tv-rand-stark); border-radius: var(--tv-ecke);
     color: var(--tv-text); font: inherit; font-size: var(--tv-gr-klein); font-weight: 600; cursor: pointer;
   }

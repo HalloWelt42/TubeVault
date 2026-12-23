@@ -604,9 +604,9 @@
   .farben { display: flex; gap: 6px; flex-wrap: wrap; }
   .farbe { width: 28px; height: 28px; padding: 0; border: 2px solid transparent; border-radius: var(--tv-ecke-klein); cursor: pointer; }
   .farbe.an { border-color: var(--tv-text); }
-  .beschreibung { margin: calc(-1 * var(--tv-a3)) 0 var(--tv-a3); color: var(--tv-text-2); font-size: var(--tv-gr-klein); max-width: 820px; }
+  .beschreibung { margin: 0 0 var(--tv-a2); color: var(--tv-text-2); font-size: var(--tv-gr-klein); max-width: 820px; }
 
-  .regeln { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: calc(-1 * var(--tv-a2)) 0 var(--tv-a3); }
+  .regeln { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 var(--tv-a2); }
   .regeln .tv-leise { margin-left: 6px; }
 
   .kat-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--tv-a4); }

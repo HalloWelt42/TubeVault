@@ -38,7 +38,7 @@
   .kanal { display: flex; align-items: center; gap: var(--tv-a2); min-width: 0; padding: 6px 8px; background: var(--tv-karte);
            border-radius: var(--tv-ecke); }
   .n { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .wahl { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; cursor: pointer;
+  .wahl { flex: none; display: inline-flex; align-items: center; gap: 6px; height: var(--tv-hoehe); padding: 0 10px; cursor: pointer;
           background: var(--tv-karte-2); color: var(--tv-text); border: 1px solid var(--tv-rand); border-radius: var(--tv-ecke-klein);
           font: inherit; font-size: var(--tv-gr-klein); }
   .wahl:hover { background: var(--tv-karte-3); }

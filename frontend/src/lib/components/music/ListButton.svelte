@@ -29,7 +29,7 @@
 
 <style>
   .listen-knopf { position: relative; flex: none; }
-  .taste { width: 38px; height: 38px; display: grid; place-items: center; border: 0; background: none;
+  .taste { width: var(--tv-hoehe); height: var(--tv-hoehe); display: grid; place-items: center; border: 0; background: none;
            color: var(--tv-text-2); border-radius: var(--tv-ecke); cursor: pointer; font-size: 16px; }
   .taste:hover, .taste.an { color: var(--tv-text); background: var(--tv-karte-2); }
   .feld { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 60; width: 320px; max-height: 50vh;

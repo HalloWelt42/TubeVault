@@ -80,7 +80,7 @@
   .fern .titel { color: var(--tv-text-2); }
   .angaben { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--tv-a3); margin-top: 4px;
              font-size: var(--tv-gr-klein); color: var(--tv-text-3); }
-  .marke { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border-radius: var(--tv-ecke-klein);
+  .marke { display: inline-flex; align-items: center; gap: 5px; height: var(--tv-hoehe-klein); padding: 0 8px; border-radius: var(--tv-ecke-klein);
            font-size: var(--tv-gr-marke); font-weight: 700; background: var(--tv-karte-2); color: var(--tv-text-2); }
   .marke.neu { color: var(--tv-akzent); background: rgba(var(--tv-akzent-rgb), 0.12); }
   .marke.wartet { color: var(--tv-info); background: rgba(var(--tv-info-rgb), 0.12); }
@@ -90,7 +90,7 @@
   .tun { display: flex; align-items: center; gap: 2px; }
   .neben { opacity: 0; transition: opacity var(--tv-schnell); }
   .zeile:hover .neben, .neben:focus-visible, .neben:focus-within { opacity: 1; }
-  button.neben, .haupt { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: var(--tv-ecke);
+  button.neben, .haupt { width: var(--tv-hoehe); height: var(--tv-hoehe); display: grid; place-items: center; border: 0; border-radius: var(--tv-ecke);
                          background: none; color: var(--tv-text-2); cursor: pointer; font-size: 16px; }
   button.neben:hover { background: var(--tv-karte-2); color: var(--tv-text); }
   .haupt.spielen { background: var(--tv-akzent); color: var(--tv-akzent-text); }

@@ -169,12 +169,12 @@
     display: flex; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border-primary);
   }
   .atpl-input {
-    flex: 1; padding: 7px 10px; background: var(--bg-tertiary); border: 1px solid var(--border-primary);
-    border-radius: 8px; color: var(--text-primary); font-size: 0.82rem; outline: none;
+    flex: 1; min-height: var(--tv-hoehe); padding: 0 10px; background: var(--bg-tertiary); border: 1px solid var(--border-primary);
+    border-radius: var(--tv-ecke); color: var(--text-primary); font-size: var(--tv-gr-klein); outline: none;
   }
   .atpl-input:focus { border-color: var(--accent-primary); }
   .atpl-add-btn {
-    width: 36px; height: 36px; border-radius: 8px; background: var(--accent-primary);
+    width: var(--tv-hoehe); height: var(--tv-hoehe); border-radius: 8px; background: var(--accent-primary);
     color: var(--accent-text); border: none; cursor: pointer; font-size: 0.85rem;
     display: flex; align-items: center; justify-content: center;
   }

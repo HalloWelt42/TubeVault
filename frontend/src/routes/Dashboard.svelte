@@ -149,7 +149,8 @@
 </div>
 
 <style>
-  .kopf { display: flex; align-items: baseline; gap: var(--tv-a4); flex-wrap: wrap; }
+  .kopf { display: flex; align-items: center; gap: var(--tv-a1) var(--tv-a3); min-height: var(--tv-hoehe); flex-wrap: wrap; }
+  .zahlen { font-size: var(--tv-gr-klein); }
   h1 { margin: 0; font-size: var(--tv-gr-seite); }
   .dienste { margin-left: auto; }
   .reihe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tv-a5) var(--tv-a4); }

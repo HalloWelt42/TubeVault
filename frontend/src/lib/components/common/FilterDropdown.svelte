@@ -1,20 +1,25 @@
 <!--
-  TubeVault - Aufklappliste der Filterleiste (TV-4)
+  TubeVault - Aufklappliste der Filterleiste (TV-4, TV-10)
 
-  Knopf mit der gewählten Beschriftung, darunter die Auswahl. Schließt sich bei
+  Knopf mit Namen und gewähltem Wert ("Kanal", "Kanal Klangarchiv"), darunter
+  die Auswahl. Gewähltes ist hervorgehoben. Schließt sich bei
   einem Klick daneben und mit Escape; damit ist immer nur eine Liste offen.
   Reicht der Platz nach rechts nicht, rückt die Auswahl so weit nach links, dass
   sie im Fenster bleibt.
 
   Parameter:
-    text      Beschriftung des Knopfs ("Alle Kanäle", "2 ausgewählt")
+    label     Name des Filters ("Kanal")
+    icon      Symbol anstelle des Namens; er steht dann im Titel
+    value     gewählter Wert; leer: nichts gewählt, es steht nur der Name da
+    active    hervorheben; ohne Angabe, sobald ein Wert da ist
+    title     Erklärung beim Darüberfahren
     wide      breitere Auswahl
     children  Inhalt der Auswahl; bekommt close() für Listen mit nur einer Wahl
 -->
 <script>
   import { clickedInside } from '../../utils/clickOutside.js';
 
-  let { text, wide = false, children } = $props();
+  let { label, icon = '', value = '', active = !!value, title = undefined, wide = false, children } = $props();
 
   let open = $state(false);
   let root = $state(null);
@@ -45,8 +50,8 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="wrap" bind:this={root} onkeydown={closeOnEscape}>
-  <button class="trigger" aria-expanded={open} onclick={() => open = !open}>
-    {text}
+  <button class="tv-chip trigger" class:aktiv={active} aria-expanded={open} title={title ?? (icon ? label : undefined)} aria-label={icon ? `${label}: ${value}` : undefined} onclick={() => open = !open}>
+    {#if icon}<i class={icon}></i>{:else}<span class="name">{label}</span>{/if}{#if value}{' '}<b>{value}</b>{/if}
     <i class="fa-solid fa-chevron-down arrow" class:open></i>
   </button>
   {#if open}
@@ -56,14 +61,9 @@
 
 <style>
   .wrap { position: relative; }
-  .trigger {
-    display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 var(--tv-a3);
-    background: var(--tv-karte); border: 1px solid var(--tv-rand); border-radius: var(--tv-ecke);
-    color: var(--tv-text-2); font: inherit; font-size: var(--tv-gr-klein); font-weight: 500;
-    cursor: pointer; white-space: nowrap;
-    transition: color var(--tv-schnell), border-color var(--tv-schnell), background var(--tv-schnell);
-  }
-  .trigger:hover { color: var(--tv-text); border-color: var(--tv-rand-stark); }
+  .trigger b { max-width: 180px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--tv-text); }
+  .trigger.aktiv .name { color: var(--tv-text-2); }
+  .trigger.aktiv b { color: inherit; }
   .arrow { font-size: 12px; transition: transform var(--tv-schnell); }
   .arrow.open { transform: rotate(180deg); }
   .panel {

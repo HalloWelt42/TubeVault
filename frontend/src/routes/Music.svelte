@@ -14,6 +14,7 @@
   © HalloWelt42 – Private Nutzung
 -->
 <script>
+  import ChoiceMenu from '../lib/components/common/ChoiceMenu.svelte';
   import HiddenArea from '../lib/components/music/HiddenArea.svelte';
   import PlaylistBuilder from '../lib/components/music/PlaylistBuilder.svelte';
   import { onMount, tick, untrack } from 'svelte';
@@ -282,13 +283,10 @@
       {#if overview}
         <span class="tv-schwach zahl zusammenfassung">{summary}</span>
         <div class="quellen" role="group" aria-label="Quelle der Musik">
-          {#each SOURCES as q (q.key)}
-            <button class:an={overview.source === q.key} onclick={() => chooseSource(q.key)}
-                    title={q.key === 'alle' ? 'Sammlung und Musikvideos; doppelte Songs nur einmal (die Datei gilt)' : ''}>
-              <i class="fa-solid {q.icon}"></i> {q.label}{#if q.count}<span class="zahl">{(overview.sources[q.count] || 0).toLocaleString('de-DE')}</span>{/if}
-            </button>
-          {/each}
-          <button class="einlesen" onclick={scanCollection} disabled={scanning} title="Eigene Sammlung neu einlesen (nur Neues und Geändertes)">
+          <ChoiceMenu label="Quelle" options={SOURCES.map((q) => ({ id: q.key, label: q.label, icon: `fa-solid ${q.icon}`, count: q.count ? overview.sources[q.count] || 0 : undefined }))}
+                      selected={overview.source} neutral="alle" showValue title="Sammlung und Musikvideos; bei Alles zählen doppelte Songs nur einmal (die Datei gilt)"
+                      onpick={(o) => chooseSource(o.id)} />
+          <button class="tv-knopf ohne symbol" onclick={scanCollection} disabled={scanning} title="Eigene Sammlung neu einlesen (nur Neues und Geändertes)">
             <i class="fa-solid fa-rotate" class:fa-spin={scanning}></i></button>
         </div>
       {/if}
@@ -296,9 +294,9 @@
         <input class="tv-eingabe suche" bind:value={query} oninput={onSearch} placeholder="Titel, Interpret, Album" />
         {#if player.active && !player.playing}
           <button class="tv-knopf" onclick={() => player.resume()} title="Weiter mit der letzten Warteschlange">
-            <i class="fa-solid fa-rotate-left"></i> Weiterhören</button>
+            <i class="fa-solid fa-rotate-left"></i> <span class="tv-lang">Weiterhören</span></button>
         {/if}
-        <button class="tv-knopf haupt" onclick={() => play('all', true)}><i class="fa-solid fa-shuffle"></i> Alles zufällig</button>
+        <button class="tv-knopf haupt" onclick={() => play('all', true)} title="Alles zufällig"><i class="fa-solid fa-shuffle"></i> <span class="tv-lang">Alles zufällig</span></button>
       </div>
     </div>
     <div class="tv-reiter">
@@ -531,17 +529,11 @@
 <TrackMenu bind:this={menu} onChanged={changed} />
 
 <style>
-  .kopfzeile { display: flex; align-items: baseline; gap: var(--tv-a4); margin-bottom: var(--tv-a4); flex-wrap: wrap; }
+  .kopfzeile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-a1) var(--tv-a3); min-height: var(--tv-hoehe); margin-bottom: var(--tv-a2); }
   .kopfzeile h1 { margin: 0; font-size: var(--tv-gr-seite); }
-  .quellen { display: inline-flex; align-items: center; gap: 2px; padding: 2px; background: var(--tv-mulde); border-radius: var(--tv-ecke);
-             align-self: center; }
-  .quellen button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 0; background: none;
-                    color: var(--tv-text-2); border-radius: var(--tv-ecke-klein); font: inherit; font-size: var(--tv-gr-klein); cursor: pointer; }
-  .quellen button.an { background: var(--tv-karte-3); color: var(--tv-akzent); font-weight: 700; }
-  .quellen button .zahl { color: var(--tv-text-3); font-size: var(--tv-gr-marke); }
-  .quellen .einlesen { width: 32px; padding: 0; justify-content: center; }
+  .quellen { display: inline-flex; align-items: center; gap: 2px; }
   .aktionen { margin-left: auto; display: flex; gap: var(--tv-a2); align-items: center; flex-wrap: wrap; }
-  .suche { width: 240px; }
+  .suche { width: 200px; }
   .tv-reiter .schmal { display: none; }
   .buecher { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: var(--tv-a4); }
   .buch { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--tv-a3); padding: var(--tv-a3);
@@ -610,7 +602,7 @@
     .zusammenfassung { display: none; }
     .suche { width: 190px; }
     .tv-reiter { gap: 2px; }
-    .tv-reiter button { height: 34px; padding: 0 var(--tv-a3); gap: 6px; }
+    .tv-reiter button { height: var(--tv-hoehe); padding: 0 var(--tv-a3); gap: 6px; }
   }
   /* niedrig und schmal: Reiter nur mit Namen und Zähler, so passen sie in zwei Zeilen */
   @media (max-height: 900px) and (max-width: 1100px) {

@@ -87,8 +87,8 @@
 </div>
 
 <style>
-  .leiste { display: flex; align-items: center; gap: var(--tv-a2); flex-wrap: wrap; margin-top: var(--tv-a4); }
-  .wahl { min-width: 280px; max-width: 100%; }
+  .leiste { display: flex; align-items: center; gap: var(--tv-a2); flex-wrap: wrap; margin-top: var(--tv-a2); }
+  .wahl { min-width: 220px; max-width: 100%; }
   .stand { display: flex; align-items: center; gap: var(--tv-a3); flex-wrap: wrap; color: var(--tv-text-2); }
   .balken { width: 160px; height: 6px; background: var(--tv-mulde); border-radius: 1px; overflow: hidden; }
   .balken b { display: block; height: 100%; background: var(--tv-akzent); transition: width 0.5s; }

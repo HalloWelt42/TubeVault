@@ -33,7 +33,7 @@
              text-transform: uppercase; color: var(--tv-text-3); }
   .etikett:first-child { margin-top: 0; }
   .quellen { display: flex; flex-wrap: wrap; gap: 6px; }
-  .quellen span { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 9px; border-radius: var(--tv-ecke);
+  .quellen span { display: inline-flex; align-items: center; gap: 6px; height: var(--tv-hoehe); padding: 0 9px; border-radius: var(--tv-ecke);
                   background: var(--tv-karte-2); font-size: var(--tv-gr-klein); }
   .quellen i { color: var(--tv-akzent); }
   .quellen .wunsch i { color: var(--tv-info); }

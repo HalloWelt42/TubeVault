@@ -36,10 +36,10 @@
 
 <style>
   .geraete-knopf { position: relative; }
-  .taste { position: relative; width: 38px; height: 38px; display: grid; place-items: center; border: 0; background: none;
+  .taste { position: relative; width: var(--tv-hoehe); height: var(--tv-hoehe); display: grid; place-items: center; border: 0; background: none;
            color: var(--tv-text-2); border-radius: var(--tv-ecke); cursor: pointer; font-size: 16px; }
   .taste:hover, .taste.an { color: var(--tv-text); background: var(--tv-karte-2); }
-  .taste.flaeche { width: 40px; height: 40px; background: var(--tv-karte-2); }
+  .taste.flaeche { width: var(--tv-hoehe); height: var(--tv-hoehe); background: var(--tv-karte-2); }
   .taste.flaeche:hover, .taste.flaeche.an { background: var(--tv-karte-3); }
   .anzahl { position: absolute; right: 2px; top: 2px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 8px;
             background: var(--tv-info); color: #0b1a22; font-size: 13px; line-height: 16px; font-weight: 700; }

@@ -63,7 +63,7 @@
   img { width: 48px; height: 48px; object-fit: cover; border-radius: var(--tv-ecke-klein); background: var(--tv-mulde); }
   .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .w { font-size: var(--tv-gr-klein); color: var(--tv-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .knopf { width: 34px; height: 34px; display: grid; place-items: center; border: 0; background: none; color: var(--tv-text-3);
+  .knopf { width: var(--tv-hoehe); height: var(--tv-hoehe); display: grid; place-items: center; border: 0; background: none; color: var(--tv-text-3);
            border-radius: var(--tv-ecke-klein); cursor: pointer; }
   .knopf:hover { color: var(--tv-text); background: var(--tv-karte-2); }
   .knopf.an { color: var(--tv-symbol-rot); }

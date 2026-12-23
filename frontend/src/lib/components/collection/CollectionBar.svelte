@@ -4,6 +4,10 @@
   Ansicht Liste/Kacheln und Auswählen. Gruppen ohne Werte entfallen.
 -->
 <script>
+  import ChoiceMenu from '../common/ChoiceMenu.svelte';
+  import SelectButton from '../common/SelectButton.svelte';
+  import SortMenu from '../common/SortMenu.svelte';
+
   let {
     search = $bindable(''),
     placeholder = 'Suchen',
@@ -16,31 +20,21 @@
     children,
     rechts,
   } = $props();
+
+  const asOption = ({ key, label, count, title }) => ({ id: key, label, count, title });
 </script>
 
-<div class="tv-filter leiste">
+<div class="tv-leiste">
   <input class="tv-eingabe suche" type="search" {placeholder} bind:value={search} />
 
   {#if states}
-    <span class="tv-trenner"></span>
-    {#each states as option (option.key)}
-      <button class="tv-chip" class:aktiv={state === option.key} onclick={() => state = option.key}>
-        {option.label}{#if option.count !== undefined}<span class="tv-zaehler">{option.count}</span>{/if}
-      </button>
-    {/each}
-  {/if}
-
-  {#if sorts}
-    <span class="tv-trenner"></span>
-    <span class="tv-etikett">Sortieren</span>
-    {#each sorts as option (option.key)}
-      <button class="tv-chip" class:aktiv={sort === option.key} title={option.title} onclick={() => sort = option.key}>{option.label}</button>
-    {/each}
+    <ChoiceMenu label="Sehstand" options={states.map(asOption)} selected={state} neutral={states[0].key} onpick={(o) => state = o.id} />
   {/if}
 
   {@render children?.()}
 
-  <div class="rechts">
+  <div class="tv-rechts">
+    {#if sorts}<SortMenu options={sorts.map(asOption)} selected={sort} onpick={(o) => sort = o.id} />{/if}
     {@render rechts?.()}
     {#if view}
       <div class="ansicht" role="group" aria-label="Ansicht">
@@ -49,17 +43,15 @@
       </div>
     {/if}
     {#if onSelect}
-      <button class="tv-knopf klein" onclick={onSelect}><i class="fa-regular fa-square-check"></i> Auswählen</button>
+      <SelectButton onclick={onSelect} />
     {/if}
   </div>
 </div>
 
 <style>
-  .leiste { margin-bottom: 0; }
-  .suche { width: 240px; }
-  .rechts { margin-left: auto; display: flex; gap: var(--tv-a2); align-items: center; }
+  .suche { flex: 0 1 220px; min-width: 150px; }
   .ansicht { display: inline-flex; background: var(--tv-karte); border: 1px solid var(--tv-rand); border-radius: var(--tv-ecke); }
-  .ansicht button { width: 38px; height: 32px; border: 0; background: none; color: var(--tv-text-3); cursor: pointer;
+  .ansicht button { width: 38px; height: calc(var(--tv-hoehe) - 2px); border: 0; background: none; color: var(--tv-text-3); cursor: pointer;
                     border-radius: var(--tv-ecke-klein); }
   .ansicht button.an { background: var(--tv-karte-3); color: var(--tv-akzent); }
 </style>

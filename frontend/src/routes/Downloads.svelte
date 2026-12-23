@@ -6,6 +6,7 @@
   © HalloWelt42 – Private Nutzung
 -->
 <script>
+  import ActionMenu from '../lib/components/common/ActionMenu.svelte';
   import { api, createActivitySocket } from '../lib/api/client.js';
   import { toast } from '../lib/stores/notifications.js';
   import { pendingDownloadUrl } from '../lib/stores/app.js';
@@ -236,6 +237,13 @@
   const clearDone = reloadAfter(async () => { await api.clearCompleted(); toast.success('Fertige entfernt'); });
   const fixStale = reloadAfter(async () => toast.success(`${(await api.fixStaleDownloads()).fixed} hängende Downloads gelöst`));
   const clearAll = reloadAfter(async () => toast.success(`${(await api.clearAllDownloads()).cleared} Einträge entfernt`));
+  let menu;
+  const queueActions = [
+    { icon: 'fa-link-slash', label: 'Hängende lösen', run: fixStale },
+    { icon: 'fa-check', label: 'Fertige entfernen', run: clearDone },
+    { trenner: true },
+    { icon: 'fa-trash-can', label: 'Alle entfernen', danger: true, run: clearAll },
+  ];
 
   async function ignoreVideoPermanent(item) {
     const name = item.title || item.video_id;
@@ -301,15 +309,9 @@
         <button class="tv-knopf" class:haupt={workerDead} onclick={restartWorker} disabled={restartingWorker} title="Verarbeitung der Downloads neu starten">
           <i class="fa-solid fa-rotate" class:fa-spin={restartingWorker}></i> Neu starten
         </button>
+        <button class="tv-knopf symbol" onclick={(e) => menu.open(e, 'Warteschlange', queueActions, { anchor: e.currentTarget })}
+                title="Mehr: Hängende lösen, Fertige entfernen, Alle entfernen" aria-label="Mehr"><i class="fa-solid fa-ellipsis"></i></button>
       </div>
-    </div>
-
-    <div class="tv-kennzahlen">
-      <div class="tv-kennzahl laeuft"><b>{counts.active}</b><span>Läuft</span></div>
-      <div class="tv-kennzahl"><b>{counts.wait}</b><span>Wartet</span></div>
-      <div class="tv-kennzahl"><b>{counts.done}</b><span>Fertig</span></div>
-      {#if counts.error}<div class="tv-kennzahl fehler"><b>{counts.error}</b><span>Fehler</span></div>{/if}
-      {#if counts.cancelled}<div class="tv-kennzahl"><b>{counts.cancelled}</b><span>Abgebrochen</span></div>{/if}
     </div>
 
     <div class="neu">
@@ -330,7 +332,7 @@
         <button class="tv-knopf haupt" onclick={quickDownload} disabled={!urlInput.trim()}><i class="fa-solid fa-download"></i> Laden</button>
       {/if}
       <button class="tv-knopf ohne" onclick={() => showBatch = !showBatch} title="Mehrere Adressen auf einmal">
-        <i class="fa-solid {showBatch ? 'fa-xmark' : 'fa-list'}"></i> {showBatch ? 'Eine Adresse' : 'Mehrere'}
+        <i class="fa-solid {showBatch ? 'fa-xmark' : 'fa-list'}"></i> <span class="tv-lang">{showBatch ? 'Eine Adresse' : 'Mehrere'}</span>
       </button>
     </div>
 
@@ -342,12 +344,7 @@
           </button>
         {/each}
       </div>
-      <div class="aktionen">
-        {#if counts.error > 0}<button class="tv-knopf ohne klein" onclick={retryAllFailed}><i class="fa-solid fa-rotate-right"></i> Alle erneut</button>{/if}
-        <button class="tv-knopf ohne klein" onclick={fixStale} title="Hängende Downloads zurück in die Warteschlange">Hängende lösen</button>
-        <button class="tv-knopf ohne klein" onclick={clearDone}>Fertige entfernen</button>
-        <button class="tv-knopf ohne klein gefahr" onclick={clearAll}>Alle entfernen</button>
-      </div>
+      {#if counts.error > 0}<div class="aktionen"><button class="tv-knopf ohne klein" onclick={retryAllFailed}><i class="fa-solid fa-rotate-right"></i> Alle erneut</button></div>{/if}
     </div>
   </div>
 
@@ -394,15 +391,17 @@
 
 <ConfirmDialog bind:this={confirmRef} />
 
+<ActionMenu bind:this={menu} />
+
 <style>
-  .kopfzeile { display: flex; align-items: center; gap: var(--tv-a4); margin-bottom: var(--tv-a4); }
+  .kopfzeile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-a1) var(--tv-a3); min-height: var(--tv-hoehe); margin-bottom: var(--tv-a2); }
   .kopfzeile h1 { margin: 0; font-size: var(--tv-gr-seite); }
   .kopfzeile .rechts { margin-left: auto; display: flex; gap: var(--tv-a2); align-items: center; }
-  .neu { display: flex; gap: var(--tv-a2); margin-top: var(--tv-a4); align-items: flex-start; }
+  .neu { display: flex; gap: var(--tv-a2); margin-bottom: var(--tv-a2); align-items: flex-start; }
   .neu .tv-eingabe { flex: 1; }
   .neu .prioritaet { flex: none; width: 120px; }
   .neu .mehrere { height: auto; padding: var(--tv-a2) var(--tv-a3); resize: vertical; font-family: inherit; }
-  .reiterleiste { display: flex; align-items: center; gap: var(--tv-a2); margin-top: var(--tv-a4); flex-wrap: wrap; }
+  .reiterleiste { display: flex; align-items: center; gap: var(--tv-a2); margin-bottom: var(--tv-a1); flex-wrap: wrap; }
   .reiterleiste .aktionen { margin-left: auto; display: flex; gap: var(--tv-a1); flex-wrap: wrap; }
   .gruppe { display: block; margin: var(--tv-a4) 0 var(--tv-a2); }
   .gruppe:first-child { margin-top: 0; }

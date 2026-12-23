@@ -71,7 +71,7 @@
   .name { flex: 1; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .neu { padding: 1px 8px; border-radius: var(--tv-ecke-klein); background: rgba(var(--tv-akzent-rgb), 0.16); color: var(--tv-akzent);
          font-size: var(--tv-gr-marke); font-weight: 700; white-space: nowrap; }
-  .vergessen { width: 30px; height: 30px; border: 0; border-radius: var(--tv-ecke); background: none; color: var(--tv-text-3); cursor: pointer; }
+  .vergessen { width: var(--tv-hoehe); height: var(--tv-hoehe); border: 0; border-radius: var(--tv-ecke); background: none; color: var(--tv-text-3); cursor: pointer; }
   .vergessen:hover { background: var(--tv-karte-3); color: var(--tv-text); }
   .filter { margin-top: 4px; font-size: var(--tv-gr-klein); color: var(--tv-text-3); }
 </style>

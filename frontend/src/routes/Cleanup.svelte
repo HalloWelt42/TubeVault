@@ -8,6 +8,8 @@
   was TubeVault nicht mehr lädt, und gibt es wieder frei (TV-4).
 -->
 <script>
+  import FoldLine from '../lib/components/common/FoldLine.svelte';
+  import ChoiceMenu from '../lib/components/common/ChoiceMenu.svelte';
   import { onMount } from 'svelte';
   import { api } from '../lib/api/client.js';
   import { route, updateParams } from '../lib/router/router.js';
@@ -44,7 +46,6 @@
   });
   let excludedOffer = $state({ kinds: [], channels: [] });
   let channelList = $state([]);
-  let channelFilter = $state('');
   let totalBytes = $state(0);
 
   let exempt = $state([]);           // Kanäle, die nie Shorts führen
@@ -100,12 +101,7 @@
   });
 
   let currentView = $derived(VIEWS.find(v => v.id === view));
-  let currentChannel = $derived(channelList.find(c => c.channel_id === channelId));
-  let channelMatches = $derived(
-    channelFilter.trim()
-      ? channelList.filter(c => (c.channel_name || c.channel_id).toLowerCase().includes(channelFilter.trim().toLowerCase())).slice(0, 12)
-      : channelList.slice(0, 12)
-  );
+  let channelOptions = $derived(channelList.map((c) => ({ id: c.channel_id, label: c.channel_name || c.channel_id, count: c.videos })));
   let selectedCount = $derived(allSelected ? list.total : selected.size);
   let selectedBytes = $derived(
     allSelected ? totalBytes
@@ -147,7 +143,6 @@
 
   function chooseChannel(channel) {
     channelId = channel.channel_id;
-    channelFilter = '';
     resetSelection();
     writeParams();
     reload();
@@ -279,7 +274,7 @@
       <button class:aktiv={view === v.id} onclick={() => chooseView(v.id)}><i class={v.icon}></i> {v.label}</button>
     {/each}
   </div>
-  <p class="hinweis">{currentView.hint}</p>
+  <div class="hinweis"><FoldLine>{currentView.hint}</FoldLine></div>
 
   {#if view === 'shorts' && exempt.length > 0}
     <div class="geschuetzt">
@@ -293,18 +288,8 @@
   {/if}
 
   {#if view === 'channel'}
-    <div class="kanalwahl">
-      {#if currentChannel}
-        <span class="gewaehlt"><i class="fa-solid fa-tv"></i> {currentChannel.channel_name || currentChannel.channel_id}
-          · <span class="zahl">{currentChannel.videos}</span> Videos · <span class="zahl">{formatSize(currentChannel.bytes)}</span></span>
-      {/if}
-      <input class="tv-eingabe" type="text" placeholder="Kanal suchen" bind:value={channelFilter} aria-label="Kanal suchen" />
-      <div class="kanaele">
-        {#each channelMatches as c (c.channel_id)}
-          <button class="tv-chip" class:aktiv={c.channel_id === channelId} onclick={() => chooseChannel(c)}>
-            {c.channel_name || c.channel_id} <span class="tv-zaehler">{c.videos}</span></button>
-        {/each}
-      </div>
+    <div class="tv-leiste">
+      <ChoiceMenu label="Kanal" options={channelOptions} selected={channelId} neutral={null} wide onpick={(o) => chooseChannel(channelList.find((c) => c.channel_id === o.id))} />
     </div>
   {/if}
 
@@ -397,17 +382,13 @@
 <ConfirmDialog bind:this={confirmRef} />
 
 <style>
-  .kopfzeile { display: flex; align-items: baseline; gap: var(--tv-a4); flex-wrap: wrap; margin-bottom: var(--tv-a4); }
+  .kopfzeile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-a1) var(--tv-a3); min-height: var(--tv-hoehe); margin-bottom: var(--tv-a2); }
   .kopfzeile h1 { margin: 0; font-size: var(--tv-gr-seite); }
   .reiter { margin-bottom: var(--tv-a2); }
-  .hinweis { margin: 0 0 var(--tv-a3); max-width: 900px; font-size: var(--tv-gr-klein); color: var(--tv-text-3); }
+  .hinweis { margin: 0 0 var(--tv-a2); font-size: var(--tv-gr-klein); color: var(--tv-text-3); }
   .geschuetzt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-a2); margin-bottom: var(--tv-a3); font-size: var(--tv-gr-klein); }
   .weg { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 2px; }
-  .kanalwahl { margin-bottom: var(--tv-a3); }
-  .kanalwahl .gewaehlt { display: block; margin-bottom: var(--tv-a2); font-weight: 600; }
-  .kanalwahl .tv-eingabe { width: min(420px, 100%); }
-  .kanaele { display: flex; flex-wrap: wrap; gap: var(--tv-a2); margin-top: var(--tv-a2); }
-  .auswahl { display: flex; align-items: center; gap: var(--tv-a3); flex-wrap: wrap; padding: var(--tv-a2) var(--tv-a2) var(--tv-a2) var(--tv-a4);
+  .auswahl { display: flex; align-items: center; gap: var(--tv-a2); flex-wrap: wrap; padding: var(--tv-a1) var(--tv-a1) var(--tv-a1) var(--tv-a3);
              border-radius: var(--tv-ecke); background: var(--tv-flaeche); font-size: var(--tv-gr-klein); color: var(--tv-text-2); }
   .auswahl.aktiv { background: rgba(var(--tv-akzent-rgb), 0.08); color: var(--tv-text); }
   .auswahl.aktiv > i { color: var(--tv-akzent); }

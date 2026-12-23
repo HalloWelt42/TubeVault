@@ -68,14 +68,14 @@
   .logo-mark { width: 34px; height: 34px; display: block; }
   .logo-text { font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
   .btn-icon {
-    display: grid; place-items: center; width: 40px; height: 40px;
+    display: grid; place-items: center; width: var(--tv-hoehe); height: var(--tv-hoehe);
     background: none; border: 1px solid transparent; border-radius: var(--tv-ecke);
     color: var(--tv-text-2); cursor: pointer; font-size: 17px;
     transition: background var(--tv-schnell), color var(--tv-schnell);
   }
   .btn-icon:hover { background: var(--tv-karte); color: var(--tv-text); }
   .handy {
-    display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 6px; height: var(--tv-hoehe); padding: 0 12px; white-space: nowrap;
     background: var(--tv-akzent); border: 0; border-radius: var(--tv-ecke); color: var(--tv-akzent-text);
     font: inherit; font-weight: 700; cursor: pointer;
   }

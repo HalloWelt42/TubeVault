@@ -180,7 +180,7 @@
   .ch-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
   .add-form { margin-top: 14px; }
   .form-row { display: flex; gap: 6px; align-items: center; }
-  .input { padding: 6px 10px; border: 1px solid var(--border-primary); border-radius: 6px; background: var(--bg-secondary); color: var(--text-primary); font-size: 0.82rem; }
+  .input { min-height: var(--tv-hoehe); padding: 0 10px; border: 1px solid var(--border-primary); border-radius: var(--tv-ecke); background: var(--bg-secondary); color: var(--text-primary); font-size: var(--tv-gr-klein); }
   .flex-1 { flex: 1; } .flex-2 { flex: 2; }
   .hint { font-size: 0.68rem; color: var(--text-tertiary); display: block; margin-top: 4px; }
   .tab-hint { color: var(--text-tertiary); font-size: 0.85rem; }

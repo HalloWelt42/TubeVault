@@ -361,12 +361,12 @@
 <ConfirmDialog bind:this={confirmRef} />
 
 <style>
-  .kopfzeile { display: flex; align-items: baseline; gap: var(--tv-a4); margin-bottom: var(--tv-a4); }
+  .kopfzeile { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-a1) var(--tv-a3); min-height: var(--tv-hoehe); margin-bottom: var(--tv-a2); }
   .kopfzeile h1 { margin: 0; font-size: var(--tv-gr-seite); }
-  .befunde { display: flex; gap: var(--tv-a2); flex-wrap: wrap; align-items: center; margin-top: var(--tv-a3); }
+  .befunde { display: flex; gap: var(--tv-a2); flex-wrap: wrap; align-items: center; margin-top: var(--tv-a2); }
   .befunde .farbe { width: 10px; height: 10px; border-radius: 2px; }
-  .suche { width: 220px; height: 34px; }
-  .befunde .aktionen { margin-left: auto; display: flex; gap: var(--tv-a2); align-items: center; }
+  .suche { width: 220px; height: var(--tv-hoehe); }
+  .befunde .aktionen { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--tv-a2); align-items: center; }
   .start { max-width: 760px; }
   .start p { margin: 0 0 var(--tv-a3); }
   .ordner { display: flex; gap: var(--tv-a2); flex-wrap: wrap; margin-bottom: var(--tv-a4); }

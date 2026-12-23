@@ -688,8 +688,8 @@
   .lyrics-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
   .btn-search {
-    background: var(--accent-primary); color: var(--accent-text); border: none; border-radius: 5px;
-    padding: 4px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    background: var(--accent-primary); color: var(--accent-text); border: none; border-radius: var(--tv-ecke);
+    min-height: var(--tv-hoehe); padding: 0 10px; font-size: var(--tv-gr-klein); font-weight: 600; cursor: pointer;
     display: flex; align-items: center; gap: 5px;
   }
   .btn-search:hover { filter: brightness(1.1); }
@@ -835,7 +835,7 @@
 
   .sync-btn {
     background: none; border: 1px solid var(--border-secondary); color: var(--text-tertiary);
-    width: 26px; height: 26px; border-radius: 6px; cursor: pointer;
+    width: var(--tv-hoehe-klein); height: var(--tv-hoehe-klein); border-radius: 6px; cursor: pointer;
     display: flex; align-items: center; justify-content: center; font-size: 0.68rem;
   }
   .sync-btn:hover { color: var(--accent-primary); border-color: var(--accent-primary); }
@@ -928,8 +928,8 @@
   .sync-hint { font-size: 0.62rem; color: var(--text-quaternary, #64748b); margin-left: auto; }
 
   .btn-save {
-    background: var(--accent-primary); color: var(--accent-text); border: none; border-radius: 6px;
-    padding: 5px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    background: var(--accent-primary); color: var(--accent-text); border: none; border-radius: var(--tv-ecke);
+    min-height: var(--tv-hoehe); padding: 0 12px; font-size: var(--tv-gr-klein); font-weight: 600; cursor: pointer;
     display: flex; align-items: center; gap: 5px;
   }
   .btn-save:hover { filter: brightness(1.1); }

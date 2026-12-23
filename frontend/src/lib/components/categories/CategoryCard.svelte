@@ -14,7 +14,6 @@
 </script>
 
 <div class="kat">
-  <div class="streifen" style:background={card.color}></div>
   <div class="collage">
     <button class="flaeche" onclick={onOpen} aria-label="{card.name} öffnen"></button>
     {#each card.cover_ids.slice(0, 3) as id, i (id)}
@@ -46,17 +45,16 @@
 <style>
   .kat { position: relative; min-width: 0; background: var(--tv-karte); border-radius: var(--tv-ecke); overflow: hidden;
          outline: 1px solid var(--tv-rand); outline-offset: -1px; }
-  .streifen { height: 6px; }
   .collage { position: relative; display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px;
              aspect-ratio: 16 / 7; background: var(--tv-mulde); }
   .collage img { width: 100%; height: 100%; min-height: 0; object-fit: cover; display: block; }
   .collage img.gross { grid-row: 1 / 3; }
   .flaeche { position: absolute; inset: 0; z-index: 1; border: 0; padding: 0; background: none; cursor: pointer; }
   .platzhalter { grid-row: 1 / 3; grid-column: 1 / 3; align-self: center; justify-self: center; font-size: 34px; color: var(--tv-text-3); }
-  .los { position: absolute; right: 10px; top: 16px; z-index: 2; display: flex; gap: 6px; opacity: 0;
+  .los { position: absolute; right: 10px; top: 10px; z-index: 2; display: flex; gap: 6px; opacity: 0;
          transition: opacity var(--tv-schnell); }
   .kat:hover .los, .kat:focus-within .los { opacity: 1; }
-  .los button { height: 36px; min-width: 36px; padding: 0 10px; border: 0; border-radius: var(--tv-ecke); background: var(--tv-schleier);
+  .los button { height: calc(var(--tv-hoehe) - 2px); min-width: 36px; padding: 0 10px; border: 0; border-radius: var(--tv-ecke); background: var(--tv-schleier);
                 color: var(--tv-text); font: inherit; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center;
                 justify-content: center; gap: 6px; }
   .los button.spielen { background: var(--tv-akzent); color: var(--tv-akzent-text); }

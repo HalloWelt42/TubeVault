@@ -131,13 +131,13 @@
   .name { font-weight: 700; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .zeile { font-size: var(--tv-gr-klein); color: var(--tv-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .aktionen { display: flex; gap: var(--tv-a2); }
-  .knopf { height: 38px; padding: 0 var(--tv-a3); border: 0; border-radius: var(--tv-ecke); background: var(--tv-karte-3);
+  .knopf { height: var(--tv-hoehe); padding: 0 var(--tv-a3); border: 0; border-radius: var(--tv-ecke); background: var(--tv-karte-3);
            color: var(--tv-text); font: inherit; font-weight: 600; font-size: var(--tv-gr-klein); cursor: pointer; white-space: nowrap; }
   .knopf:hover { filter: brightness(1.15); }
   .knopf.haupt { background: var(--tv-akzent); color: var(--tv-akzent-text); }
-  .symbol { width: 38px; height: 38px; border: 0; border-radius: var(--tv-ecke); background: none; color: var(--tv-text-3); cursor: pointer; }
+  .symbol { width: var(--tv-hoehe); height: var(--tv-hoehe); border: 0; border-radius: var(--tv-ecke); background: none; color: var(--tv-text-3); cursor: pointer; }
   .symbol:hover { color: var(--tv-text); background: var(--tv-karte-2); }
-  .name-feld { width: 100%; height: 34px; padding: 0 8px; border: 0; border-radius: var(--tv-ecke-klein); background: var(--tv-mulde);
+  .name-feld { width: 100%; height: var(--tv-hoehe); padding: 0 8px; border: 0; border-radius: var(--tv-ecke-klein); background: var(--tv-mulde);
                color: var(--tv-text); font: inherit; font-size: 17px; outline: 1px solid rgba(var(--tv-akzent-rgb), 0.5); }
   .hinweis { display: flex; gap: var(--tv-a2); align-items: baseline; margin-top: var(--tv-a2); padding: var(--tv-a3);
              border-radius: var(--tv-ecke); background: rgba(var(--tv-info-rgb), 0.1); color: var(--tv-text-2); font-size: var(--tv-gr-klein); }

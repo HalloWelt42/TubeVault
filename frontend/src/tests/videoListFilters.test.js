@@ -52,7 +52,7 @@ describe('Aufklapplisten der Filterleiste', () => {
   let component;
   const show = (props) => {
     component = mount(MultiFilter, { target: document.body, props: {
-      showTypes: false, showChannels: false, showDuration: true, durationAsMenu: true, showWatchStates: true, ...props } });
+      showTypes: false, showChannels: false, showDuration: true, showWatchStates: true, ...props } });
     flushSync();
   };
   const triggers = () => [...document.querySelectorAll('button.trigger')];
@@ -69,7 +69,7 @@ describe('Aufklapplisten der Filterleiste', () => {
     click(duration);
     choose('5-20 Min');
     expect(seen.at(-1)).toMatchObject({ durationMin: 300, durationMax: 1200, watchStates: null });
-    expect(duration.textContent.trim()).toBe('5-20 Min');
+    expect(duration.textContent.trim()).toBe('Dauer 5-20 Min');
 
     click(state);
     expect(options()).toEqual(['Ungesehen', 'Angefangen', 'Gesehen']);
@@ -81,6 +81,6 @@ describe('Aufklapplisten der Filterleiste', () => {
 
   it('zeigen eine übergebene Startauswahl', () => {
     show({ initial: { durationMax: 1200, watchStates: 'started' } });
-    expect(triggers().map((t) => t.textContent.trim())).toEqual(['bis 20 Min', 'Angefangen']);
+    expect(triggers().map((t) => t.textContent.trim())).toEqual(['Dauer bis 20 Min', 'Sehstand Angefangen']);
   });
 });

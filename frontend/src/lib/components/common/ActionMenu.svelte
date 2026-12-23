@@ -117,7 +117,7 @@
            border-radius: var(--tv-ecke); box-shadow: var(--tv-schatten); }
   .kopf { display: flex; align-items: center; gap: var(--tv-a2); padding: 6px 10px 8px; border-bottom: 1px solid var(--tv-rand); margin-bottom: 4px; }
   .kopf .t { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .zurueck { width: 28px; height: 28px; flex: none; border: 0; background: none; color: var(--tv-text-2); cursor: pointer; border-radius: var(--tv-ecke-klein); }
+  .zurueck { width: var(--tv-hoehe-klein); height: var(--tv-hoehe-klein); flex: none; border: 0; background: none; color: var(--tv-text-2); cursor: pointer; border-radius: var(--tv-ecke-klein); }
   .zurueck:hover { background: var(--tv-karte-3); color: var(--tv-text); }
   .eintraege { max-height: 380px; overflow-y: auto; }
   button[role="menuitem"] { display: flex; align-items: center; gap: var(--tv-a3); width: 100%; padding: 9px 10px; border: 0; background: none;

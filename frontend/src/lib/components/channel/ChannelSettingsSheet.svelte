@@ -276,7 +276,7 @@
             border-radius: var(--tv-ecke); background: var(--tv-mulde); color: var(--tv-akzent); font-weight: 700; font-size: var(--tv-gr-titel); }
   .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .name { flex: 1; min-width: 0; font-weight: 700; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .medaille { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; border-radius: var(--tv-ecke-klein);
+  .medaille { flex: none; display: inline-flex; align-items: center; gap: 5px; height: var(--tv-hoehe-klein); padding: 0 8px; border-radius: var(--tv-ecke-klein);
               font-size: var(--tv-gr-marke); font-weight: 700; letter-spacing: 0.04em; background: var(--medaille-grund); color: var(--medaille); }
 
   .inhalt { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: var(--tv-a3) var(--tv-a4) var(--tv-a4); }
@@ -293,7 +293,7 @@
   .zeile .t { flex: 1; min-width: 0; }
   .zeile .e { font-size: var(--tv-gr-klein); color: var(--tv-text-3); }
   .wahl { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; padding: 2px; background: var(--tv-mulde); border-radius: var(--tv-ecke); }
-  .wahl button { height: 30px; min-width: 30px; padding: 0 10px; border: 0; background: none; color: var(--tv-text-2); border-radius: var(--tv-ecke-klein);
+  .wahl button { height: calc(var(--tv-hoehe) - 2px); min-width: 30px; padding: 0 10px; border: 0; background: none; color: var(--tv-text-2); border-radius: var(--tv-ecke-klein);
                  cursor: pointer; font: inherit; font-size: var(--tv-gr-klein); }
   .wahl button:hover { color: var(--tv-text); }
   .wahl button.an { background: var(--tv-karte-3); color: var(--tv-akzent); font-weight: 700; }

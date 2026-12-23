@@ -235,7 +235,7 @@
   .ep-toggle { background: none; border: none; font-size: 1.1rem; cursor: pointer; color: var(--text-tertiary); }
   .ep-toggle.on { color: var(--status-success); }
   .ep-btn {
-    width: 26px; height: 26px; border-radius: 5px; border: 1px solid var(--border-primary);
+    width: var(--tv-hoehe-klein); height: var(--tv-hoehe-klein); border-radius: 5px; border: 1px solid var(--border-primary);
     background: var(--bg-secondary); color: var(--text-secondary); cursor: pointer;
     display: flex; align-items: center; justify-content: center; font-size: 0.65rem;
   }

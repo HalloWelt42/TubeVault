@@ -186,7 +186,7 @@
   .ne-preview :global(h4) { font-size: 0.85rem; margin: 8px 0 4px; font-weight: 600; color: var(--text-secondary); }
   .ne-preview :global(strong) { font-weight: 700; }
   .ne-preview :global(code) { background: var(--bg-tertiary); padding: 1px 5px; border-radius: 3px; font-family: monospace; font-size: 0.75rem; }
-  .ne-preview :global(blockquote) { border-left: 3px solid var(--accent-primary); padding-left: 10px; margin: 6px 0; color: var(--text-secondary); }
+  .ne-preview :global(blockquote) { background: var(--bg-tertiary); border-radius: var(--tv-ecke); padding: 6px 10px; margin: 6px 0; color: var(--text-secondary); }
   .ne-preview :global(li) { margin-left: 16px; list-style: disc; }
   .ne-preview :global(a) { color: var(--accent-primary); text-decoration: underline; }
   .ne-preview :global(hr) { border: none; border-top: 1px solid var(--border-primary); margin: 8px 0; }

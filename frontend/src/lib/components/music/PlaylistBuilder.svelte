@@ -248,7 +248,7 @@
   .neu { display: flex; gap: var(--tv-a2); }
   .neu input { flex: 1; min-width: 0; }
   .listen { display: flex; flex-wrap: wrap; gap: 6px; max-height: 120px; overflow-y: auto; }
-  .listen button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--tv-rand);
+  .listen button { display: inline-flex; align-items: center; gap: 6px; height: calc(var(--tv-hoehe) - 2px); padding: 0 10px; border: 1px solid var(--tv-rand);
                    border-radius: var(--tv-ecke); background: var(--tv-flaeche); color: var(--tv-text-2); font: inherit;
                    font-size: var(--tv-gr-klein); cursor: pointer; }
   .listen button:hover { color: var(--tv-text); border-color: var(--tv-rand-stark); }
@@ -275,7 +275,7 @@
   .t { font-weight: 600; }
   .w { font-size: var(--tv-gr-klein); color: var(--tv-text-2); }
   .dauer { font-size: var(--tv-gr-klein); color: var(--tv-text-3); }
-  .weg { width: 32px; height: 32px; border: 0; border-radius: var(--tv-ecke-klein); background: none; color: var(--tv-text-3); cursor: pointer; }
+  .weg { width: var(--tv-hoehe); height: var(--tv-hoehe); border: 0; border-radius: var(--tv-ecke-klein); background: none; color: var(--tv-text-3); cursor: pointer; }
   .weg:hover { color: var(--tv-gefahr); background: var(--tv-karte-2); }
   .marke { height: 3px; margin: 1px 6px; border-radius: 2px; background: var(--tv-akzent); }
   .leer { padding: var(--tv-a6) var(--tv-a4); text-align: center; color: var(--tv-text-3); }

@@ -243,9 +243,9 @@
             <i class="fa-solid fa-xmark"></i></button>
         {/if}
       </label>
-      <button type="submit" class="tv-knopf haupt gross" disabled={!input.trim()}><i class="fa-solid fa-magnifying-glass"></i> Suchen</button>
+      <button type="submit" class="tv-knopf haupt" disabled={!input.trim()}><i class="fa-solid fa-magnifying-glass"></i> Suchen</button>
       {#if q}
-        <button type="button" class="tv-knopf gross" class:aktiv={!!savedHere} onclick={toggleSaved}
+        <button type="button" class="tv-knopf" class:aktiv={!!savedHere} onclick={toggleSaved}
                 title={savedHere ? 'Gemerkte Suche vergessen' : 'Suche samt Filtern merken; neue Treffer erscheinen in der Übersicht'}>
           <i class="fa-{savedHere ? 'solid' : 'regular'} fa-star"></i> {savedHere ? 'Gemerkt' : 'Merken'}</button>
       {/if}
@@ -408,17 +408,16 @@
 {/snippet}
 
 <style>
-  .kopf { display: flex; align-items: center; gap: var(--tv-a3); }
+  .kopf { display: flex; align-items: center; gap: var(--tv-a2); margin-bottom: var(--tv-a2); }
   h1 { margin: 0; font-size: var(--tv-gr-seite); }
-  .feld { flex: 1; display: flex; align-items: center; gap: var(--tv-a2); height: 48px; padding: 0 var(--tv-a3);
+  .feld { flex: 1; display: flex; align-items: center; gap: var(--tv-a2); height: var(--tv-hoehe); padding: 0 var(--tv-a3);
           border-radius: var(--tv-ecke); background: var(--tv-mulde); color: var(--tv-text-3); cursor: text; }
   .feld:focus-within { outline: 1px solid rgba(var(--tv-akzent-rgb), 0.6); }
   .feld input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--tv-text); font: inherit;
-                font-size: 19px; font-weight: 600; outline: 0; }
+                font-size: var(--tv-gr-text); font-weight: 600; outline: 0; }
   .feld input::placeholder { font-weight: 400; color: var(--tv-text-3); }
-  .leeren { width: 34px; height: 34px; border: 0; border-radius: var(--tv-ecke); background: none; color: var(--tv-text-3); cursor: pointer; }
+  .leeren { width: var(--tv-hoehe-klein); height: var(--tv-hoehe-klein); border: 0; border-radius: var(--tv-ecke); background: none; color: var(--tv-text-3); cursor: pointer; }
   .leeren:hover { background: var(--tv-karte-2); color: var(--tv-text); }
-  .gross { height: 48px; }
 
   .abschnitt { margin-bottom: var(--tv-a5); }
   .abschnitt-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--tv-a2) var(--tv-a3); margin-bottom: var(--tv-a2); }
@@ -428,11 +427,11 @@
           font-size: var(--tv-gr-klein); white-space: nowrap; cursor: pointer; }
   .mehr:hover { color: var(--tv-akzent-hell); }
   .playlist { margin-left: auto; display: flex; gap: var(--tv-a2); }
-  .playlist .tv-eingabe { height: 34px; width: 240px; }
+  .playlist .tv-eingabe { height: var(--tv-hoehe); width: 240px; }
 
   .verlauf { display: flex; flex-wrap: wrap; gap: var(--tv-a2); }
   .eintrag { display: inline-flex; align-items: center; border-radius: var(--tv-ecke); background: var(--tv-flaeche); }
-  .eintrag button { height: 36px; padding: 0 var(--tv-a3); border: 0; background: none; color: var(--tv-text); font: inherit; cursor: pointer; }
+  .eintrag button { height: var(--tv-hoehe); padding: 0 var(--tv-a3); border: 0; background: none; color: var(--tv-text); font: inherit; cursor: pointer; }
   .eintrag button i { color: var(--tv-text-3); margin-right: 4px; }
   .eintrag .weg { padding: 0 10px; color: var(--tv-text-3); }
   .eintrag button:hover { color: var(--tv-akzent); }
@@ -451,7 +450,7 @@
 
   .nichts { padding: var(--tv-a5); border-radius: var(--tv-ecke); background: var(--tv-flaeche); }
   .nichts h2 { margin: 0 0 var(--tv-a2); }
-  .meintest { display: inline-flex; align-items: center; gap: var(--tv-a2); margin-top: var(--tv-a3); height: 44px; padding: 0 var(--tv-a4);
+  .meintest { display: inline-flex; align-items: center; gap: var(--tv-a2); margin-top: var(--tv-a3); height: var(--tv-hoehe); padding: 0 var(--tv-a4);
               border: 0; border-radius: var(--tv-ecke); background: rgba(var(--tv-akzent-rgb), 0.14); color: var(--tv-akzent);
               font: inherit; font-weight: 700; cursor: pointer; }
   .meintest:hover { background: rgba(var(--tv-akzent-rgb), 0.22); }

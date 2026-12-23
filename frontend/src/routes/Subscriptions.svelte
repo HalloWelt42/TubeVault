@@ -21,7 +21,10 @@
   import CollectionBar from '../lib/components/collection/CollectionBar.svelte';
   import ChannelSettingsSheet from '../lib/components/channel/ChannelSettingsSheet.svelte';
   import { MISSING_BATCH, createChannelActions } from '../lib/components/channel/channelActions.js';
-  import LanguageChips from '../lib/components/common/LanguageChips.svelte';
+  import LanguageMenu from '../lib/components/common/LanguageMenu.svelte';
+  import SortMenu from '../lib/components/common/SortMenu.svelte';
+  import FoldLine from '../lib/components/common/FoldLine.svelte';
+  import ChoiceMenu from '../lib/components/common/ChoiceMenu.svelte';
   import LanguageLabel from '../lib/components/common/LanguageLabel.svelte';
   import {
     FILTERS, MEDAL_FILTERS, SORTS, channelBadges, channelName, coveragePercent, coverageShare, coverageTitle,
@@ -264,7 +267,9 @@
 
   function setView(value) { view = value; saveFilters(PAGE, { view: value }); }
   function setSort(key) { sort = key; saveFilters(PAGE, { sort: key }); }
-  const chooseFilter = (key) => { filter = filter === key ? '' : key; };
+  const isMedal = (key) => MEDAL_FILTERS.some((f) => f.key === key);
+  const asOption = (f) => ({ id: f.key, label: f.label, title: f.title, style: f.style,
+                             icon: f.icon && `fa-solid ${f.icon}`, count: f.noCount ? undefined : counts[f.key] });
   const showAll = () => { filter = ''; search = ''; languages = []; };
 
   function openSheet(sub, { problems = false } = {}) { sheet = { id: sub.id, problems }; }
@@ -366,7 +371,7 @@
 {#snippet statusLine(state)}
   <div class="pruefstand" class:warnung={state.warn}>
     <i class="fa-solid {state.icon}"></i>
-    <span>{#each state.parts as part, i (i)}{i ? ' · ' : ''}<span class:warnung={part.warn}>{part.before ? `${part.before}${part.count !== undefined ? ' ' : ''}` : ''}{#if part.count !== undefined}<span class="zahl">{typeof part.count === 'number' ? num(part.count) : part.count}</span>{/if}{part.after ? ` ${part.after}` : ''}</span>{/each}</span>
+    <FoldLine>{#each state.parts as part, i (i)}{i ? ' · ' : ''}<span class:warnung={part.warn}>{part.before ? `${part.before}${part.count !== undefined ? ' ' : ''}` : ''}{#if part.count !== undefined}<span class="zahl">{typeof part.count === 'number' ? num(part.count) : part.count}</span>{/if}{part.after ? ` ${part.after}` : ''}</span>{/each}</FoldLine>
   </div>
 {/snippet}
 
@@ -388,25 +393,24 @@
   <span class="balken" style={medalStyle(sub)}><b style:width="{coverageShare(sub) * 100}%"></b></span>
 {/snippet}
 
-{#snippet filterChip(f, count)}
-  <button class="tv-chip" class:aktiv={filter === f.key} style={f.style} title={f.title} onclick={() => chooseFilter(f.key)}>
-    {#if f.icon}<i class="fa-solid {f.icon} chip-symbol"></i>{/if}{f.label}{#if count !== null}<span class="tv-zaehler">{num(count)}</span>{/if}
-  </button>
-{/snippet}
 
 <div class="tv-seite kanaele">
   <div class="tv-seitenkopf">
     <PageHeader title="Kanäle" {info}>
       <button class="tv-knopf ohne" onclick={() => navigate('/feed')} title="Neue Videos der abonnierten Kanäle">
-        <i class="fa-solid fa-rss"></i> Neu bei Abos{#if rssStats?.new_videos > 0}<span class="tv-zaehler akzent">{num(rssStats.new_videos)}</span>{/if}</button>
+        <i class="fa-solid fa-rss"></i> <span class="tv-lang">Neu bei Abos</span>{#if rssStats?.new_videos > 0}<span class="tv-zaehler akzent">{num(rssStats.new_videos)}</span>{/if}</button>
       <button class="tv-knopf" class:aktiv={adding} onclick={toggleAdding} title="Kanäle abonnieren, einzeln oder als Liste">
-        <i class="fa-solid fa-plus"></i> Hinzufügen</button>
+        <i class="fa-solid fa-plus"></i> <span class="tv-lang">Hinzufügen</span></button>
       <button class="tv-knopf haupt" onclick={pollNow} disabled={scheduler?.polling} title="Alle eingeschalteten Kanäle sofort auf neue Videos prüfen">
         <i class="fa-solid fa-rotate"></i> Alle jetzt prüfen</button>
     </PageHeader>
 
-    {#if schedulerState}{@render statusLine(schedulerState)}{/if}
-    {#if prognosisState}{@render statusLine(prognosisState)}{/if}
+    {#if schedulerState || prognosisState}
+      <div class="staende">
+        {#if schedulerState}{@render statusLine(schedulerState)}{/if}
+        {#if prognosisState}{@render statusLine(prognosisState)}{/if}
+      </div>
+    {/if}
 
     {#if adding}
       <form class="tv-filter hinzu" onsubmit={(e) => { e.preventDefault(); addSingle(); }}>
@@ -452,24 +456,19 @@
       </BatchToolbar>
     {:else if subs.length}
       <CollectionBar bind:search placeholder="Kanäle suchen" bind:view={() => view, setView} onSelect={startSelecting}>
-        <span class="tv-trenner"></span>
-        {#each visibleFilters as f (f.key)}{@render filterChip(f, f.noCount ? null : counts[f.key])}{/each}
-        <span class="tv-trenner"></span>
-        {#each MEDAL_FILTERS as f (f.key)}{@render filterChip(f, counts[f.key])}{/each}
-        <span class="tv-trenner"></span>
-        <span class="tv-etikett">Sortieren</span>
-        {#each SORTS as option (option.key)}
-          <button class="tv-chip" class:aktiv={sort === option.key} title={option.title} onclick={() => setSort(option.key)}>{option.label}</button>
-        {/each}
+        <ChoiceMenu label="Zeigen" options={visibleFilters.map(asOption)} selected={isMedal(filter) ? '' : filter} neutral="" onpick={(o) => filter = o.id} />
+        <ChoiceMenu label="Medaille" options={[{ id: '', label: 'Alle' }, ...MEDAL_FILTERS.map(asOption)]} selected={isMedal(filter) ? filter : ''} neutral=""
+                    onpick={(o) => filter = o.id} />
+        <LanguageMenu counts={languageCounts} selected={languages} onchange={(list) => languages = list} />
         {#snippet rechts()}
+          <SortMenu options={SORTS.map(({ key, label, title }) => ({ id: key, label, title }))} selected={sort} onpick={(o) => setSort(o.id)} />
           {#if counts.fehler}
             <button class="tv-knopf klein" onclick={resetAllErrors}
                     title="Fehlerzähler löschen und die Kanäle bald wieder prüfen. Abgeschaltete Kanäle bleiben abgeschaltet.">
-              <i class="fa-solid fa-rotate-left"></i> Fehler zurücksetzen</button>
+              <i class="fa-solid fa-rotate-left"></i> <span class="tv-lang">Fehler zurücksetzen</span></button>
           {/if}
         {/snippet}
       </CollectionBar>
-      <LanguageChips counts={languageCounts} selected={languages} onchange={(list) => languages = list} />
     {/if}
   </div>
 
@@ -615,9 +614,8 @@
   .kanaele { position: relative; }   /* Bezug für das Seitenblatt */
 
   /* Prüfstand und Drip-Prognose unter dem Titel */
-  .pruefstand { display: flex; gap: var(--tv-a2); align-items: baseline; margin: -6px 0 var(--tv-a3);
-                font-size: var(--tv-gr-klein); color: var(--tv-text-2); }
-  .pruefstand + .pruefstand { margin-top: calc(-1 * var(--tv-a2)); }
+  .staende { display: flex; flex-wrap: wrap; gap: 2px var(--tv-a5); margin-bottom: var(--tv-a2); }
+  .pruefstand { display: flex; gap: var(--tv-a2); align-items: baseline; min-width: 0; max-width: 100%; font-size: var(--tv-gr-klein); color: var(--tv-text-2); }
   .pruefstand > i { color: var(--tv-akzent); }
   .pruefstand.warnung > i, .pruefstand .warnung { color: var(--tv-warnung); }
 
@@ -628,13 +626,12 @@
   .liste-einfuegen textarea { flex: 1; min-width: 260px; height: auto; min-height: 132px; padding: var(--tv-a2) var(--tv-a3);
                               resize: vertical; font-family: var(--tv-schrift-zahl); line-height: 1.5; }
 
-  .chip-symbol { color: var(--medaille, currentColor); }
 
   /* Gemeinsame Teile von Kachel und Liste */
   .avatar { position: relative; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: var(--tv-ecke);
             background: var(--tv-mulde); color: var(--tv-akzent); font-weight: 700; }
   .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .medaille { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; border-radius: var(--tv-ecke-klein);
+  .medaille { flex: none; display: inline-flex; align-items: center; gap: 5px; height: var(--tv-hoehe-klein); padding: 0 8px; border-radius: var(--tv-ecke-klein);
               font-size: var(--tv-gr-marke); font-weight: 700; letter-spacing: 0.04em; background: var(--medaille-grund); color: var(--medaille); }
   .abdeckung { display: flex; align-items: center; gap: var(--tv-a3); width: 100%; padding: 0; border: 0; background: none;
                color: var(--tv-text-2); font: inherit; font-size: var(--tv-gr-klein); text-align: left; cursor: pointer; }
@@ -656,7 +653,7 @@
   .banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .k-tun { position: absolute; right: 8px; top: 8px; z-index: 2; display: flex; gap: 4px; opacity: 0; transition: opacity var(--tv-schnell); }
   .k-kachel:hover .k-tun, .k-kachel:focus-within .k-tun { opacity: 1; }
-  .k-tun button { width: 34px; height: 34px; border: 0; border-radius: var(--tv-ecke-klein); background: var(--tv-schleier);
+  .k-tun button { width: var(--tv-hoehe); height: var(--tv-hoehe); border: 0; border-radius: var(--tv-ecke-klein); background: var(--tv-schleier);
                   color: var(--tv-text); cursor: pointer; }
   .k-tun button:hover:not(:disabled) { color: var(--tv-akzent); }
   .haken { position: absolute; left: 8px; top: 8px; z-index: 2; width: 30px; height: 30px; display: grid; place-items: center;
@@ -672,7 +669,7 @@
   /* Sprach-Label über der Klickfläche der Kachel, damit sein Tooltip erscheint */
   .merkmale :global(.sprache) { position: relative; z-index: 2; }
   .tv-seitenkopf :global(.sprachen) { margin-top: var(--tv-a2); }
-  .merkmal { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border: 0; border-radius: var(--tv-ecke-klein);
+  .merkmal { display: inline-flex; align-items: center; gap: 5px; height: var(--tv-hoehe-klein); padding: 0 8px; border: 0; border-radius: var(--tv-ecke-klein);
              background: var(--tv-karte-2); color: var(--tv-text-2); font: inherit; font-size: var(--tv-gr-marke); font-weight: 700; cursor: pointer; }
   .merkmal:hover { color: var(--tv-text); }
   .merkmal.neu { background: rgba(var(--tv-akzent-rgb), 0.14); color: var(--tv-akzent); }
@@ -710,12 +707,12 @@
   .wer:hover .wer-name { color: var(--tv-akzent); }
   .wer .avatar { width: 36px; height: 36px; border-radius: var(--tv-ecke-klein); font-size: var(--tv-gr-klein); }
   .wer-name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .wer .medaille { height: 24px; padding: 0 6px; }
+  .wer .medaille { height: var(--tv-hoehe-klein); padding: 0 6px; }
   .prozent { flex: none; min-width: 52px; text-align: right; }
   .neu-zahl { padding: 0; border: 0; background: none; color: var(--tv-text); font-size: var(--tv-gr-klein); cursor: pointer; }
   .neu-zahl:hover { color: var(--tv-akzent); }
   .schalter-reihe { display: flex; gap: 4px; }
-  .schalter-reihe button { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--tv-ecke-klein);
+  .schalter-reihe button { width: var(--tv-hoehe); height: var(--tv-hoehe); display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--tv-ecke-klein);
                            background: var(--tv-karte); color: var(--tv-text-3); font-size: var(--tv-gr-klein); cursor: pointer; }
   .schalter-reihe button:hover { color: var(--tv-text); }
   .schalter-reihe button.an { background: rgba(var(--tv-akzent-rgb), 0.12); color: var(--tv-akzent); }

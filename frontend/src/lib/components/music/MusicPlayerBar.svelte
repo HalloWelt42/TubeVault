@@ -168,7 +168,7 @@
   .w { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mitte { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
   .tasten { display: flex; align-items: center; gap: var(--tv-a2); }
-  .taste { position: relative; width: 38px; height: 38px; flex: none; display: grid; place-items: center; border: 0; background: none;
+  .taste { position: relative; width: var(--tv-hoehe); height: var(--tv-hoehe); flex: none; display: grid; place-items: center; border: 0; background: none;
            color: var(--tv-text-2); border-radius: var(--tv-ecke); cursor: pointer; font-size: 16px; }
   .taste:hover { color: var(--tv-text); background: var(--tv-karte-2); }
   .taste.an { color: var(--tv-akzent); }

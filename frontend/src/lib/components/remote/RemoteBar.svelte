@@ -108,7 +108,7 @@
   .woanders { font-size: var(--tv-gr-klein); color: var(--tv-info); font-weight: 600; white-space: nowrap; }
   .mitte { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
   .tasten { display: flex; align-items: center; gap: var(--tv-a2); }
-  .taste { position: relative; width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none;
+  .taste { position: relative; width: var(--tv-hoehe); height: var(--tv-hoehe); display: grid; place-items: center; border: 0; background: none;
            color: var(--tv-text-2); border-radius: var(--tv-ecke); cursor: pointer; font-size: 16px; }
   .taste:hover { color: var(--tv-text); background: var(--tv-karte-2); }
   .taste.an { color: var(--tv-akzent); }
@@ -125,10 +125,10 @@
   .spur b, .lautstaerke b { position: absolute; left: 0; top: 5px; height: 5px; border-radius: 1px; background: var(--tv-info); }
   .rechts { display: flex; align-items: center; justify-content: flex-end; gap: var(--tv-a2); min-width: 0; flex-wrap: wrap; }
   .tonspur { display: inline-flex; padding: 2px; border-radius: var(--tv-ecke); background: var(--tv-mulde); }
-  .tonspur button { height: 32px; padding: 0 10px; border: 0; border-radius: var(--tv-ecke-klein); background: none;
+  .tonspur button { height: calc(var(--tv-hoehe) - 2px); padding: 0 10px; border: 0; border-radius: var(--tv-ecke-klein); background: none;
                     color: var(--tv-text-2); font: inherit; font-size: var(--tv-gr-klein); font-weight: 600; cursor: pointer; }
   .tonspur button.an { background: var(--tv-karte-3); color: var(--tv-info); }
-  .holen { height: 40px; padding: 0 var(--tv-a3); border: 0; border-radius: var(--tv-ecke); background: var(--tv-info);
+  .holen { height: var(--tv-hoehe); padding: 0 var(--tv-a3); border: 0; border-radius: var(--tv-ecke); background: var(--tv-info);
            color: #0b1a22; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
   @media (max-width: 900px) {

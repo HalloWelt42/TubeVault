@@ -140,7 +140,7 @@
 <ConfirmDialog bind:this={confirmRef} />
 
 <style>
-  h1 { margin: 0 0 var(--tv-a4); font-size: var(--tv-gr-seite); }
+  h1 { margin: 0 0 var(--tv-a1); font-size: var(--tv-gr-seite); }
   .inhalt { max-width: 1000px; }
   .abstand { margin-bottom: var(--tv-a4); }
   p { margin: 0 0 var(--tv-a4); }

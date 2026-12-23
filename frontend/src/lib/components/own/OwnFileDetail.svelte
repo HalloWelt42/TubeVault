@@ -227,7 +227,7 @@
   .gleich { color: var(--tv-erfolg); }
   .grund { margin: var(--tv-a3) 0 0; }
   .wahl { display: flex; flex-direction: column; gap: var(--tv-a2); }
-  .wahl .tv-knopf { justify-content: flex-start; width: 100%; height: 46px; }
+  .wahl .tv-knopf { justify-content: flex-start; width: 100%; height: var(--tv-hoehe); }
   .wahl kbd { margin-left: auto; }
   kbd { font-family: var(--tv-schrift-zahl); font-size: 13px; background: var(--tv-karte-2); border-radius: var(--tv-ecke-klein);
         padding: 1px 6px; color: var(--tv-text); }

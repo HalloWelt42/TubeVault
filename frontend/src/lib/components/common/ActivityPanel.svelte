@@ -864,17 +864,17 @@
   .ji-compact {
     display: flex; align-items: flex-start; gap: 5px;
     padding: 3px 6px; border-radius: 4px; font-size: 0.72rem;
-    margin-bottom: 1px; border-left: 3px solid transparent;
+    margin-bottom: 1px;
   }
   .ji-compact:hover { background: var(--bg-tertiary); }
 
-  .ji-compact.queued { border-left-color: var(--status-pending); color: var(--text-secondary); }
-  .ji-compact.queued.is-paused { border-left-color: var(--status-warning); opacity: 0.5; }
-  .ji-compact.done { border-left-color: var(--status-success); color: var(--text-tertiary); }
-  .ji-compact.error { border-left-color: var(--status-error); color: var(--text-tertiary); }
-  .ji-compact.parked { border-left-color: var(--status-warning); color: var(--text-tertiary); }
+  .ji-compact.queued { color: var(--text-secondary); }
+  .ji-compact.queued.is-paused { opacity: 0.5; }
+  .ji-compact.done { color: var(--text-tertiary); }
+  .ji-compact.error { color: var(--text-tertiary); }
+  .ji-compact.parked { color: var(--text-tertiary); }
   .ji-compact.parked .ji-c-icon { color: var(--status-warning); }
-  .ji-compact.cancelled { border-left-color: var(--text-tertiary); color: var(--text-tertiary); opacity: 0.5; }
+  .ji-compact.cancelled { color: var(--text-tertiary); opacity: 0.5; }
 
   .ji-c-icon { width: 14px; text-align: center; font-size: 0.62rem; flex-shrink: 0; margin-top: 2px; }
   .ji-c-icon i { color: inherit; }
@@ -917,7 +917,7 @@
 
   .ji-more {
     text-align: center; font-size: 0.68rem; color: var(--text-tertiary);
-    padding: 4px 6px; border-left: 3px solid var(--border-secondary);
+    padding: 4px 6px;
     margin: 2px 0; font-style: italic;
   }
 

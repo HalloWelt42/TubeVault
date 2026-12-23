@@ -106,7 +106,7 @@
   .balken:focus-visible { outline: 1px solid rgba(var(--tv-akzent-rgb), 0.7); outline-offset: 2px; }
   .balken b { display: block; height: 100%; background: var(--tv-akzent); }
   .wechsel { display: inline-flex; flex: none; background: var(--tv-mulde); border-radius: var(--tv-ecke); padding: 2px; }
-  .wechsel button { height: 34px; padding: 0 var(--tv-a3); border: 0; background: none; color: var(--tv-text-2);
+  .wechsel button { height: calc(var(--tv-hoehe) - 2px); padding: 0 var(--tv-a3); border: 0; background: none; color: var(--tv-text-2);
                     border-radius: var(--tv-ecke-klein); font: inherit; font-size: var(--tv-gr-klein); cursor: pointer; }
   .wechsel button.an { background: var(--tv-karte-3); color: var(--tv-akzent); font-weight: 700; }
   .zu { align-self: flex-start; }

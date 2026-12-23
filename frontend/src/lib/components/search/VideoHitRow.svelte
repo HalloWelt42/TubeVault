@@ -86,7 +86,7 @@
            background: var(--tv-karte-2); font-size: var(--tv-gr-marke); }
   .marke.sinn { color: var(--tv-info); }
   .fund { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-  .fund span { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px; border-radius: var(--tv-ecke-klein);
+  .fund span { display: inline-flex; align-items: center; gap: 5px; height: var(--tv-hoehe-klein); padding: 0 7px; border-radius: var(--tv-ecke-klein);
                background: var(--tv-karte-2); font-size: var(--tv-gr-marke); color: var(--tv-text-2); }
   .fund i { color: var(--tv-akzent); font-size: 12px; }
   .stellen { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }

@@ -345,7 +345,7 @@
   .w { font-size: var(--tv-gr-klein); color: var(--tv-text-2); }
   .sammlung { color: var(--tv-text-3); font-size: 13px; }
   .dauer { font-size: var(--tv-gr-klein); color: var(--tv-text-3); }
-  .plus { width: 32px; height: 32px; border: 0; border-radius: var(--tv-ecke-klein); background: none; color: var(--tv-text-3);
+  .plus { width: var(--tv-hoehe); height: var(--tv-hoehe); border: 0; border-radius: var(--tv-ecke-klein); background: none; color: var(--tv-text-3);
           cursor: pointer; opacity: 0; }
   .zeile:hover .plus, .zeile.gewaehlt .plus, .plus:focus-visible { opacity: 1; }
   .plus:hover { color: var(--tv-akzent-text); background: var(--tv-akzent); }

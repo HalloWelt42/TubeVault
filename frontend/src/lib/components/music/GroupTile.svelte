@@ -45,7 +45,7 @@
   .tasten { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; opacity: 0; transform: translateY(6px);
             transition: opacity 0.15s, transform 0.15s; }
   .gruppe:hover .tasten, .gruppe.laeuft .tasten { opacity: 1; transform: none; }
-  .taste { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--tv-ecke); cursor: pointer;
+  .taste { width: var(--tv-hoehe); height: var(--tv-hoehe); display: grid; place-items: center; border: 0; border-radius: var(--tv-ecke); cursor: pointer;
            background: var(--tv-akzent); color: var(--tv-akzent-text); font-size: 16px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
   .taste + .taste { background: var(--tv-karte-2); color: var(--tv-text); }
   .name { margin-top: 8px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -144,7 +144,7 @@
   .text { display: flex; flex-direction: column; min-width: 0; }
   .text > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .t { font-weight: 600; }
-  .weg { width: 28px; height: 28px; border: 0; background: none; color: var(--tv-text-3); cursor: pointer; border-radius: var(--tv-ecke-klein); }
+  .weg { width: var(--tv-hoehe-klein); height: var(--tv-hoehe-klein); border: 0; background: none; color: var(--tv-text-3); cursor: pointer; border-radius: var(--tv-ecke-klein); }
   .weg:hover { color: var(--tv-gefahr); background: var(--tv-karte-2); }
   .zeile { display: block; width: 100%; padding: 6px 4px; border: 0; background: none; text-align: left; font: inherit;
            font-size: 18px; font-weight: 600; color: var(--tv-text-3); cursor: pointer; line-height: 1.35; }

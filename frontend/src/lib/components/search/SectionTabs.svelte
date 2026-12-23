@@ -12,7 +12,7 @@
   const count = (id) => sections[id]?.total || 0;
 </script>
 
-<div class="bereiche" role="tablist">
+<div class="tv-reiter bereiche" role="tablist">
   <button role="tab" aria-selected={!active} class:aktiv={!active} onclick={() => onchoose(null)}>
     <i class="fa-solid fa-layer-group"></i> Alles</button>
   {#each shown as section (section.id)}
@@ -28,12 +28,6 @@
 </div>
 
 <style>
-  .bereiche { display: flex; gap: var(--tv-a1); flex-wrap: wrap; margin-top: var(--tv-a3); }
-  button { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 var(--tv-a3); border: 1px solid transparent;
-           border-radius: var(--tv-ecke); background: none; color: var(--tv-text-2); font: inherit; font-weight: 600;
-           font-size: var(--tv-gr-klein); cursor: pointer; }
-  button:hover { background: var(--tv-flaeche); color: var(--tv-text); }
-  button.aktiv { background: var(--tv-flaeche); border-color: var(--tv-rand-stark); color: var(--tv-text); }
-  button.aktiv i { color: var(--tv-akzent); }
-  .quelle { margin-left: auto; color: var(--tv-akzent); }
+  .bereiche { margin-bottom: var(--tv-a2); }
+  .bereiche .quelle { margin-left: auto; color: var(--tv-akzent); }
 </style>

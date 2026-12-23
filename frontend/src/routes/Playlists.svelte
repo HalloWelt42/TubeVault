@@ -605,7 +605,7 @@
   .nachladen .rechts { margin-left: auto; display: flex; gap: var(--tv-a2); }
   .bearbeiten .name { width: 320px; }
   .bearbeiten .beschreibung { flex: 1; min-width: 240px; }
-  .beschreibung { margin: calc(-1 * var(--tv-a3)) 0 var(--tv-a3); color: var(--tv-text-2); font-size: var(--tv-gr-klein); max-width: 820px; }
+  .beschreibung { margin: 0 0 var(--tv-a2); color: var(--tv-text-2); font-size: var(--tv-gr-klein); max-width: 820px; }
   .inhalt { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .inhalt.tv-spalten { display: grid; }
   .zeilen { display: flex; flex-direction: column; gap: 2px; }
@@ -634,12 +634,12 @@
   .menge span { font-size: var(--tv-gr-marke); color: var(--tv-text-2); letter-spacing: 0.06em; text-transform: uppercase; }
   .stift { position: absolute; left: 8px; top: 8px; z-index: 2; width: 28px; height: 28px; display: grid; place-items: center;
            background: var(--tv-schleier); border-radius: var(--tv-ecke-klein); color: var(--tv-akzent); font-size: 13px; }
-  .mehr { position: absolute; right: calc(33.4% + 8px); top: 8px; z-index: 2; width: 34px; height: 34px; border: 0; display: grid;
+  .mehr { position: absolute; right: calc(33.4% + 8px); top: 8px; z-index: 2; width: var(--tv-hoehe); height: var(--tv-hoehe); border: 0; display: grid;
           place-items: center; background: var(--tv-schleier); border-radius: var(--tv-ecke-klein); color: var(--tv-text); opacity: 0; cursor: pointer; }
   .los { position: absolute; left: 10px; bottom: 10px; z-index: 2; display: flex; gap: 6px; opacity: 0; transform: translateY(6px);
          transition: opacity var(--tv-schnell), transform var(--tv-schnell); }
   .pl-kachel:hover .mehr, .pl-kachel:focus-within .mehr, .pl-kachel:hover .los, .pl-kachel:focus-within .los { opacity: 1; transform: none; }
-  .los button { height: 40px; padding: 0 12px; border: 0; border-radius: var(--tv-ecke); cursor: pointer; font: inherit; font-weight: 700;
+  .los button { height: calc(var(--tv-hoehe) - 2px); padding: 0 12px; border: 0; border-radius: var(--tv-ecke); cursor: pointer; font: inherit; font-weight: 700;
                 background: var(--tv-schleier); color: var(--tv-text); display: inline-flex; align-items: center; gap: 6px; }
   .los button.spielen { background: var(--tv-akzent); color: var(--tv-akzent-text); }
   .pl-text { display: block; width: 100%; margin-top: var(--tv-a2); padding: 0; border: 0; background: none; color: var(--tv-text);

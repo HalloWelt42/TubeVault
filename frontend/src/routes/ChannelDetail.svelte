@@ -8,6 +8,8 @@
   Seitenblatt wie die Kanalübersicht, über dieselben Aktionen (channelActions).
 -->
 <script>
+  import ChoiceMenu from '../lib/components/common/ChoiceMenu.svelte';
+  import SortMenu from '../lib/components/common/SortMenu.svelte';
   import { onDestroy, untrack } from 'svelte';
   import { api } from '../lib/api/client.js';
   import { settings } from '../lib/stores/settings.js';
@@ -263,22 +265,16 @@
         {/each}
       </div>
       {#if listView}
-        <div class="steuer">
-          {#each SOURCES as [key, label] (key)}
-            <button class="tv-chip" class:aktiv={source === key} onclick={() => changeSource(key)}>
-              {label} <span class="tv-zaehler">{num(sourceCounts[key])}</span></button>
-          {/each}
-          <div class="rechts">
-            <select class="tv-eingabe" value={sortBy} onchange={(e) => changeSort(e.currentTarget.value)} aria-label="Sortierung">
-              {#each SORTS as [key, label] (key)}<option value={key}>{label}</option>{/each}
-            </select>
-            <span class="filterfeld">
-              <input class="tv-eingabe" placeholder="In diesem Kanal filtern" value={query}
-                     oninput={(e) => changeQuery(e.currentTarget.value)} aria-label="Titel filtern" />
-              {#if query}<button class="tv-knopf ohne symbol klein leeren" onclick={() => changeQuery('')} title="Filter leeren" aria-label="Filter leeren">
-                <i class="fa-solid fa-xmark"></i></button>{/if}
-            </span>
-          </div>
+        <div class="tv-leiste">
+          <span class="filterfeld">
+            <input class="tv-eingabe" placeholder="In diesem Kanal filtern" value={query}
+                   oninput={(e) => changeQuery(e.currentTarget.value)} aria-label="Titel filtern" />
+            {#if query}<button class="tv-knopf ohne symbol klein leeren" onclick={() => changeQuery('')} title="Filter leeren" aria-label="Filter leeren">
+              <i class="fa-solid fa-xmark"></i></button>{/if}
+          </span>
+          <ChoiceMenu label="Zeigen" options={SOURCES.map(([id, label]) => ({ id, label, count: sourceCounts[id] }))} selected={source}
+                      neutral={SOURCES[0][0]} showValue onpick={(o) => changeSource(o.id)} />
+          <div class="tv-rechts"><SortMenu options={SORTS.map(([id, label]) => ({ id, label }))} selected={sortBy} onpick={(o) => changeSort(o.id)} /></div>
         </div>
         {#if loadable > 0}
           <div class="luecke">
@@ -342,15 +338,12 @@
 
 <style>
   .kanalseite { position: relative; }   /* Bezug für das Seitenblatt */
-  .reiter { margin-bottom: var(--tv-a3); }
-  .steuer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-a2); }
-  .steuer .rechts { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--tv-a2); align-items: center; }
-  .steuer select { width: 180px; }
+  .reiter { margin-bottom: var(--tv-a2); }
   .filterfeld { position: relative; display: inline-flex; }
-  .filterfeld .tv-eingabe { width: 260px; padding-right: 40px; }
-  .filterfeld .leeren { position: absolute; right: 3px; top: 3px; }
-  .luecke { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-a3); margin-top: var(--tv-a3);
-            padding: var(--tv-a2) var(--tv-a2) var(--tv-a2) var(--tv-a4); border-radius: var(--tv-ecke);
+  .filterfeld .tv-eingabe { width: 240px; padding-right: var(--tv-hoehe); }
+  .filterfeld .leeren { position: absolute; right: 0; top: 0; }
+  .luecke { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tv-a2); margin-bottom: var(--tv-a1);
+            padding: var(--tv-a1) var(--tv-a1) var(--tv-a1) var(--tv-a3); border-radius: var(--tv-ecke);
             background: var(--tv-flaeche); font-size: var(--tv-gr-klein); color: var(--tv-text-2); }
   .luecke > i { color: var(--tv-text-3); }
   .luecke .zahl { color: var(--tv-text); font-weight: 600; }
@@ -359,8 +352,4 @@
   .tv-leer.klein { padding: var(--tv-a4); }
   .tv-leer p { margin: 0 0 var(--tv-a3); }
 
-  @media (max-width: 700px) {
-    .steuer .rechts, .filterfeld, .filterfeld .tv-eingabe { width: 100%; }
-    .steuer select { flex: 1; }
-  }
 </style>

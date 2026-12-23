@@ -36,7 +36,7 @@
              background: var(--tv-akzent); color: var(--tv-akzent-text); border-radius: var(--tv-ecke); font-size: 18px;
              opacity: 0; transform: translateY(6px); transition: opacity 0.15s, transform 0.15s; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
   .song:hover .spielen, .song.laeuft .spielen { opacity: 1; transform: none; }
-  .mehr { position: absolute; right: 8px; top: 8px; width: 34px; height: 34px; display: grid; place-items: center; border: 0;
+  .mehr { position: absolute; right: 8px; top: 8px; width: var(--tv-hoehe); height: var(--tv-hoehe); display: grid; place-items: center; border: 0;
           border-radius: var(--tv-ecke-klein); background: rgba(8, 13, 16, 0.7); color: var(--tv-text); opacity: 0; cursor: pointer; }
   .song:hover .mehr { opacity: 1; }
   .name { margin-top: 8px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -54,7 +54,7 @@
 
 <style>
   .wahl { display: flex; flex-direction: column; gap: var(--tv-a2); min-height: 0; }
-  .suche { height: 40px; padding: 0 var(--tv-a3); border: 1px solid var(--tv-rand); border-radius: var(--tv-ecke);
+  .suche { height: var(--tv-hoehe); padding: 0 var(--tv-a3); border: 1px solid var(--tv-rand); border-radius: var(--tv-ecke);
            background: var(--tv-mulde); color: var(--tv-text); font: inherit; }
   .suche:focus { outline: 2px solid rgba(var(--tv-akzent-rgb), 0.5); outline-offset: 0; }
   .listen { display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow-y: auto; }

@@ -64,9 +64,9 @@
             <i class="fa-solid fa-stop"></i> Abbrechen</button></span>
       {:else}
         <button class="tv-knopf" onclick={onscan} title="Alle Videos des Kanals einlesen, nicht nur die neuesten. Erst danach gibt es eine Medaille.">
-          <i class="fa-solid fa-satellite-dish"></i> Ganz scannen</button>
+          <i class="fa-solid fa-satellite-dish"></i> <span class="tv-lang">Ganz scannen</span></button>
       {/if}
-      <button class="tv-knopf" onclick={onsettings}><i class="fa-solid fa-sliders"></i> Einstellungen</button>
+      <button class="tv-knopf" onclick={onsettings} title="Einstellungen"><i class="fa-solid fa-sliders"></i> <span class="tv-lang">Einstellungen</span></button>
     {/if}
     <a class="tv-knopf ohne symbol" href={sourceUrl} target="_blank" rel="noopener" title="Kanal bei der Quelle öffnen" aria-label="Kanal bei der Quelle öffnen">
       <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
@@ -86,13 +86,13 @@
 {/if}
 
 <style>
-  .kopf { display: flex; align-items: center; gap: var(--tv-a4); margin-bottom: var(--tv-a4); flex-wrap: wrap; }
-  .bild { width: 64px; height: 64px; flex: none; border-radius: var(--tv-ecke); object-fit: cover; background: var(--tv-mulde); }
+  .kopf { display: flex; align-items: center; gap: var(--tv-a2) var(--tv-a3); margin-bottom: var(--tv-a2); flex-wrap: wrap; }
+  .bild { width: 48px; height: 48px; flex: none; border-radius: var(--tv-ecke); object-fit: cover; background: var(--tv-mulde); }
   .ersatz { display: grid; place-items: center; font-size: 28px; font-weight: 700; color: var(--tv-akzent); background: rgba(var(--tv-akzent-rgb), 0.12); }
-  .titel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .titel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .namezeile { display: flex; align-items: center; gap: var(--tv-a2) var(--tv-a3); flex-wrap: wrap; }
   h1 { margin: 0; font-size: var(--tv-gr-seite); line-height: 1.15; min-width: 0; overflow-wrap: anywhere; }
-  .medaille, .merkmal { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--tv-ecke-klein);
+  .medaille, .merkmal { display: inline-flex; align-items: center; gap: 6px; height: var(--tv-hoehe-klein); padding: 0 10px; border-radius: var(--tv-ecke-klein);
                         font-size: var(--tv-gr-marke); font-weight: 700; white-space: nowrap; }
   .medaille { color: var(--medaille); background: var(--medaille-grund); letter-spacing: 0.06em; text-transform: uppercase; cursor: help; }
   .merkmal { background: var(--tv-karte-2); color: var(--tv-text-2); }
@@ -101,10 +101,10 @@
   .angaben { display: flex; flex-wrap: wrap; gap: var(--tv-a1) var(--tv-a4); font-size: var(--tv-gr-klein); color: var(--tv-text-2); }
   .angaben .zahl { color: var(--tv-text); }
   .aktionen { display: flex; align-items: center; gap: var(--tv-a2); flex-wrap: wrap; }
-  .scanstand { display: inline-flex; align-items: center; gap: var(--tv-a3); height: 40px; padding: 0 var(--tv-a1) 0 var(--tv-a3);
+  .scanstand { display: inline-flex; align-items: center; gap: var(--tv-a3); height: var(--tv-hoehe); padding: 0 var(--tv-a1) 0 var(--tv-a3);
                border-radius: var(--tv-ecke); background: rgba(var(--tv-akzent-rgb), 0.1); font-size: var(--tv-gr-klein); }
   .scanstand > i { color: var(--tv-akzent); }
-  .stoerung { display: flex; align-items: center; gap: var(--tv-a3); padding: var(--tv-a3) var(--tv-a4); margin-bottom: var(--tv-a4);
+  .stoerung { display: flex; align-items: center; gap: var(--tv-a3); padding: var(--tv-a3) var(--tv-a4); margin-bottom: var(--tv-a2);
               border-radius: var(--tv-ecke); background: rgba(var(--tv-gefahr-rgb), 0.1); border: 1px solid rgba(var(--tv-gefahr-rgb), 0.35); }
   .stoerung > i { color: var(--tv-gefahr); }
   .stoerung .text { flex: 1; min-width: 0; }

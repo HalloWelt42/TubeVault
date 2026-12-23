@@ -91,7 +91,7 @@
   .sprachen { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; font-weight: 700; font-size: var(--tv-gr-marke); }
   .stimme { font-size: var(--tv-gr-klein); color: var(--tv-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tun { grid-area: tun; display: grid; grid-template-columns: repeat(4, 38px); justify-content: end; gap: 2px; }
-  .tun button { width: 38px; height: 38px; border: 0; background: none; color: var(--tv-text-2); border-radius: var(--tv-ecke);
+  .tun button { width: var(--tv-hoehe); height: var(--tv-hoehe); border: 0; background: none; color: var(--tv-text-2); border-radius: var(--tv-ecke);
                 cursor: pointer; font-size: 15px; }
   .tun button:hover { background: var(--tv-karte-2); color: var(--tv-text); }
   .tun button.spielen { background: var(--tv-akzent); color: var(--tv-akzent-text); }

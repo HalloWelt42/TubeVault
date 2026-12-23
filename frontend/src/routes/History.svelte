@@ -24,6 +24,7 @@
   import BatchToolbar from '../lib/components/common/BatchToolbar.svelte';
   import ActionMenu from '../lib/components/common/ActionMenu.svelte';
   import { musicMenuItem } from '../lib/utils/videoMusic.js';
+  import ChoiceMenu from '../lib/components/common/ChoiceMenu.svelte';
   import MultiFilter from '../lib/components/common/MultiFilter.svelte';
   import CollectionBar from '../lib/components/collection/CollectionBar.svelte';
   import VideoRow from '../lib/components/collection/VideoRow.svelte';
@@ -47,7 +48,6 @@
   let period = $state('');            // '' | 'heute' | '7' | '30'
   let types = $state(startParams.types || null);
   let channels = $state(startParams.channels || null);
-  let moreFilters = $state(!!(startParams.types || startParams.channels));   // Zeile für Art und Kanal offen
 
   // Gesamtstand ohne Filter: Kennzahlen im Kopf und die Reihe "Weiterschauen"
   let overview = $state(null);        // { total, started, cards }
@@ -282,10 +282,10 @@
     <PageHeader title={TITLE} icon="fa-solid fa-clock-rotate-left" {info}>
       <button class="tv-knopf" class:aktiv={paused} onclick={togglePaused} disabled={pausing}
               title={paused ? 'Der Verlauf wird gerade nicht mitgeschrieben - antippen zum Fortsetzen' : 'Verlauf vorübergehend nicht mitschreiben'}>
-        <i class="fa-solid fa-pause"></i> {paused ? 'Pausiert' : 'Pausieren'}</button>
+        <i class="fa-solid fa-pause"></i> <span class="tv-lang">{paused ? 'Pausiert' : 'Pausieren'}</span></button>
       {#if overview?.total}
-        <button class="tv-knopf ohne gefahr" onclick={() => { asking = true; stopSelecting(); }}>
-          <i class="fa-solid fa-trash-can"></i> Verlauf leeren</button>
+        <button class="tv-knopf ohne gefahr" title="Verlauf leeren" onclick={() => { asking = true; stopSelecting(); }}>
+          <i class="fa-solid fa-trash-can"></i> <span class="tv-lang">Verlauf leeren</span></button>
       {/if}
       {#if overview?.started}
         <button class="tv-knopf haupt" onclick={continueWatching} title="Die angefangenen Videos nacheinander, jedes an der gemerkten Stelle">
@@ -305,28 +305,10 @@
     {:else if showBar}
       <CollectionBar bind:search={() => search, setSearch} placeholder="Im Verlauf suchen"
                      {states} bind:state={() => stateFilter, setState} onSelect={startSelecting}>
-        <span class="tv-trenner"></span>
-        <span class="tv-etikett">Zeitraum</span>
-        {#each PERIODS as option (option.key)}
-          <button class="tv-chip" class:aktiv={period === option.key} onclick={() => choosePeriod(option.key)}>{option.label}</button>
-        {/each}
-        {#snippet rechts()}
-          <button class="tv-knopf klein" class:aktiv={moreFilters || extraCount > 0} onclick={() => moreFilters = !moreFilters}
-                  title="Nach Art (Videos, Live) und Kanal filtern">
-            <i class="fa-solid fa-filter"></i> Art und Kanal
-            {#if extraCount}<span class="tv-zaehler akzent">{extraCount}</span>{/if}
-          </button>
-        {/snippet}
+        <ChoiceMenu label="Zeitraum" options={PERIODS.map(({ key, label }) => ({ id: key, label }))} selected={period} neutral="" onpick={(o) => choosePeriod(o.id)} />
+        <MultiFilter initial={{ types, channels }} onchange={onExtraFilter} />
       </CollectionBar>
     {/if}
-    <!-- Bleibt eingehängt und wird nur verborgen: die gewählten Werte stecken in MultiFilter -->
-    {#if showBar}
-      <div class="mehr-filter" hidden={selecting || !moreFilters}>
-        <MultiFilter showSearch={false} showTypes={true} showChannels={true} showCategories={false}
-                     initial={{ types, channels }} onchange={onExtraFilter} />
-      </div>
-    {/if}
-
     {#if asking}
       <div class="bestaetigen" role="alertdialog" aria-label="Verlauf leeren">
         <i class="fa-solid fa-triangle-exclamation"></i>
@@ -400,8 +382,6 @@
 <ActionMenu bind:this={menu} />
 
 <style>
-  .mehr-filter { margin-top: var(--tv-a3); }
-  .mehr-filter :global(.multi-filter) { margin-bottom: var(--tv-a2); }
 
   /* Bestätigung "Verlauf leeren" direkt auf der Seite */
   .bestaetigen { display: flex; align-items: center; gap: var(--tv-a3); flex-wrap: wrap; margin-top: var(--tv-a3);

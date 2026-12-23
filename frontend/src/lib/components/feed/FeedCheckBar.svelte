@@ -1,6 +1,6 @@
 <!--
-  TubeVault - Stand der Kanalprüfung über dem Feed: was läuft, was zuletzt
-  geprüft wurde, und "Jetzt prüfen".
+  TubeVault - Stand der Kanalprüfung im Kopf des Feeds: was läuft, und "Jetzt
+  prüfen". Zuletzt geprüfter Kanal und Ergebnis stehen beim Darüberfahren.
 -->
 <script>
   import { onMount } from 'svelte';
@@ -14,6 +14,13 @@
   let status = $state(null);
   let triggering = $state(false);
   let job = $derived(status?.last_cron_job);
+  let details = $derived.by(() => {
+    if (!status?.rss_enabled) return undefined;
+    const lines = [`${(status.feeds_checked_total || 0).toLocaleString('de-DE')} Kanäle geprüft`];
+    if (status.last_checked_channel) lines.push(`Zuletzt: ${status.last_checked_channel}${status.last_checked_at ? `, ${formatDateRelative(status.last_checked_at)}` : ''}`);
+    if (job?.status === 'done' && job.result) lines.push(job.result);
+    return lines.join('\n');
+  });
 
   async function load() {
     try { status = await api.getSchedulerStatus(); } catch { /* der letzte Stand bleibt stehen */ }
@@ -37,38 +44,23 @@
 </script>
 
 {#if status}
-  <div class="stand">
-    <i class="fa-solid fa-satellite-dish"></i>
+  <span class="stand" title={details}>
     {#if !status.rss_enabled}
-      <span class="tv-zustand warnung"><i class="fa-solid fa-pause"></i> Prüfung ausgeschaltet</span>
+      <span class="tv-zustand warnung"><i class="fa-solid fa-pause"></i> Prüfung aus</span>
     {:else if job?.status === 'active'}
-      <span class="tv-zustand laeuft"><i class="fa-solid fa-spinner fa-spin"></i> {job.description}</span>
+      <span class="tv-zustand laeuft"><i class="fa-solid fa-spinner fa-spin"></i> <span class="text">{job.description}</span></span>
     {:else if status.feeds_pending > 0}
       <span class="tv-zustand wartet"><span class="zahl">{status.feeds_pending.toLocaleString('de-DE')}</span> Kanäle fällig</span>
     {:else}
-      <span class="tv-zustand fertig"><i class="fa-solid fa-check"></i> Alle aktuell</span>
+      <span class="tv-zustand fertig"><i class="fa-solid fa-check"></i> Aktuell</span>
     {/if}
-    {#if status.rss_enabled && status.last_checked_channel}
-      <span class="lang">Zuletzt: {status.last_checked_channel}{#if status.last_checked_at}, {formatDateRelative(status.last_checked_at)}{/if}</span>
-    {/if}
-    {#if status.rss_enabled && job?.status === 'done' && job.result}
-      <span class="lang" title={job.result}>{job.result}</span>
-    {/if}
-    <span class="gesamt"><span class="zahl">{(status.feeds_checked_total || 0).toLocaleString('de-DE')}</span> geprüft</span>
-    <button class="tv-knopf klein symbol ohne" onclick={checkNow} disabled={triggering} title="Kanäle jetzt prüfen" aria-label="Kanäle jetzt prüfen">
+    <button class="tv-knopf symbol" onclick={checkNow} disabled={triggering} title="Kanäle jetzt prüfen" aria-label="Kanäle jetzt prüfen">
       <i class="fa-solid fa-rotate" class:fa-spin={triggering}></i>
     </button>
-  </div>
+  </span>
 {/if}
 
 <style>
-  .stand {
-    display: flex; align-items: center; gap: var(--tv-a3); min-width: 0; margin-bottom: var(--tv-a4);
-    padding: var(--tv-a1) var(--tv-a2) var(--tv-a1) var(--tv-a4); background: var(--tv-flaeche); border-radius: var(--tv-ecke);
-    font-size: var(--tv-gr-klein); color: var(--tv-text-2);
-  }
-  .stand > i { color: var(--tv-text-3); }
-  .tv-zustand { flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; }
-  .lang { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .gesamt { flex: none; margin-left: auto; color: var(--tv-text-3); }
+  .stand { display: inline-flex; align-items: center; gap: var(--tv-a2); min-width: 0; }
+  .text { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

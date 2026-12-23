@@ -255,7 +255,7 @@
   h3.tv-etikett { margin: var(--tv-a2) 0 0; }
 
   .regel-zeile { display: grid; grid-template-columns: 190px minmax(0, 1fr) 34px; gap: var(--tv-a2); align-items: center; }
-  .art { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px; min-width: 0; cursor: pointer;
+  .art { display: flex; align-items: center; gap: 8px; height: var(--tv-hoehe); padding: 0 10px; min-width: 0; cursor: pointer;
          background: var(--tv-mulde); color: var(--tv-text); border: 1px solid var(--tv-rand); border-radius: var(--tv-ecke);
          font: inherit; font-size: var(--tv-gr-klein); text-align: left; }
   .art:hover { border-color: var(--tv-rand-stark); }
@@ -275,7 +275,7 @@
   .treffer .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .treffer > span { padding: 6px 8px; }
   .genau { display: inline-flex; flex-wrap: wrap; padding: 2px; background: var(--tv-mulde); border-radius: var(--tv-ecke); }
-  .genau button { height: 30px; padding: 0 10px; border: 0; background: none; color: var(--tv-text-2); border-radius: var(--tv-ecke-klein);
+  .genau button { height: calc(var(--tv-hoehe) - 2px); padding: 0 10px; border: 0; background: none; color: var(--tv-text-2); border-radius: var(--tv-ecke-klein);
                   cursor: pointer; font: inherit; font-size: var(--tv-gr-klein); }
   .genau button:hover { color: var(--tv-text); }
   .genau button.an { background: var(--tv-karte-3); color: var(--tv-bedeutung); font-weight: 700; }

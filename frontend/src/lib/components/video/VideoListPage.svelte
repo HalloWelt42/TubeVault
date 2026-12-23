@@ -37,7 +37,10 @@
   import VideoCard from './VideoCard.svelte';
   import MultiFilter from '../common/MultiFilter.svelte';
   import PageHeader from '../common/PageHeader.svelte';
-  import TagFilterBar from '../common/TagFilterBar.svelte';
+  import ChoiceMenu from '../common/ChoiceMenu.svelte';
+  import SelectButton from '../common/SelectButton.svelte';
+  import SortMenu from '../common/SortMenu.svelte';
+  import { tagKey } from '../../utils/tagKey.js';
   import BatchToolbar from '../common/BatchToolbar.svelte';
 
   let { routeKey, title, icon = '', archived = false, showMusic = false, emptyText = '', batch = null } = $props();
@@ -53,6 +56,7 @@
   let selected = $state(new Set());
   let filterRef;
   let allTags = $state([]);
+  let tagOptions = $derived(allTags.map((t) => ({ id: tagKey(t.key ?? t.tag), label: t.tag, count: t.count ?? 0 })));
   let totalBytes = $state(0);          // Größe aller Treffer (vom Backend)
   let languageCounts = $state([]);     // Zähler je Sprache für den Filter (mit allen übrigen Filtern)
   let loadTimer = null;
@@ -147,12 +151,10 @@
 
 <div class="tv-seite">
  <div class="tv-seitenkopf">
-  <PageHeader {title} {icon} count={list.loading && !list.total ? null : list.total} bytes={totalBytes}
-              hasFilter={filters.hasActive} onClearFilter={clearFilters}>
-    <button class="tv-knopf" class:aktiv={selectMode} onclick={toggleSelectMode}>
-      <i class="fa-{selectMode ? 'solid fa-xmark' : 'regular fa-square-check'}"></i>
-      {selectMode ? 'Abbrechen' : 'Auswählen'}
-    </button>
+  <PageHeader {title} {icon} count={list.loading && !list.total ? null : list.total} bytes={totalBytes}>
+    <SortMenu options={SORTS.map(([id, label]) => ({ id, label }))} selected={filters.sortBy} order={filters.sortOrder}
+              onpick={(o) => { if (o.id !== filters.sortBy) filters.changeSort(o.id); }} onorder={() => filters.changeSort(filters.sortBy)} />
+    <SelectButton on={selectMode} onclick={toggleSelectMode} />
   </PageHeader>
 
   {#if selectMode}
@@ -162,25 +164,16 @@
     </BatchToolbar>
   {/if}
 
-  <MultiFilter bind:this={filterRef} showSearch={true} showTypes={true} showChannels={true} showCategories={true}
-               {showMusic} showDuration={true} durationAsMenu={true} showWatchStates={true} showLanguages={true} {languageCounts}
-               initial={filters.multi} onchange={filters.setMulti} />
-
-  <div class="tv-filter">
-    <span class="tv-etikett">Sortieren</span>
-    {#each SORTS as [field, label]}
-      <button class="tv-chip" class:aktiv={filters.sortBy === field} onclick={() => filters.changeSort(field)}>
-        {label}
-        {#if filters.sortBy === field}
-          <i class="fa-solid {filters.sortOrder === 'desc' ? 'fa-arrow-down-long' : 'fa-arrow-up-long'}"
-             title={filters.sortOrder === 'desc' ? 'absteigend' : 'aufsteigend'}></i>
-        {/if}
-      </button>
-    {/each}
+  <div class="tv-leiste">
+    <MultiFilter bind:this={filterRef} showSearch={true} showTypes={true} showChannels={true} showCategories={true}
+                 {showMusic} showDuration={true} showWatchStates={true} showLanguages={true} {languageCounts}
+                 initial={filters.multi} onchange={filters.setMulti}>
+      {#if tagOptions.length || filters.activeTags.length}
+        <ChoiceMenu label="Schlagwörter" options={tagOptions} selected={filters.activeTags.map(tagKey)} multi wide
+                    onpick={(o) => filters.toggleTag(o.label)} />
+      {/if}
+    </MultiFilter>
   </div>
-
-  <!-- Die Leiste zeigt nur die häufigsten Schlagwörter (zwei Zeilen), der Rest über die Suche -->
-  <TagFilterBar {allTags} activeTags={filters.activeTags} onToggle={filters.toggleTag} />
  </div>
 
  <!-- Nur die Liste rollt -->
@@ -214,6 +207,6 @@
 
 <style>
   /* Gestaltung nach mockups/bibliothek.html */
-  .tv-raster { margin-top: var(--tv-a3); }
+  .tv-raster { margin-top: var(--tv-a1); }
   .nachlade-marke { height: 1px; }
 </style>

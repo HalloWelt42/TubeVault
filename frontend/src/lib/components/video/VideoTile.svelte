@@ -57,7 +57,7 @@
 
   .arten { position: absolute; left: 8px; top: 8px; display: flex; flex-wrap: wrap; gap: 4px; z-index: 1; }
   .kachel :global(.art) {
-    display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px;
+    display: inline-flex; align-items: center; gap: 5px; height: var(--tv-hoehe-klein); padding: 0 8px;
     font-size: var(--tv-gr-marke); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
     border-radius: var(--tv-ecke-klein); background: var(--tv-schleier); color: var(--tv-text);
   }

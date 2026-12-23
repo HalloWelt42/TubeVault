@@ -526,8 +526,8 @@
   .edit-section { display: flex; flex-direction: column; gap: 14px; }
   .edit-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border-primary); padding-bottom: 0; margin-bottom: 4px; }
   .etab {
-    padding: 6px 12px; border: none; border-bottom: 2px solid transparent;
-    background: none; color: var(--text-tertiary); font-size: 0.78rem; cursor: pointer;
+    min-height: var(--tv-hoehe); padding: 0 12px; border: none; border-bottom: 2px solid transparent;
+    background: none; color: var(--text-tertiary); font-size: var(--tv-gr-klein); cursor: pointer;
     display: flex; align-items: center; gap: 5px; transition: all 0.15s;
   }
   .etab:hover { color: var(--text-secondary); }
@@ -552,11 +552,11 @@
   label { font-size: 0.85rem; color: var(--text-secondary); }
   input[type="text"], textarea { padding: 8px 12px; border: 1px solid var(--border-primary); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-size: 0.85rem; font-family: inherit; }
   textarea { resize: vertical; }
-  .btn-save { align-self: flex-start; padding: 8px 20px; font-size: 0.85rem; background: var(--accent-primary); color: var(--accent-text); border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+  .btn-save { align-self: flex-start; min-height: var(--tv-hoehe); padding: 0 14px; font-size: var(--tv-gr-klein); background: var(--accent-primary); color: var(--accent-text); border: none; border-radius: var(--tv-ecke); cursor: pointer; font-weight: 600; }
   .btn-save:disabled { opacity: 0.5; }
   .edit-tools { display: flex; flex-direction: column; gap: 8px; }
   .tool-btns { display: flex; flex-wrap: wrap; gap: 6px; }
-  .btn-tool { padding: 6px 12px; font-size: 0.78rem; border: 1px solid var(--border-primary); border-radius: 6px; background: var(--bg-secondary); color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .btn-tool { min-height: var(--tv-hoehe); padding: 0 12px; font-size: var(--tv-gr-klein); border: 1px solid var(--border-primary); border-radius: var(--tv-ecke); background: var(--bg-secondary); color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; gap: 6px; }
   .btn-tool:hover:not(:disabled) { border-color: var(--accent-primary); color: var(--accent-primary); }
   .btn-tool:disabled { opacity: 0.4; cursor: not-allowed; }
 
