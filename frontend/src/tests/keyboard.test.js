@@ -44,7 +44,7 @@ describe('Keyboard Shortcuts', () => {
         'f': '/favorites',
         'k': '/categories',
         'o': '/downloads',
-        't': '/settings?tab=statistik',
+        't': '/stats',
         'e': '/settings',
       });
     });

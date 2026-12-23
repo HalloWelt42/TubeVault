@@ -26,14 +26,14 @@
   </div>
   {#if pageKeys.length}
     <h3>{pageTitle}</h3>
-    <div class="liste">
+    <div class="tasten">
       {#each pageKeys as { name, label } (name)}
         <div class="eintrag"><kbd>{name}</kbd><span>{label}</span></div>
       {/each}
     </div>
     <h3>Überall</h3>
   {/if}
-  <div class="liste">
+  <div class="tasten">
     {#each entries as [keys, label] (keys)}
       <div class="eintrag"><kbd>{keys}</kbd><span>{label}</span></div>
     {/each}
@@ -47,7 +47,7 @@
   h3 { margin: var(--tv-a4) 0 var(--tv-a2); font-size: var(--tv-gr-text); color: var(--tv-text-2); }
   h3:first-of-type { margin-top: 0; }
   h2 i { color: var(--tv-akzent); }
-  .liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--tv-a2) var(--tv-a4); }
+  .tasten { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--tv-a2) var(--tv-a4); }
   .eintrag { display: flex; align-items: center; gap: var(--tv-a3); color: var(--tv-text-2); }
   kbd { flex: none; min-width: 136px; padding: 2px 8px; white-space: nowrap; border-radius: var(--tv-ecke-klein); background: var(--tv-karte-3);
         color: var(--tv-text); font-family: var(--tv-schrift-zahl); font-size: var(--tv-gr-klein); text-align: center; }

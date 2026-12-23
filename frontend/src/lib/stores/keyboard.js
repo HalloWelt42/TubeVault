@@ -13,7 +13,7 @@ const shortcuts = {
   'f': '/favorites',
   'k': '/categories',
   'o': '/downloads',
-  't': '/settings?tab=statistik',
+  't': '/stats',   // leitet zum Tab Statistik der Einstellungen
   'e': '/settings',
 };
 

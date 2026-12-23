@@ -51,7 +51,7 @@
   & :is(.star-btn.filled, .star-btn:hover) { color: var(--lk-stern); }
   & :is(.skip-label, .sub-size, .pl-item.playing .pl-text-channel) { color: var(--tv-text-2); }
   & .lb-dislike { color: var(--tv-gefahr); }
-  & .liste:has(> dt, kbd, .taste) { background: none; box-shadow: none; border-radius: 0; }
+  & .liste:has(> dt, .taste) { background: none; box-shadow: none; border-radius: 0; }
   & .tab.active .ad-badge { color: var(--lk-wahl-schrift) !important; }
   & .stl-cue.past { opacity: .85; }
   & .sub-name { text-align: left; }
