@@ -1,0 +1,8 @@
+/* Die Layouts als reine Marken. Große Ansicht (looks.css) und Telefonansicht (mobile/looks.css) laden beide diese Datei;
+   was ein Bauteil damit macht, beschreibt jede Ansicht für sich. */
+@import './vorgaben.css';
+@import './hifi-dunkel.css';
+@import './hifi-hell.css';
+@import './scifi-dunkel.css';
+@import './scifi-hell.css';
+@import './standard.css';

@@ -62,7 +62,7 @@
 <style>
   .spur { position: relative; height: 32px; display: flex; align-items: center; touch-action: none; cursor: pointer; flex: none; }
   .spur.schmal { height: 24px; align-items: flex-start; }
-  .bahn { position: relative; flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); }
+  .bahn { position: relative; flex: 1; height: 6px; border-radius: 3px; background: var(--m-schiene); }
   .schmal .bahn { height: 4px; border-radius: 2px; }
   .bahn b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: var(--m-text); }
   .schmal .bahn b { background: var(--m-accent); }
@@ -70,7 +70,7 @@
                                        border-radius: 50%; background: var(--m-text); }
   .zieht .bahn b::after { transform: scale(1.25); }
   .marke { position: absolute; top: -3px; width: 2px; height: 12px; margin-left: -1px; border-radius: 1px;
-           background: rgba(255, 255, 255, 0.55); pointer-events: none; }
+           background: color-mix(in srgb, var(--m-text) 55%, transparent); pointer-events: none; }
   .zeiten { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; color: var(--m-faint); flex: none; }
   .mitte { font-size: 14px; font-weight: 600; }
 </style>

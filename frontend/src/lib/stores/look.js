@@ -20,9 +20,10 @@ function write(key, value) {
   try { localStorage.setItem(key, value); } catch { /* ohne Speicher gilt die Wahl bis zum Neuladen */ }
 }
 
-/** Leiste des Browsers in der Farbe der Kopfleiste, sonst bleibt sie im hellen Layout dunkel. */
+/** Leiste des Browsers in der Farbe der Kopfleiste, sonst bleibt sie im hellen Layout dunkel. Die Telefonansicht setzt dafür --browserleiste. */
 function colorBrowserBar() {
-  const color = getComputedStyle(document.documentElement).getPropertyValue('--tv-leiste').trim();
+  const style = getComputedStyle(document.documentElement);
+  const color = (style.getPropertyValue('--browserleiste') || style.getPropertyValue('--tv-leiste')).trim();
   if (color) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
 }
 

@@ -27,7 +27,7 @@
   /* Fugen der Wandmodule nur auf der Videoseite: dort liegt alle Schrift auf Tafeln, keine Fuge läuft dahinter */
   & body:has(.watch-page) { background-image: url(./bilder/keramik.webp); background-size: cover; }
   /* Schwarzes Glas: Kopf, Fuß, Spieler, Seitenbereich, Bewertung. Hier gelten eigene helle Schriftmarken */
-  & :is(.header, .ubar, .spieler, .side-panel, .side-rail, .playlist-sidebar, .lb-bar) {
+  & :is(.header, .ubar, .spieler, .side-panel, .side-rail, .playlist-sidebar, .lb-bar, .m-glas) {
     --lk-stern: #f2cb5c; --lk-schema: dark; --lk-zeile-staerke: .2;
     --tv-grund: #0e1011; --tv-leiste: #131517; --tv-flaeche: #1a1d1f; --tv-karte: #202427; --tv-karte-2: #2a2f33; --tv-karte-3: #3a4146; --tv-mulde: #060708;
     --tv-text: #f7f6f3; --tv-text-2: #c9c7c1; --tv-text-3: #a5a39d; --tv-rand: rgba(255, 255, 255, .11); --tv-rand-stark: rgba(255, 255, 255, .22);

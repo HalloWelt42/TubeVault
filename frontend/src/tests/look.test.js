@@ -30,11 +30,17 @@ describe('Layouts', () => {
   });
 
   it('hat zu jedem Layout eine eingebundene Stildatei', () => {
-    const index = readFileSync(`${DIR}/looks.css`, 'utf8');
+    const index = readFileSync(`${DIR}/fassungen.css`, 'utf8');
     for (const { id } of LOOKS) {
       expect(existsSync(`${DIR}/${id}.css`), id).toBe(true);
       expect(index).toContain(`'./${id}.css'`);
       expect(readFileSync(`${DIR}/${id}.css`, 'utf8')).toContain(`[data-look="${id}"]`);
     }
+  });
+
+  it('gilt mit denselben Marken in der vollen Ansicht und am Telefon', () => {
+    expect(readFileSync(`${DIR}/looks.css`, 'utf8')).toContain("'./fassungen.css'");
+    expect(readFileSync('src/mobile/looks.css', 'utf8')).toContain('looks/fassungen.css');
+    for (const entry of ['src/main.js', 'src/mobile/main.js']) expect(readFileSync(entry, 'utf8')).toContain('initLook()');
   });
 });

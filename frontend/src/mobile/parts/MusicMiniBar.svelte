@@ -30,7 +30,7 @@
 </script>
 
 {#if farState}
-  <div class="mini fern">
+  <div class="mini fern m-glas">
     <span class="lauf" style:width="{farProgress * 100}%"></span>
     <button class="info" onclick={() => go('/fern', { id: elsewhere.id })}>
       <img src={coverUrl(farState.kennung)} alt="" onerror={(e) => e.currentTarget.style.visibility = 'hidden'} />
@@ -43,7 +43,7 @@
       <i class="fa-solid fa-forward-step"></i></button>
   </div>
 {:else if track}
-  <div class="mini">
+  <div class="mini m-glas">
     <span class="lauf" style:width="{progress * 100}%"></span>
     <button class="info" onclick={onopen}>
       <img src={coverUrl(track)} alt="" onerror={(e) => e.currentTarget.style.visibility = 'hidden'} />

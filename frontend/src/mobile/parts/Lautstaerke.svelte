@@ -49,7 +49,7 @@
   .laut { display: grid; grid-template-columns: 24px minmax(0, 1fr) 24px; gap: 10px; align-items: center; flex: none;
           color: var(--m-faint); font-size: 15px; }
   .regler { height: 36px; display: flex; align-items: center; touch-action: none; cursor: pointer; }
-  .bahn { position: relative; flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.15); }
+  .bahn { position: relative; flex: 1; height: 4px; border-radius: 2px; background: var(--m-schiene); }
   .bahn b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: var(--m-dim); }
   .bahn b::after { content: ''; position: absolute; right: -7px; top: -5px; width: 14px; height: 14px; border-radius: 50%;
                    background: var(--m-text); }

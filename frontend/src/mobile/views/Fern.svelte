@@ -175,7 +175,7 @@
   .text { min-width: 0; }
   .t { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .w { font-size: var(--tv-gr-klein); color: var(--m-dim); }
-  .holen { height: 44px; padding: 0 14px; border-radius: var(--m-radius); background: var(--tv-info); color: #0b1a22; font-weight: 700; }
+  .holen { height: 44px; padding: 0 14px; border-radius: var(--m-radius); background: var(--tv-info); color: var(--m-info-ink, #0b1a22); font-weight: 700; }
   .koerper { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: 16px 20px calc(var(--m-safe-bottom) + 20px); }
   /* Bild oder Cover im übrigen Platz; die Steuerung darunter steht fest */
   .feld { flex: 1 1 0; min-height: 0; container-type: size; display: grid; place-items: center; }
@@ -192,7 +192,7 @@
   .knoepfe { display: flex; }
   .rund { width: var(--m-touch); height: var(--m-touch); font-size: 1.3rem; color: var(--m-dim); }
   .rund:disabled { opacity: 0.35; }
-  .herz.an { color: #EF5350; }
+  .herz.an { color: var(--tv-symbol-rot); }
   .spur { position: relative; height: 26px; touch-action: none; }
   .spur::before { content: ''; position: absolute; left: 0; right: 0; top: 11px; height: 4px; background: var(--m-line); border-radius: 2px; }
   .spur b { position: absolute; left: 0; top: 11px; height: 4px; background: var(--tv-info); border-radius: 2px; }
@@ -202,7 +202,7 @@
   .tasten button.klein { color: var(--m-dim); font-size: 1.1rem; }
   .tasten button.an { color: var(--m-accent); }
   .tasten button:disabled { opacity: 0.35; }
-  .tasten button.mitte { width: 76px; height: 76px; border-radius: 50%; background: var(--tv-info); color: #0b1a22; font-size: 1.7rem; }
+  .tasten button.mitte { width: 76px; height: 76px; border-radius: 50%; background: var(--tv-info); color: var(--m-info-ink, #0b1a22); font-size: 1.7rem; }
   .sek { font-family: var(--tv-schrift-zahl); font-size: 13px; font-weight: 700; line-height: 1; }
   .wahl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: var(--m-radius); background: var(--m-surface); }
   .wahl button { height: 44px; border-radius: var(--tv-ecke-klein); color: var(--m-dim); font-weight: 600; }

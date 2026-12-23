@@ -104,7 +104,7 @@
   }
 </script>
 
-<div class="m-spieler">
+<div class="m-spieler m-glas">
   <SpielerKopf oben="Spielt aus" name={player.title || 'Auswahl'} onclose={back}>
     {#snippet rechts()}
       <button class="m-rund" onclick={() => menu = true} aria-label="Mehr zum Titel"><i class="fa-solid fa-ellipsis-vertical"></i></button>

@@ -12,7 +12,7 @@
   ];
 </script>
 
-<nav class="tabbar">
+<nav class="tabbar m-glas">
   {#each tabs as tab (tab.view)}
     <button class:active={$route.view === tab.view || (tab.view === 'listen' && $route.view === 'liste')} onclick={() => go(tab.path)}
             aria-current={$route.view === tab.view ? 'page' : undefined}>

@@ -63,7 +63,7 @@
   const hasText = $derived(lyrics.synced.length > 0 || !!lyrics.plain);
 </script>
 
-<div class="liedtext">
+<div class="liedtext m-glas">
   <header class="kopf">
     <button class="m-rund" onclick={back} aria-label="Schließen"><i class="fa-solid fa-chevron-down"></i></button>
     <img src={coverUrl(track)} alt="" onerror={(e) => e.currentTarget.style.visibility = 'hidden'} />
@@ -102,7 +102,7 @@
 </div>
 
 <style>
-  .liedtext { --ton: var(--m-farbton, var(--tv-karte)); --ton-dunkel: color-mix(in srgb, var(--ton) 62%, #000);
+  .liedtext { --ton: var(--m-ton); --ton-dunkel: color-mix(in srgb, var(--ton) 62%, var(--m-tonende, #000));
               height: 100%; display: flex; flex-direction: column; overflow: hidden;
               background: linear-gradient(180deg, var(--ton), var(--ton-dunkel)); }
   .kopf { display: grid; grid-template-columns: 44px 48px minmax(0, 1fr) 44px; gap: 8px; align-items: center; flex: none;
@@ -115,8 +115,8 @@
   .zeilen { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
             padding: 24px calc(var(--m-safe-right) + 24px) 40vh calc(var(--m-safe-left) + 24px); }
   .zeile { display: block; width: 100%; padding: 8px 0; text-align: left; font-size: var(--groesse); font-weight: 600;
-           line-height: 1.3; color: rgba(255, 255, 255, 0.38); transition: color 0.2s ease; }
-  .zeile.vorbei { color: rgba(255, 255, 255, 0.6); }
+           line-height: 1.3; color: color-mix(in srgb, var(--m-text) var(--m-kommt, 38%), transparent); transition: color 0.2s ease; }
+  .zeile.vorbei { color: color-mix(in srgb, var(--m-text) var(--m-vorbei, 60%), transparent); }
   .zeile.jetzt { color: var(--m-text); font-weight: 700; }
   .frei { white-space: pre-wrap; font-size: var(--groesse); font-weight: 600; line-height: 1.45; color: var(--m-dim); }
   .leer { padding-top: 24px; font-size: 17px; color: var(--m-dim); text-align: center; }

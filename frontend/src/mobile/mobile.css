@@ -4,7 +4,7 @@
  * Farben, Schrift und Ecken kommen aus den gemeinsamen Marken
  * (lib/styles/marken.css); hier stehen nur die Namen der Mobilansicht.
  */
-:root {
+:root, .m-glas {
   --m-bg: var(--tv-grund);
   --m-surface: var(--tv-flaeche);
   --m-surface-2: var(--tv-karte);
@@ -16,6 +16,9 @@
   --m-accent-ink: var(--tv-akzent-text);
   --m-ok: var(--tv-erfolg);
   --m-warn: var(--tv-warnung);
+  --m-schiene: color-mix(in srgb, var(--tv-text) 15%, transparent);   /* Bahn von Reglern */
+}
+:root {
   --m-touch: 48px;
   --m-tabbar: 58px;
   --m-radius: var(--tv-ecke);
@@ -23,6 +26,7 @@
   --m-safe-bottom: 0px; /* kein Abstand über dem Home-Balken (Nutzervorgabe 20.10.2026) */
   --m-safe-left: env(safe-area-inset-left, 0px);
   --m-safe-right: env(safe-area-inset-right, 0px);
+  --browserleiste: #000000;
   color-scheme: dark;
 }
 
@@ -78,17 +82,19 @@ button { background: none; border: none; cursor: pointer; touch-action: manipula
 /* ─── Musik: großer Spieler, Hörbuch, Liedtext (views/jetzt) ───
    Kein Rollen: der Spieler passt in jede Höhe. Die Steuerung (.m-steuerung)
    steht unten fest; was sich darüber ändert (Titel, Abschnitt), nimmt oder
-   gibt nur das Cover. --m-farbton ist der Farbton des Covers (views/Jetzt.svelte). */
+   gibt nur das Cover. --m-farbton ist der Farbton des Covers (views/Jetzt.svelte),
+   --m-ton der daraus gemischte Hintergrund: ein helles Layout nimmt nur einen Anteil davon. */
+.m-spieler, .liedtext { --m-ton: color-mix(in srgb, var(--m-farbton, var(--tv-karte)) var(--m-tonanteil, 100%), var(--m-bg)); }
 .m-spieler {
   position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden;
   padding: var(--m-safe-top) calc(var(--m-safe-right) + 24px) calc(var(--m-safe-bottom) + 12px) calc(var(--m-safe-left) + 24px);
-  background: linear-gradient(180deg, var(--m-farbton, var(--tv-karte)) 0%, var(--m-bg) 62%);
+  background: linear-gradient(180deg, var(--m-ton) 0%, var(--m-bg) 62%);
 }
 .m-rund {
   width: 44px; height: 44px; flex: none; display: grid; place-items: center;
   border-radius: var(--m-radius); color: var(--m-dim); font-size: 20px;
 }
-.m-rund:active { background: rgba(255, 255, 255, 0.08); }
+.m-rund:active { background: color-mix(in srgb, var(--m-text) 8%, transparent); }
 /* Quadratisches Cover im übrigen Platz: so breit wie der Spieler, kleiner, wenn die Höhe fehlt */
 .m-cover-feld { flex: 1 1 0; min-height: 0; container-type: size; display: grid; place-items: center; }
 .m-cover-feld img {

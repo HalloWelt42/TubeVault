@@ -1,0 +1,5 @@
+/* Vorgaben für Marken, die ein Look nur bei Bedarf setzt. Sie stehen an jedem data-look, damit auch die Vorschaukacheln nichts vom geltenden Look erben. */
+[data-look] {
+  --lk-wahl-schrift: var(--tv-text); --lk-wahl-symbol: var(--tv-akzent); --lk-wahl-bild: var(--lk-kappe-bild);
+  --lk-grund-mass: auto; --lk-grund-lage: 0 0; --lk-tafel-haftung: scroll; --lk-tafel-mass: auto; --lk-tafel-lage: 0 0;
+}

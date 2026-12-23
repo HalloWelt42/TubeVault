@@ -5,6 +5,7 @@
   import { openFullView } from '../../lib/utils/mobileView.js';
   import { go } from '../router.js';
   import VideoRow from '../parts/VideoRow.svelte';
+  import LookSheet from '../parts/LookSheet.svelte';
 
   const MIN_STARTED_S = 30;
   const NEAR_END_S = 20;
@@ -13,6 +14,7 @@
   let latest = $state([]);
   let loading = $state(true);
   let failed = $state(false);
+  let looksOpen = $state(false);
   let empty = $derived(!started.length && !latest.length);
 
   function inProgress(v) {
@@ -39,6 +41,7 @@
 <div class="m-view">
 <header class="top">
   <h1 class="m-h1 marke"><img src="/symbol-frei.svg" alt="" /> TubeVault</h1>
+  <button class="m-rund" onclick={() => looksOpen = true} aria-label="Layout wählen"><i class="fa-solid fa-palette"></i></button>
 </header>
 
 {#if loading}
@@ -86,8 +89,10 @@
 {/if}
 </div>
 
+{#if looksOpen}<LookSheet onClose={() => looksOpen = false} />{/if}
+
 <style>
-  .top { padding: calc(var(--m-safe-top) + 18px) 16px 4px; }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: calc(var(--m-safe-top) + 16px) 10px 3px 16px; }
   .marke { display: flex; align-items: center; gap: 10px; }
   .marke img { width: 32px; height: 32px; }
   .foot { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 28px 16px 32px; }

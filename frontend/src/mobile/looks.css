@@ -1,0 +1,82 @@
+/*
+ * TubeVault – Mobil-Ansicht: austauschbare Layouts.
+ * Die Marken (--tv-*, --lk-*) kommen aus lib/styles/looks/fassungen.css, dieselben wie in der vollen Ansicht. Hier steht nur,
+ * welches Teil der Telefonansicht welches Material bekommt. "standard" bleibt, wie mobile.css es beschreibt.
+ */
+@import '../lib/styles/looks/fassungen.css';
+
+:root[data-look]:not([data-look="standard"]) {
+  color-scheme: var(--lk-schema);
+  --browserleiste: var(--tv-grund);
+
+  /* ── Grund: liegt einmal hinter allem, die Ansichten darüber sind durchsichtig ── */
+  & body { background-color: var(--tv-grund); background-image: var(--lk-grund-bild); background-size: var(--lk-grund-mass); background-position: var(--lk-grund-lage); }
+  & :is(.shell, .pane.over, .video-view, .musik, .ebene, .schlange, .jetzt) { background: none; }
+  & .views:has(> .pane.over) > .pane:not(.over), & .musik:has(> .ebene) > :not(.ebene) { visibility: hidden; }
+  /* Zeilen zum Wischen: durchsichtig in Ruhe, deckend unter dem Finger; was darunter liegt, zeigt sich erst dann */
+  & .oben:not(.wischt), & .zeile:not(.gezogen) > .eintrag:not(.wischt, .jetzt) { background: none; }
+  & .zeile:not(:has(> .eintrag.wischt)) > .weg { visibility: hidden; }
+  & :is(.row, .list, .chapter) { border-color: var(--tv-rand); }
+  & .top { border: 0; }
+
+  /* Streifen unter Uhrzeit und Kamera: das Telefon schreibt dort immer weiß */
+  & .shell::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 3; background: var(--m-statusleiste, transparent); }
+
+  /* ── Leisten ── */
+  & :is(.tabbar, .mini) { border: 0; color: var(--m-text); background-color: var(--tv-leiste); background-image: var(--lk-front-bild); }
+  & :is(.tabbar, .mini) { box-shadow: var(--lk-fuss-kante); }
+  & :is(.musik .kopf, .schlange .kopf) { background: none; }
+  & .tabbar { gap: 4px; padding-left: calc(var(--m-safe-left) + 5px); padding-right: calc(var(--m-safe-right) + 5px); }
+  & .tabbar button { position: relative; height: calc(var(--m-tabbar) - 10px); margin: 5px 0; border-radius: var(--tv-ecke); color: var(--m-dim); }
+
+  /* ── Tafeln ── */
+  & :is(.queue, .weiter, .ausgeblendet, .m-hinweis) { background-color: var(--m-tafel, var(--tv-flaeche)); background-image: var(--lk-tafel-bild); border-radius: var(--lk-ecke-tafel); box-shadow: var(--lk-tafel-kante); }
+  & :is(.m-blatt, .blatt, .meldung, .notice) { border: 0; background-color: var(--tv-karte); background-image: var(--lk-tafel-bild); box-shadow: var(--lk-schwebend); }
+  & .m-blatt .tv-karte { padding: 0 4px; background: none; border: 0; box-shadow: none; }
+
+  /* ── Tasten ── */
+  & :is(.m-btn, .mix, .bereiche button, .optionen > button, .hold) {
+    border: 0; border-radius: var(--tv-ecke); color: var(--lk-kappe-schrift);
+    background-color: var(--lk-kappe); background-image: var(--lk-kappe-bild); box-shadow: var(--lk-kappe-schatten);
+  }
+  & .hold { border-radius: 50%; color: var(--m-accent); }
+  & :is(.m-btn, .mix, .bereiche button, .optionen > button):active { background-color: var(--lk-kappe-hell); transform: translateY(1px); }
+  & :is(.m-btn:disabled, .hold:disabled) { background-image: none; box-shadow: var(--lk-mulde-schatten); opacity: .6; }
+  & .m-btn.fav.on i { color: var(--tv-symbol-rot); }
+  & .mix i { background: none; }
+  & :is(.m-btn.primary, .spiel, .m-tasten .mitte, .tasten .mitte, .holen) {
+    background-color: var(--m-accent); background-image: var(--lk-haupt-bild); color: var(--m-accent-ink); box-shadow: var(--lk-haupt-schatten);
+  }
+
+  /* ── Mulden: Eingaben und die Schiene unter Umschaltern ── */
+  & :is(.field, .suche input, .seg, .tracks, .quelle, .wahl:not([role="radiogroup"])) { border: 0; background: var(--tv-mulde); border-radius: var(--tv-ecke); box-shadow: var(--lk-mulde-schatten); outline: 0; }
+  & :is(.field:focus-within, .suche input:focus) { background: var(--lk-mulde-an); }
+  & :is(.seg, .tracks, .quelle, .wahl) button { border-radius: var(--tv-ecke-klein); }
+  & .balken { background: var(--tv-mulde); box-shadow: var(--lk-mulde-schatten); }
+
+  /* ── Gewählt: überall dieselbe Fläche, mit Licht, wo das Layout eines hat ── */
+  & :is(.tabbar button.active, .seg button.on, .tracks button.on, .quelle button.an, .wahl button.an, .bereiche button.an) {
+    position: relative; color: var(--lk-wahl-schrift); background-color: var(--lk-wahl); background-image: var(--lk-wahl-bild); box-shadow: var(--lk-kappe-schatten);
+  }
+  & :is(.seg button.on, .tracks button.on, .quelle button.an, .wahl button.an, .bereiche button.an)::before {
+    content: ""; position: absolute; top: 3px; left: 50%; width: 16px; height: 3px; margin-left: -8px; border-radius: 1px; background: var(--lk-licht);
+  }
+  & .tabbar button.active i { color: var(--lk-wahl-symbol); }
+  & .quelle button.an .anzahl { color: inherit; }
+
+  /* ── Bilder ── */
+  & :is(.thumb, .cover, .bild, .m-cover-feld img, .zeile img, .mini img) { border-radius: var(--lk-ecke-bild); }
+  & .thumb::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--lk-bild-kante); pointer-events: none; }
+  & .thumb .bar span { background: var(--lk-stand); }
+}
+
+/* Orbit: am Telefon ohne die festen Glasbilder der vollen Ansicht (iOS kennt keinen feststehenden Hintergrund in Tafeln) */
+:root[data-look="scifi-dunkel"] {
+  --lk-front-bild: linear-gradient(rgba(255, 255, 255, .09), rgba(255, 255, 255, .02));
+  --lk-tafel-bild: linear-gradient(150deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .02) 45%, rgba(255, 255, 255, .04));
+  --m-tafel: rgba(24, 37, 60, .82);
+}
+/* Helle Fassungen: dunkler Streifen für die weiße Uhrzeit, vom Farbton des Covers nur ein Hauch.
+   Auf dem Silber steht am Telefon mehr kleine Schrift frei, deshalb ist sie dort eine Stufe dunkler */
+:root[data-look="hifi-hell"] { --tv-text-3: #3f4852; --tv-info: #0a4771; --m-statusleiste: #15191e; --m-tonanteil: 10%; --m-kommt: 62%; --m-vorbei: 74%; --m-tonende: var(--tv-grund); --m-info-ink: #ffffff; }
+:root[data-look="scifi-hell"] { --m-statusleiste: #131517; --m-info-ink: #ffffff; }

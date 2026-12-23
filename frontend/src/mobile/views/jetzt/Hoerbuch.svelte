@@ -40,7 +40,7 @@
   }
 </script>
 
-<div class="m-spieler">
+<div class="m-spieler m-glas">
   <SpielerKopf oben="Hörbuch" name="Teil {part} von {parts}" onclose={back}>
     {#snippet rechts()}
       <button class="m-rund" onclick={() => go('/jetzt', { ansicht: 'schlange' })} aria-label="Teile"><i class="fa-solid fa-list-ol"></i></button>

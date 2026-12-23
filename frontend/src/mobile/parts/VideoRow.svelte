@@ -62,7 +62,7 @@
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .dur {
     position: absolute; right: 4px; bottom: 4px; padding: 1px 5px; border-radius: 4px;
-    background: rgba(0, 0, 0, 0.82); font-size: 0.72rem; font-weight: 600;
+    background: rgba(0, 0, 0, 0.82); color: #f2f6f8; font-size: 0.72rem; font-weight: 600;
   }
   .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.25); }
   .bar span { display: block; height: 100%; background: var(--m-accent); }
