@@ -1,5 +1,5 @@
 <!--
-  Sicherung und Wiederherstellung der Datenbank (Einstellungen, Abschnitt System).
+  Sicherung und Wiederherstellung der Datenbank (Einstellungen, Tab Sicherung).
 -->
 <script>
   import { api } from '../../api/client.js';
@@ -9,16 +9,13 @@
   let { onRestored = () => {} } = $props();   // Einstellungen danach neu laden
 
   let backups = $state([]);
-  let stats = $state(null);
   let creating = $state(false);
   let restoring = $state(false);
   let confirmRestore = $state(null);
 
   async function load() {
     try {
-      const [list, s] = await Promise.all([api.backupList(), api.backupStats()]);
-      backups = list.backups || [];
-      stats = s;
+      backups = (await api.backupList()).backups || [];
     } catch {}
   }
   $effect(() => { load(); });
@@ -69,10 +66,7 @@
 </script>
 
 <section class="tv-karte">
-  <h3><i class="fa-solid fa-floppy-disk"></i> Sicherung</h3>
-  {#if stats}
-    <p class="tv-leise tv-klein zahl">Datenbank {formatSize(stats.db_size)} · {stats.tables?.videos ?? 0} Videos · {stats.tables?.subscriptions ?? 0} Abos · {stats.tables?.chapters ?? 0} Kapitel</p>
-  {/if}
+  <h3><i class="fa-solid fa-floppy-disk"></i> Datenbank</h3>
   <div class="knoepfe">
     <button class="tv-knopf klein" onclick={create} disabled={creating}><i class="fa-solid {creating ? 'fa-spinner fa-spin' : 'fa-plus'}"></i> Jetzt sichern</button>
     <label class="tv-knopf klein" class:aus={restoring}>

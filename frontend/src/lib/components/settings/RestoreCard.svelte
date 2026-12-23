@@ -67,7 +67,7 @@
 </script>
 
 <section class="tv-karte">
-  <h3><i class="fa-solid fa-life-ring"></i> Wiederherstellen</h3>
+  <h3><i class="fa-solid fa-life-ring"></i> Nutzerdaten und Wiederaufbau</h3>
   {#if status}
     <div class="zeile">
       <div class="text">Nutzerdaten sichern

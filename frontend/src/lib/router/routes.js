@@ -156,24 +156,14 @@ export const routeDefinitions = {
   },
 
   // ─── System ────────────────────────────────────────────
-  'stats': {
-    path: '/stats',
-    label: 'Statistiken',
-    icon: 'fa-solid fa-chart-simple',
-    iconColor: 'var(--tv-symbol-cyan)',
-    group: 'system',
-    hasId: false,
-    queryParams: [],
-    description: 'System-Statistiken',
-  },
   'settings': {
     path: '/settings',
     label: 'Einstellungen',
     icon: 'fa-solid fa-gear',
     group: 'system',
     hasId: false,
-    queryParams: ['section'],
-    description: 'App-Einstellungen',
+    queryParams: ['tab'],
+    description: 'Layout, Statistik, Einstellungen, Sicherung und Wartung, je ein Tab',
   },
   'cleanup': {
     path: '/cleanup',
@@ -225,6 +215,15 @@ export const routeDefinitions = {
     idParam: 'categoryId',
     queryParams: [],
     description: 'Ältere Adresse einer Kategorie (führt zu /categories?open=<id>)',
+  },
+  'stats': {
+    path: '/stats',
+    label: 'Statistik',
+    icon: 'fa-solid fa-chart-simple',
+    group: 'hidden',
+    hasId: false,
+    queryParams: [],
+    description: 'Ältere Adresse der Statistik (führt zu /settings?tab=statistik)',
   },
   'search': {
     path: '/search',

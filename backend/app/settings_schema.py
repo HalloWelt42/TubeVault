@@ -12,7 +12,7 @@ Regeln:
   - Was hier steht, hat einen Verbraucher im Code. Kein Eintrag ohne Wirkung.
   - Standardwerte, Grenzen und Auswahllisten stehen nur hier; Datenbank
     (DEFAULT_SETTINGS), Prüfung beim Speichern und Oberfläche leiten sich ab.
-  - section = Block der Einstellungsseite (channels, downloads, view, music, extensions, system);
+  - section = Block der Einstellungsseite (channels, downloads, view, music, extensions, services, system);
     None = wird an anderer Stelle
     bedient (z.B. Drosselung auf der Jobs-Seite), aber hier geprüft.
 """
@@ -38,7 +38,8 @@ class SettingDef(BaseModel):
     label: str
     description: str = ""
     category: str                      # Gruppe in der Datenbank
-    section: Optional[str] = None      # Reiter der Einstellungsseite
+    section: Optional[str] = None      # Tab der Einstellungsseite
+    group: Optional[str] = None        # Zwischentitel im Tab; ohne Angabe steht die Zeile in der ersten Karte
     min: Optional[float] = None
     max: Optional[float] = None
     unit: Optional[str] = None
@@ -106,9 +107,9 @@ SETTINGS: list[SettingDef] = [
                min=5, max=3600, unit="s", label="Pause zwischen Downloads"),
     # ── Allgemein ─────────────────────────────────────────────────────
     SettingDef(key="general.videos_per_page", default="24", kind="number", category="general",
-               section="view", min=12, max=96, label="Videos je Ladeschritt",
+               section="view", group="Listen und Sprache", min=12, max=96, label="Videos je Ladeschritt",
                description="So viele Videos lädt eine Liste je Schritt nach."),
-    SettingDef(key="language.main", default="de", kind="select", category="general", section="view",
+    SettingDef(key="language.main", default="de", kind="select", category="general", section="view", group="Listen und Sprache",
                options=[lang.code for lang in language.LANGUAGES],
                option_labels={lang.code: lang.name for lang in language.LANGUAGES},
                label="Hauptsprache",
@@ -116,7 +117,7 @@ SETTINGS: list[SettingDef] = [
                            "nicht auf fast jeder Kachel dieselbe Flagge."),
     # ── Erweiterungen ─────────────────────────────────────────────────
     SettingDef(key="dub.enabled", default="false", kind="toggle", category="dub",
-               section="extensions", label="Nachvertonung",
+               section="extensions", group="Nachvertonung", label="Nachvertonung",
                description="Einzelne Videos in der Wiedergabe zum Nachvertonen vormerken (Stimme und "
                            "Sprache wählst du dort). Die Arbeit erledigt der Nachvertoner auf einem "
                            "leistungsfähigen Rechner; die fertige Tonspur ist in der Wiedergabe umschaltbar."),
@@ -131,17 +132,17 @@ SETTINGS: list[SettingDef] = [
                description="Vorauswahl beim Vormerken: welche Untertitel der Quelle das Transkribieren "
                            "ersparen dürfen. Je Video änderbar."),
     SettingDef(key="ai.enabled", default="false", kind="toggle", category="ai",
-               section="extensions", label="Bedeutungssuche mit lokaler KI",
+               section="extensions", group="Bedeutungssuche", label="Bedeutungssuche mit lokaler KI",
                description="Die Suche findet zusätzlich inhaltlich Verwandtes, auch ohne Wortgleichheit. "
                            "Die Vektoren rechnet ein lokaler KI-Dienst; ist er nicht erreichbar, arbeitet "
                            "die Suche als reine Wortsuche weiter."),
-    SettingDef(key="ai.url", default="", kind="text", category="ai", section="extensions",
+    SettingDef(key="ai.url", default="", kind="text", category="ai", section="extensions", group="KI-Dienst",
                label="Adresse des KI-Dienstes",
                description="OpenAI-kompatible Schnittstelle, z.B. http://192.168.1.30:1234/v1"),
     # Weg zum KI-Dienst (Wunsch 16.10.2026): direkt oder über die Leitstelle, jederzeit umschaltbar.
     # Nur die KI-Aufrufe gehen diesen Weg; Videoquelle, Bewertungen, Liedtexte, Werbeabschnitte und
     # alle anderen Anbindungen bleiben direkt.
-    SettingDef(key="ai.route", default="direct", kind="select", category="ai", section="extensions",
+    SettingDef(key="ai.route", default="direct", kind="select", category="ai", section="extensions", group="KI-Dienst",
                options=["direct", "leitstelle"], option_labels={"direct": "Direkt", "leitstelle": "Über die Leitstelle"},
                label="Weg zum KI-Dienst",
                description="Direkt: TubeVault spricht den KI-Dienst unter der Adresse oben selbst an. Über die "
@@ -150,7 +151,7 @@ SETTINGS: list[SettingDef] = [
                            "Bewertungen, Liedtexte und alle anderen Anbindungen bleiben direkt."),
     # ffmpeg auf dem Mac (MR-19): Neukodieren rechnet der Mac über die Leitstelle, wenn dort ein ffmpeg-Dienst
     # bereit ist; sonst rechnet ffmpeg hier. Einfache Läufe (messen, umpacken, Vorschaubilder) bleiben immer hier.
-    SettingDef(key="media.ffmpeg_route", default="leitstelle", kind="select", category="media", section="extensions",
+    SettingDef(key="media.ffmpeg_route", default="leitstelle", kind="select", category="media", section="services", group="Umwandeln",
                options=["leitstelle", "local"],
                option_labels={"leitstelle": "Mac über die Leitstelle, sonst hier", "local": "Immer hier"},
                label="Umwandeln mit ffmpeg",
@@ -158,24 +159,24 @@ SETTINGS: list[SettingDef] = [
                            "Stunden. Über die Leitstelle rechnet ein Mac, wenn dort ffmpeg bereit ist; sonst und "
                            "ohne Leitstelle rechnet es hier. Braucht die Adresse der Leitstelle, ihren Schlüssel "
                            "und die eigene Adresse für den Mac."),
-    SettingDef(key="media.ffmpeg_service", default="klangwerk-ffmpeg", kind="text", category="media", section="extensions",
+    SettingDef(key="media.ffmpeg_service", default="klangwerk-ffmpeg", kind="text", category="media", section="services", group="Umwandeln",
                label="ffmpeg-Dienst der Leitstelle",
                description="Kennung des ffmpeg-Dienstes, wie die Leitstelle ihn unter ihren Diensten führt."),
-    SettingDef(key="media.self_url", default="", kind="text", category="media", section="extensions",
+    SettingDef(key="media.self_url", default="", kind="text", category="media", section="services", group="Umwandeln",
                label="Eigene Adresse für den Mac",
                description="Unter dieser Adresse liest ffmpeg auf dem Mac die Videos, z.B. "
                            "https://tubevault.example.lan. Leer: ffmpeg rechnet hier."),
-    SettingDef(key="ai.leitstelle_url", default="", kind="text", category="ai", section="extensions",
+    SettingDef(key="ai.leitstelle_url", default="", kind="text", category="ai", section="services", group="Leitstelle",
                label="Adresse der Leitstelle",
                description="Fassade der Leitstelle, z.B. https://192.168.1.20:8531/v1. Gilt, wenn der Weg "
                            "zum KI-Dienst auf Leitstelle steht, und für ffmpeg auf dem Mac."),
-    SettingDef(key="ai.leitstelle_key", default="", kind="secret", category="ai", section="extensions",
+    SettingDef(key="ai.leitstelle_key", default="", kind="secret", category="ai", section="services", group="Leitstelle",
                label="Schlüssel der Leitstelle",
                description="Schlüssel der Anwendung TubeVault aus der Leitstelle (dort unter Anwendungen). "
                            "Wird bei jeder KI-Anfrage über die Leitstelle mitgeschickt, ebenso bei ffmpeg auf dem Mac."),
     # Erlaubnisliste externer Modelle (Nutzer 18.10.2026: die Apps entscheiden selbst per Einstellung, nur wo die
     # Qualität reicht; freiwillig, entlastet die lokale KI). Gespeichert als Namen durch Komma getrennt.
-    SettingDef(key="ai.leitstelle_extern", default="", kind="choices", category="ai", section="extensions",
+    SettingDef(key="ai.leitstelle_extern", default="", kind="choices", category="ai", section="services", group="Leitstelle",
                options_from="/api/settings/options/ai.leitstelle_extern",
                label="Ausweichen nach extern",
                description="Externe Modelle (etwa bei Hetzner), auf die die Leitstelle ausweichen darf, wenn die "
@@ -184,20 +185,20 @@ SETTINGS: list[SettingDef] = [
     # Sprachmodell über die Leitstelle (LS-19, Nutzer 07.11.2026: welches Modell, entscheidet nur die App, nie die
     # Leitstelle). Direkt bleibt es beim Sprachmodell, das der KI-Dienst geladen hat.
     SettingDef(key="ai.leitstelle_text_model", default="qwen/qwen3-next-80b", kind="select", category="ai",
-               section="extensions", options_from="/api/settings/options/ai.leitstelle_text_model",
+               section="services", group="Leitstelle", options_from="/api/settings/options/ai.leitstelle_text_model",
                label="Sprachmodell über die Leitstelle",
                description="Mit diesem Modell fragt TubeVault Textaufgaben (etwa Themen benennen) bei der Leitstelle "
                            "an; die Leitstelle wählt nie selbst. Zur Wahl stehen die Sprachmodelle, die sie TubeVault "
                            "anbietet. Gilt über die Leitstelle; direkt nimmt TubeVault das Sprachmodell, das der "
                            "KI-Dienst gerade geladen hat."),
-    SettingDef(key="ai.precision", default="ausgewogen", kind="select", category="ai", section="extensions",
+    SettingDef(key="ai.precision", default="ausgewogen", kind="select", category="ai", section="extensions", group="Bedeutungssuche",
                options=["weit", "ausgewogen", "genau", "sehr_genau"],
                option_labels={"weit": "Weit", "ausgewogen": "Ausgewogen", "genau": "Genau",
                               "sehr_genau": "Sehr genau"},
                label="Genauigkeit der Bedeutungssuche",
                description="Standard für jede Suche: Weit findet auch lose Verwandtes (mehr Treffer), "
                            "Sehr genau nur eng Passendes. Auf der Suchseite je Suche umstellbar."),
-    SettingDef(key="ai.passages_enabled", default="true", kind="toggle", category="ai", section="extensions",
+    SettingDef(key="ai.passages_enabled", default="true", kind="toggle", category="ai", section="extensions", group="Bedeutungssuche",
                label="Gesagtes für die Bedeutungssuche einbetten",
                description="Rechnet für jeden Abschnitt aus Transkripten und Untertiteln einen Vektor auf dem "
                            "KI-Dienst, damit die Bedeutungssuche auch im Gesagten findet. Viele Abschnitte "

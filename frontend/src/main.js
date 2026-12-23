@@ -17,9 +17,11 @@ import './lib/styles/bausteine.css';
 import App from './App.svelte';
 import { startFrontendLog } from './lib/utils/frontendLog.js';
 import { mount } from 'svelte';
+import { initLook } from './lib/stores/look.js';
 import { initKeyboard } from './lib/stores/keyboard.js';
 
 startFrontendLog();   // Warnungen und Fehler des Browsers ins Live-Log
+initLook();           // gewähltes Layout, bevor die Seite steht
 const app = mount(App, { target: document.getElementById('app') });
 initKeyboard();
 

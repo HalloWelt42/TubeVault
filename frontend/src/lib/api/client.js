@@ -602,7 +602,6 @@ export const api = {
   // Backup
   backupCreate: () => request(`/api/backup/create?frontend_version=${FE_VERSION}`, { method: 'POST' }),
   backupList: () => request('/api/backup/list'),
-  backupStats: () => request('/api/backup/stats'),
   backupDelete: (filename) => request(`/api/backup/delete/${encodeURIComponent(filename)}`, { method: 'DELETE' }),
   backupRestore: (filename) => request(`/api/backup/restore/${encodeURIComponent(filename)}`, { method: 'POST' }),
   backupDownloadUrl: (filename) => `${API_BASE}/api/backup/download/${encodeURIComponent(filename)}`,

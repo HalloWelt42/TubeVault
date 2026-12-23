@@ -1,7 +1,7 @@
 <!--
-  Wartung (Einstellungen, Abschnitt System): Datenbank bereinigen mit Protokoll,
-  Anmeldedaten der Quelle (cookies.txt), Videos für Telefone umpacken,
-  alle Einstellungen zurücksetzen.
+  Wartung (Einstellungen, Tab Wartung): Datenbank bereinigen mit Protokoll,
+  Zwischenablage leeren, Videos für Telefone umpacken, alle Einstellungen
+  zurücksetzen.
 -->
 <script>
   import { api } from '../../api/client.js';
@@ -12,13 +12,11 @@
 
   let cleaning = $state(false);
   let protocol = $state(null);
-  let cookies = $state(null);
-  let cookiesBusy = $state(false);
+  let cleaningTemp = $state(false);
 
   let repack = $state(null);          // { candidates, size_bytes }: Videos in mkv oder webm
   let repacking = $state(false);
 
-  $effect(() => { api.getCookiesStatus().then(s => cookies = s).catch(() => {}); });
   $effect(() => { api.getRepackPreview().then(r => repack = r).catch(() => {}); });
 
   const videosText = (count) => (count === 1 ? '1 Video' : `${count} Videos`);
@@ -48,22 +46,11 @@
     cleaning = false;
   }
 
-  async function uploadCookies(e) {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    cookiesBusy = true;
-    try { cookies = await api.uploadCookies(file); toast.success('Anmeldedaten übernommen'); }
-    catch (err) { toast.error(err.message); }
-    cookiesBusy = false;
-  }
-
-  async function deleteCookies() {
-    if (!await confirm('Anmeldedaten entfernen?', 'Die hinterlegte cookies.txt wird gelöscht.', { confirmLabel: 'Entfernen' })) return;
-    cookiesBusy = true;
-    try { await api.deleteCookies(); cookies = { present: false }; toast.info('Anmeldedaten entfernt'); }
-    catch (err) { toast.error(err.message); }
-    cookiesBusy = false;
+  async function cleanupTemp() {
+    cleaningTemp = true;
+    try { toast.success(`${(await api.cleanupTemp()).freed_human || '0 B'} freigegeben`); }
+    catch (e) { toast.error(e.message); }
+    cleaningTemp = false;
   }
 
   async function resetAll() {
@@ -74,28 +61,16 @@
 </script>
 
 <section class="tv-karte">
-  <h3><i class="fa-solid fa-key"></i> Anmeldedaten der Quelle <span class="tv-schwach tv-klein">wahlweise</span></h3>
-  <p class="tv-leise tv-klein">Eine angemeldete Sitzung (cookies.txt im Netscape-Format) hilft, wenn die Quelle hartnäckig sperrt.</p>
-  <div class="zeile">
-    {#if cookies?.present}
-      <span class="tv-zustand fertig"><i class="fa-solid fa-check"></i> hinterlegt, <span class="zahl">{cookies.cookie_count || 0}</span> Einträge</span>
-      <label class="tv-knopf klein"><i class="fa-solid fa-upload"></i> Ersetzen
-        <input type="file" accept=".txt" onchange={uploadCookies} hidden /></label>
-      <button class="tv-knopf klein gefahr" onclick={deleteCookies} disabled={cookiesBusy}><i class="fa-solid fa-trash-can"></i> Entfernen</button>
-    {:else}
-      <span class="tv-zustand">nicht hinterlegt</span>
-      <label class="tv-knopf klein"><i class="fa-solid {cookiesBusy ? 'fa-spinner fa-spin' : 'fa-upload'}"></i> cookies.txt hochladen
-        <input type="file" accept=".txt" onchange={uploadCookies} hidden /></label>
-    {/if}
-  </div>
-</section>
-
-<section class="tv-karte">
-  <h3><i class="fa-solid fa-broom"></i> Wartung</h3>
+  <h3><i class="fa-solid fa-broom"></i> Bereinigen und zurücksetzen</h3>
   <div class="zeile">
     <button class="tv-knopf klein" onclick={fullCleanup} disabled={cleaning}>
       <i class="fa-solid {cleaning ? 'fa-spinner fa-spin' : 'fa-broom'}"></i> {cleaning ? 'Bereinigt ...' : 'Datenbank bereinigen'}</button>
     <span class="tv-schwach tv-klein">Einträge ohne Datei, verwaiste Zuordnungen, alte Aufträge, Zwischenablage, Verdichten</span>
+  </div>
+  <div class="zeile">
+    <button class="tv-knopf klein" onclick={cleanupTemp} disabled={cleaningTemp}>
+      <i class="fa-solid {cleaningTemp ? 'fa-spinner fa-spin' : 'fa-eraser'}"></i> Zwischenablage leeren</button>
+    <span class="tv-schwach tv-klein">Reste abgebrochener Downloads</span>
   </div>
   {#if repack?.candidates}
     <div class="zeile">

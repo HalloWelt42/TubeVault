@@ -242,7 +242,7 @@
       <div class="hinweis">
         <i class="fa-solid fa-power-off"></i>
         <span>Die Nachvertonung ist ausgeschaltet. Einschalten unter Einstellungen, Erweiterungen.</span>
-        <button class="tv-knopf klein" onclick={() => navigate('/settings')}>Zu den Einstellungen</button>
+        <button class="tv-knopf klein" onclick={() => navigate('/settings', { tab: 'ki' })}>Zu den Einstellungen</button>
       </div>
     {:else if overview && !processing}
       <div class="hinweis pause">

@@ -33,7 +33,6 @@
   import Archives from './routes/Archives.svelte';
   import History from './routes/History.svelte';
   import Playlists from './routes/Playlists.svelte';
-  import Stats from './routes/Stats.svelte';
   import OwnVideos from './routes/OwnVideos.svelte';
   import Search from './routes/Search.svelte';
   import Cleanup from './routes/Cleanup.svelte';
@@ -57,7 +56,7 @@
     history: History,
     playlists: Playlists,
     playlist: Playlists,
-    stats: Stats,
+    stats: Settings,
     'own-videos': OwnVideos,
     category: Categories,
     search: Search,
