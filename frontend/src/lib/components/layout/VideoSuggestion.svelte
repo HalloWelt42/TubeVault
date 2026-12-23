@@ -74,33 +74,31 @@
     </button>
   </div>
 
-  <!-- Video -->
-  {#if suggestion}
-    <button class="vs-card" onclick={openVideo}>
-      <div class="vs-thumb">
-        <img
-          src={api.thumbnailUrl(suggestion.id)}
-          alt=""
-          loading="lazy"
-          onerror={(e) => e.target.style.display = 'none'}
-        />
+  <!-- Immer gleich hoch, auch beim Laden und ohne Treffer: Darunter steht die Navigation -->
+  <button class="vs-card" onclick={openVideo} disabled={!suggestion}>
+    <div class="vs-thumb">
+      {#if suggestion}
+        {#key suggestion.id}
+          <img
+            src={api.thumbnailUrl(suggestion.id)}
+            alt=""
+            loading="lazy"
+            onerror={(e) => e.target.style.display = 'none'}
+          />
+        {/key}
         {#if suggestion.duration}
           <span class="vs-duration">{formatDuration(suggestion.duration)}</span>
         {/if}
         <div class="vs-play-overlay">
           <i class="fa-solid fa-play"></i>
         </div>
-      </div>
-      <div class="vs-info">
-        <span class="vs-title">{suggestion.title || suggestion.id}</span>
-        {#if suggestion.channel_name}
-          <span class="vs-channel">{suggestion.channel_name}</span>
-        {/if}
-      </div>
-    </button>
-  {:else if !loading}
-    <div class="vs-empty">Keine Videos in diesem Pool</div>
-  {/if}
+      {/if}
+    </div>
+    <div class="vs-info">
+      <span class="vs-title">{suggestion ? suggestion.title || suggestion.id : loading ? '' : 'Keine Videos in diesem Pool'}</span>
+      <span class="vs-channel">{suggestion?.channel_name || ''}</span>
+    </div>
+  </button>
 </div>
 
 <style>
@@ -165,7 +163,8 @@
     text-align: left;
     padding: 0;
   }
-  .vs-card:hover .vs-title { color: var(--accent-primary); }
+  .vs-card:disabled { cursor: default; }
+  .vs-card:enabled:hover .vs-title { color: var(--accent-primary); }
   .vs-card:hover .vs-play-overlay { opacity: 1; }
 
   .vs-thumb {
@@ -228,6 +227,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
     transition: color 0.15s;
+    line-height: 1.5;
+    min-height: 1.5em;
   }
   .vs-channel {
     display: block;
@@ -236,12 +237,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  .vs-empty {
-    padding: 16px 8px;
-    text-align: center;
-    font-size: 0.62rem;
-    color: var(--text-tertiary);
+    line-height: 1.5;
+    min-height: 1.5em;
   }
 </style>

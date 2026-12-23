@@ -63,6 +63,15 @@
     {/each}
   </nav>
 
+  <!-- Mini-Player oder Video-Vorschlag -->
+  <div class="sidebar-player-area">
+    {#if $miniPlayer.active}
+      <MiniPlayer />
+    {:else if $route.page !== 'watch'}
+      <VideoSuggestion />
+    {/if}
+  </div>
+
   <div class="sidebar-divider"></div>
 
   <div class="sidebar-section">
@@ -80,16 +89,6 @@
         <span class="badge accent" title="Das Live-Log-Fenster ist offen">offen</span>
       {/if}
     </button>
-  </div>
-
-
-  <!-- Mini-Player oder Video-Vorschlag -->
-  <div class="sidebar-player-area">
-    {#if $miniPlayer.active}
-      <MiniPlayer />
-    {:else if $route.page !== 'watch'}
-      <VideoSuggestion />
-    {/if}
   </div>
 
   <div class="sidebar-footer">
@@ -143,8 +142,9 @@
     color: var(--tv-text-3);
   }
 
-  .sidebar-player-area { margin-top: auto; padding: var(--tv-a2) 0 var(--tv-a1); }
+  .sidebar-player-area:not(:empty) { padding-top: var(--tv-a2); }
   .sidebar-footer {
+    margin-top: auto;
     padding: var(--tv-a2) var(--tv-a3); border-top: 1px solid var(--tv-rand);
     font-size: var(--tv-gr-marke); color: var(--tv-text-3); white-space: nowrap;
   }
