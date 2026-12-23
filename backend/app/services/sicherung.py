@@ -76,8 +76,8 @@ def aufraeumen(ordner: Path, behalten: int) -> list[str]:
 
 
 def _reste_entfernen(ordner: Path) -> None:
-    """Halbe Kopien eines abgebrochenen Laufs (nur die eigenen .teil-Dateien)."""
-    for teil in ordner.glob(TEIL_MUSTER):
+    """Halbe Kopien eines abgebrochenen Laufs samt Journal (nur die eigenen .teil-Dateien)."""
+    for teil in [*ordner.glob(TEIL_MUSTER), *ordner.glob(f"{TEIL_MUSTER}-journal")]:
         teil.unlink(missing_ok=True)
         logger.warning(f"[SICHERUNG] Halbe Kopie entfernt: {teil.name}")
 

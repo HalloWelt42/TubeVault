@@ -57,6 +57,12 @@ def uri(path: Path, create: bool = False) -> str:
     return f"file:{quote(str(path))}?mode={'rwc' if create else 'rw'}"
 
 
+def copy_target_uri(path: Path) -> str:
+    """Adresse für eine neue Kopie, die nur ihr eigener Lauf kennt, deshalb ohne Dateisperren: Auf einer Netzablage
+    verweigert der Server sie mitunter sogar dem eigenen Prozess, und SQLite wartete dann ohne Ende (TV-20)."""
+    return f"file:{quote(str(path))}?mode=rwc&nolock=1"
+
+
 def _remembered(path: Path) -> dict:
     try:
         entry = json.loads(memory_path().read_text(encoding="utf-8"))

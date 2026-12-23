@@ -1468,7 +1468,7 @@ class Database(_Reading):
         bei mehreren GB dauert das Minuten, und so lange laufen Lesen und Schreiben normal weiter."""
         def copy() -> None:
             with closing(sqlite3.connect(database_guard.uri(self.db_path), uri=True, timeout=30)) as connection:
-                connection.execute("VACUUM INTO ?", (str(target),))
+                connection.execute("VACUUM INTO ?", (database_guard.copy_target_uri(target),))
         await asyncio.to_thread(copy)
 
     @property

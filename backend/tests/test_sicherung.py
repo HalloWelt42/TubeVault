@@ -9,8 +9,13 @@ Kontrakt:
 - jede neue trägt als Änderungszeit den Beginn ihrer Kopie, keine Teildatei bleibt liegen;
 - jeder Lauf hält höchstens sicherung_behalten Stände, auch ohne neue, und fasst nichts anderes im Ordner an.
 """
+import asyncio
 import os
+import sqlite3
+import subprocess
+import sys
 import time
+from contextlib import closing
 from datetime import datetime, timedelta
 
 import pytest
@@ -98,6 +103,7 @@ async def test_aufraeumen_auch_ohne_neue_und_nur_eigene(test_db, ordner):
     fremde = [_stand(ordner, "scan_index_20260702_100908.db", alter_s=10 ** 7),
               _stand(ordner, "tubevault_pre_restore_20261001_000000.db", alter_s=10 ** 7)]
     rest = _stand(ordner, ".tubevault_backup_20261001_000000_be2-90-2_fecron.db.teil", alter_s=10)
+    journal = _stand(ordner, ".tubevault_backup_20261001_000000_be2-90-2_fecron.db.teil-journal", alter_s=10)
 
     lauf = await sicherung.sichern(Anlass.REGELMAESSIG, ordner)
     assert lauf.ausgang is Ausgang.NICHT_FAELLIG
@@ -105,7 +111,7 @@ async def test_aufraeumen_auch_ohne_neue_und_nur_eigene(test_db, ordner):
     assert sicherung.staende(ordner) == staende[:behalten]
     assert lauf.entfernt == [p.name for p in staende[behalten:]]
     assert all(p.exists() for p in fremde)
-    assert not rest.exists()
+    assert not rest.exists() and not journal.exists()
 
 
 async def test_schnittstelle_mit_anlass(test_db, ordner, make_test_app, monkeypatch):
@@ -118,3 +124,21 @@ async def test_schnittstelle_mit_anlass(test_db, ordner, make_test_app, monkeypa
         assert antwort["anlass"] == "ausrollen" and antwort["ausgang"] == "nicht_faellig"
         assert antwort["filename"] is None and "jüngste Sicherung" in antwort["meldung"]
         assert (await client.post("/api/backup/create?anlass=woche")).status_code == 422
+
+
+async def test_kopie_haengt_nicht_an_dateisperren(test_db, ordner):
+    """Eine Netzablage kann die Schreibsperre der neuen Datei verweigern; SQLite wartete dann ohne Ende (TV-20).
+    Hier hält ein anderer Prozess die Sperren auf der noch leeren Zieldatei."""
+    ziel = ordner / "ziel.db"
+    ziel.touch()
+    halter = subprocess.Popen(
+        [sys.executable, "-c", "import fcntl,sys; f=open(sys.argv[1],'r+b'); fcntl.lockf(f, fcntl.LOCK_EX); "
+                               "print('da', flush=True); sys.stdin.read()", str(ziel)],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    try:
+        assert halter.stdout.readline().strip() == b"da"
+        await asyncio.wait_for(test_db.copy_to(ziel), 5)
+    finally:
+        halter.communicate()
+    with closing(sqlite3.connect(ziel)) as kopie:
+        assert kopie.execute("SELECT COUNT(*) FROM settings").fetchone()[0] > 0
