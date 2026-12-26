@@ -189,7 +189,7 @@
             {#if m.total}
               <div class="mount-usage">
                 <div class="mount-bar"><div class="mount-bar-fill" style="width:{m.percent}%"></div></div>
-                <span class="mount-stats">{m.free_human} frei von {m.total_human} ({m.percent}%)</span>
+                <span class="mount-stats">{m.free_human} frei von {m.total_human}</span>
               </div>
             {/if}
           </div>

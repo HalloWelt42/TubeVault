@@ -47,7 +47,7 @@
     {#each disks as disk (disk.label)}
       <div class="laufwerk">
         <span class="name">{disk.label}</span>
-        <div class="balken" title="{Math.round(disk.percent)} % belegt"><b style:width="{disk.percent}%"></b></div>
+        <div class="balken" title="{formatSize(disk.total - disk.free)} von {formatSize(disk.total)} belegt"><b style:width="{disk.percent}%"></b></div>
         <span class="zahl">{formatSize(disk.free)} frei</span>
         <span class="zahl tv-schwach">von {formatSize(disk.total)}</span>
       </div>
